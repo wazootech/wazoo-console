@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { Loader2, X } from "lucide-react";
 import { ErrorCard } from "@/components/error-card";
 import type { DetailQuad } from "./search-types";
 import { useGT } from "gt-next";
 
 interface SearchDetailPanelProps {
+  worldId: string;
   subject: string;
   quads: DetailQuad[];
   loading: boolean;
@@ -12,6 +14,7 @@ interface SearchDetailPanelProps {
 }
 
 export function SearchDetailPanel({
+  worldId,
   subject,
   quads,
   loading,
@@ -29,6 +32,15 @@ export function SearchDetailPanel({
           <p className="font-mono text-[11px] text-zinc-500 break-all">
             {subject}
           </p>
+          {/* Provenance looks up IRIs only, so blank nodes get no link. */}
+          {/^[a-z][a-z0-9+.-]*:/i.test(subject) && (
+            <Link
+              href={`/worlds/${worldId}/provenance?subject=${encodeURIComponent(subject)}`}
+              className="text-xs text-primary underline-offset-4 hover:underline"
+            >
+              {gt("See who wrote this")}
+            </Link>
+          )}
         </div>
         <button
           type="button"

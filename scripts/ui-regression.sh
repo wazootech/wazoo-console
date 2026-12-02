@@ -34,6 +34,7 @@ BASE_URL=http://localhost:3100 pnpm exec playwright test \
   e2e/import-paste.spec.ts \
   e2e/plan-card.spec.ts \
   e2e/preview-api.spec.ts \
+  e2e/provenance.spec.ts \
   e2e/quota-banner.spec.ts \
   e2e/quota-surfaces.spec.ts \
   e2e/session-cookie.spec.ts \

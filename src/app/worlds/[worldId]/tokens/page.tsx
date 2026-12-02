@@ -10,13 +10,13 @@ import { TokenSecretCard } from "@/components/token-secret-card";
 import { TokenListItem } from "@/components/token-list-item";
 import { NavTabs } from "@/components/nav-tabs";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Loader2, Plus } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import {
   getWorldTabs,
   saveLocalWorldToken,
   translateWorldTabLabel,
 } from "@/lib/utils";
+import { CreateWorldTokenForm } from "./create-world-token-form";
 import { useGT } from "gt-next";
 import {
   listWorldTokens,
@@ -56,13 +56,17 @@ export default function WorldTokensPage({
   const tokens: WorldToken[] = result?.data?.tokens ?? [];
   const error = actionError ?? (result?.error ? errMsg(result.error) : null);
 
-  async function handleCreate() {
-    if (!client) return;
+  async function handleCreate(name: string): Promise<boolean> {
+    if (!client) return false;
     setActionError(null);
-    const r = await createWorldToken({ client, path: { worldId } });
+    const r = await createWorldToken({
+      client,
+      path: { worldId },
+      body: { name },
+    });
     if (r.error) {
       setActionError(errMsg(r.error));
-      return;
+      return false;
     }
     const t = r.data?.token;
     if (t) {
@@ -75,6 +79,7 @@ export default function WorldTokensPage({
       });
     }
     reload();
+    return true;
   }
 
   async function handleRevoke(tokenUid: string) {
@@ -89,13 +94,9 @@ export default function WorldTokensPage({
         <PageHeader
           title={gt("World Tokens")}
           description={gt("Manage access tokens for this world")}
-          actions={
-            <Button onClick={handleCreate}>
-              <Plus className="size-4" /> {gt("Create Token")}
-            </Button>
-          }
         />
         <NavTabs tabs={tabs} />
+        <CreateWorldTokenForm onCreate={handleCreate} />
         {newToken && (
           <TokenSecretCard
             token={newToken.token}
