@@ -18,6 +18,10 @@ export function translateWorldTabLabel(
       return gt("Import");
     case "Search":
       return gt("Search");
+    case "Provenance":
+      return gt("Provenance", {
+        $context: "Page title: where each fact in the world came from",
+      });
     // Shares the nav label's context string so the hash matches the entry
     // already in the translation files (bare "Tokens" renders as "Fichas").
     case "Tokens":

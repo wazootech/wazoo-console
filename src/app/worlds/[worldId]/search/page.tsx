@@ -107,6 +107,7 @@ export default function SearchPage({
 
                   {s.detailSubject && (
                     <SearchDetailPanel
+                      worldId={worldId}
                       subject={s.detailSubject}
                       quads={s.detailQuads}
                       loading={s.detailLoading}

@@ -12,6 +12,7 @@ export function getWorldTabs(worldId: string) {
     { label: "SPARQL", href: `/worlds/${worldId}/sparql` },
     { label: "Import", href: `/worlds/${worldId}/import` },
     { label: "Search", href: `/worlds/${worldId}/search` },
+    { label: "Provenance", href: `/worlds/${worldId}/provenance` },
     { label: "Tokens", href: `/worlds/${worldId}/tokens` },
     { label: "Usage", href: `/worlds/${worldId}/usage` },
     { label: "Export", href: `/worlds/${worldId}/export` },
