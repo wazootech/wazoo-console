@@ -43,29 +43,16 @@ export const GET = handleAuth({
     }
 
     console.error("[AuthKit callback error]", error);
-    return new Response(
-      JSON.stringify(
-        {
-          error: "AuthKit Callback Error",
-          message: error instanceof Error ? error.message : String(error),
-          name: error instanceof Error ? error.name : undefined,
-          code: (errObj as { code?: unknown })?.code,
-          status:
-            (errObj as { status?: unknown; statusCode?: unknown })?.status ??
-            (errObj as { status?: unknown; statusCode?: unknown })?.statusCode,
-          rawData:
-            (errObj as { rawData?: unknown; response?: unknown })?.rawData ??
-            (errObj as { rawData?: unknown; response?: unknown })?.response ??
-            null,
-          stack: error instanceof Error ? error.stack : undefined,
-        },
-        null,
-        2,
-      ),
+    // Anyone who follows the link sees this reply, so it carries nothing from
+    // the error. The log line above keeps the details.
+    return Response.json(
       {
-        status: 500,
-        headers: { "Content-Type": "application/json" },
+        error: {
+          code: "SIGN_IN_FAILED",
+          message: "Sign-in failed. Try again.",
+        },
       },
+      { status: 500 },
     );
   },
 });
