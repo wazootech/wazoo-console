@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RefusedWriteError } from "@/lib/refused-write";
 import { thrownMessage } from "@/lib/utils";
 import { postImport } from "./import-api";
 import {
@@ -23,7 +24,7 @@ export function useImportForm(worldId: string) {
   const [parsedQuads, setParsedQuads] = useState<ParsedQuad[]>([]);
   const [parsedLines, setParsedLines] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | RefusedWriteError | null>(null);
   const [success, setSuccess] = useState<ImportCounts | null>(null);
   const [mode, setMode] = useState<"file" | "paste">("file");
   const [pasteContent, setPasteContent] = useState("");
@@ -119,7 +120,7 @@ export function useImportForm(worldId: string) {
       setParsedQuads([]);
       setParsedLines([]);
     } catch (e) {
-      setError(importErrorMessage(e, gt));
+      setError(e instanceof RefusedWriteError ? e : importErrorMessage(e, gt));
     } finally {
       setLoading(false);
     }

@@ -57,6 +57,11 @@ test("detail and reindex use the same server-minted world ID", async ({
     });
   });
 
+  // The SHACL setting on the page.
+  await page.route(`https://data.wazoo.dev/worlds/${WORLD_ID}`, (route) =>
+    route.fulfill({ json: { id: WORLD_ID, shacl: true } }),
+  );
+
   let reindexPath = "";
   let reindexOrigin = "";
   let reindexAuthorization = "";

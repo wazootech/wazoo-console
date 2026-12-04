@@ -1,11 +1,12 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { ErrorCard } from "@/components/error-card";
+import { WriteErrorCard } from "@/components/write-error-card";
+import type { RefusedWriteError } from "@/lib/refused-write";
 import { AlertCircle } from "lucide-react";
 import type { ParsedQuad } from "./import-parse";
 import { useGT } from "gt-next";
 
 interface ImportPreviewProps {
-  error: string | null;
+  error: string | RefusedWriteError | null;
   parsedQuads: ParsedQuad[];
   parsedLines: string[];
   isEmpty: boolean;
@@ -26,7 +27,7 @@ export function ImportPreview({
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-4">
-        {error && <ErrorCard message={error} />}
+        {error && <WriteErrorCard error={error} />}
 
         {!error && parsedQuads.length > 0 && (
           <div className="space-y-3">
