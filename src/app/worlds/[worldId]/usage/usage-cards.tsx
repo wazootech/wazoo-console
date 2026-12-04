@@ -1,5 +1,12 @@
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card";
 import type { QuotaSummary } from "@/lib/quota-error";
+import { translateMetricName } from "@/lib/translate-metrics";
 import type { UsageEvent } from "@wazootech/client";
 import { useGT } from "gt-next";
 
@@ -18,12 +25,28 @@ export function UsageCards({ usage, quotaSummary }: UsageCardsProps) {
       <Card>
         <CardHeader>
           <CardTitle className="text-sm">{gt("Metrics")}</CardTitle>
+          {usage.total.length > 0 && (
+            <CardDescription>
+              {gt(
+                "Last 30 days (UTC). New activity can take a minute to appear.",
+              )}
+            </CardDescription>
+          )}
         </CardHeader>
         <CardContent>
+          {usage.total.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              {gt(
+                "No usage recorded in the last 30 days. Activity from before recording began isn't included.",
+              )}
+            </p>
+          )}
           <div className="divide-y">
             {usage.total.map((m) => (
               <div key={m.metric} className="flex justify-between py-2">
-                <span className="text-sm">{m.metric}</span>
+                <span className="text-sm">
+                  {translateMetricName(gt, m.metric)}
+                </span>
                 <span className="text-sm font-mono">
                   {m.quantity.toLocaleString()}
                 </span>
@@ -41,7 +64,9 @@ export function UsageCards({ usage, quotaSummary }: UsageCardsProps) {
             <div className="divide-y">
               {quotaSummary.limits.map((limit) => (
                 <div key={limit.metric} className="flex justify-between py-2">
-                  <span className="text-sm">{limit.metric}</span>
+                  <span className="text-sm">
+                    {translateMetricName(gt, limit.metric)}
+                  </span>
                   <span className="text-sm font-mono">
                     {limit.quantity.toLocaleString()} /{" "}
                     {limit.limitQuantity.toLocaleString()} ({limit.usagePercent}

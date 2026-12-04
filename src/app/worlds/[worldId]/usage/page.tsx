@@ -13,6 +13,13 @@ import { errMsg, quotaErrorInfo, quotaFromData } from "@/lib/quota-error";
 import { getWorldUsage, type Client } from "@wazootech/client";
 import { UsageCards } from "./usage-cards";
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The first of the last 30 UTC days, today included, as YYYY-MM-DD. */
+function firstDay(): string {
+  return new Date(Date.now() - 29 * DAY_MS).toISOString().slice(0, 10);
+}
+
 export default function WorldUsagePage({
   params,
 }: {
@@ -21,15 +28,28 @@ export default function WorldUsagePage({
   const gt = useGT();
   const { worldId } = use(params);
   const fetchUsage = useCallback(
-    (c: Client) => getWorldUsage({ client: c, path: { worldId } }),
+    (c: Client) =>
+      getWorldUsage({
+        client: c,
+        path: { worldId },
+        query: { from: firstDay() },
+      }),
     [worldId],
   );
   const { data: result, loading } = useApiQuery(fetchUsage, {
     signOutOnUnauthorized: true,
   });
-  const error = result?.error ? errMsg(result.error) : null;
-  const errorQuota = result?.error ? quotaErrorInfo(result.error) : null;
   const usage = result?.error ? null : (result?.data?.usage ?? null);
+  // Only a refusal (4xx) says something the reader can act on. A failed
+  // connection, a 5xx, or an answer without usage all mean "not right now".
+  const status = result?.response?.status ?? 0;
+  const refused = status >= 400 && status < 500;
+  const unavailable = gt(
+    "Usage can't be loaded right now. Try again in a minute.",
+  );
+  const error =
+    loading || usage ? null : (refused && errMsg(result?.error)) || unavailable;
+  const errorQuota = result?.error ? quotaErrorInfo(result.error) : null;
   const quotaSummary =
     !result?.error && result?.data?.usage ? quotaFromData(result.data) : null;
 

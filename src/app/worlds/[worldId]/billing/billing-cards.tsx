@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { XCircle } from "lucide-react";
 import type { QuotaSummary } from "@/lib/quota-error";
+import { translateMetricName } from "@/lib/translate-metrics";
 import type { Billing } from "@wazootech/client";
 import { useGT } from "gt-next";
 
@@ -98,7 +99,9 @@ export function BillingCards({
             <div className="divide-y">
               {quotaSummary.limits.map((limit) => (
                 <div key={limit.metric} className="flex justify-between py-2">
-                  <span className="text-sm">{limit.metric}</span>
+                  <span className="text-sm">
+                    {translateMetricName(gt, limit.metric)}
+                  </span>
                   <span className="text-sm font-mono">
                     {limit.quantity.toLocaleString()} /{" "}
                     {limit.limitQuantity.toLocaleString()} ({limit.usagePercent}

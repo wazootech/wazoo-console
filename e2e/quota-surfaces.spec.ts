@@ -76,13 +76,14 @@ test.describe("quota banner on usage and billing surfaces", () => {
     await page.route("**/api/auth/session", (route) =>
       route.fulfill({ json: SESSION_BODY }),
     );
+    await page.route("https://api.wazoo.dev/**", (route) => route.abort());
   }
 
   test("usage page renders real limit data and the quota banner", async ({
     page,
   }) => {
     await signInAndMockSession(page);
-    await page.route("**/v1/worlds/*/usage", (route) =>
+    await page.route("**/v1/worlds/*/usage*", (route) =>
       route.fulfill({ status: 200, json: USAGE_200_BODY }),
     );
 
