@@ -25,7 +25,8 @@ This repository contains the Wazoo console application.
 - Translations (gt-next): `public/_gt/*.json` hold the committed translations
   (kept in sync with `gt-lock.json`). When UI strings change, run
   `npx gt generate && GT_PROJECT_ID=… GT_API_KEY=… npx gt translate` and commit
-  the refreshed files. Wrapping UI strings: use `<T>` for JSX and `useGT()`
+  the refreshed files. Without the key, run `npx gt generate`, which adds new
+  strings to `es.json` in English, and translate those by hand. Wrapping UI strings: use `<T>` for JSX and `useGT()`
   for plain strings; add locales in `gt.config.json`.
 
 ## Code health
