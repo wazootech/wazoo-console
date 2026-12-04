@@ -9,14 +9,15 @@ export interface ParsedQuad {
   graph?: string;
 }
 
-// Parses a JSON array of quad objects, throwing a descriptive Error when the
-// shape is wrong. `notArrayMessage` differs between file and paste input.
+// Parses a JSON array of quad objects, or the `{ "quads": [...] }` object that a
+// JSON export is, throwing a descriptive Error when the shape is wrong. `notArrayMessage` differs between file and paste input.
 export function parseQuadJson(
   content: string,
   notArrayMessage: string,
   gt: (s: string) => string,
 ): ParsedQuad[] {
-  const parsed = JSON.parse(content);
+  const json = JSON.parse(content);
+  const parsed = Array.isArray(json) ? json : json?.quads;
   if (!Array.isArray(parsed)) {
     throw new Error(notArrayMessage);
   }
