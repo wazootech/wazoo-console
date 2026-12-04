@@ -16,7 +16,7 @@ import {
   deletePlatformToken,
   type Client,
   type PlatformToken,
-} from "@wazoo/client";
+} from "@wazootech/client";
 import { CreateTokenDialog } from "./create-token-dialog";
 import { errMsg } from "./err-msg";
 import { useGT } from "gt-next";

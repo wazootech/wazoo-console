@@ -1,7 +1,7 @@
 import type {
   CancelWorldSubscriptionError,
   CancelWorldSubscriptionResponse,
-} from "@wazoo/client";
+} from "@wazootech/client";
 
 /**
  * The response body returned from the billing cancellation API endpoint.

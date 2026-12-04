@@ -1,4 +1,4 @@
-import type { Client } from "@wazoo/client";
+import type { Client } from "@wazootech/client";
 import {
   errorWithStatus,
   invalidWorldResponse,

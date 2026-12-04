@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { XCircle } from "lucide-react";
 import type { QuotaSummary } from "@/lib/quota-error";
-import type { Billing } from "@wazoo/client";
+import type { Billing } from "@wazootech/client";
 import { useGT } from "gt-next";
 
 interface BillingCardsProps {

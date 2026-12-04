@@ -1,4 +1,4 @@
-import type { User } from "@wazoo/client";
+import type { User } from "@wazootech/client";
 import { getPreviewApiUrl } from "./preview-api-server";
 
 export const ageCookieName = "wazoo_age_confirmed";

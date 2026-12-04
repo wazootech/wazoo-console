@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import type { Client } from "@wazoo/client";
+import type { Client } from "@wazootech/client";
 import { useAuth } from "@/lib/auth";
 import { isUnauthorizedError } from "@/lib/quota-error";
 import { type AsyncData, useAsyncData } from "@/lib/use-async-data";

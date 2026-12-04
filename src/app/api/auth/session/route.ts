@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import type { User } from "@wazoo/client";
+import type { User } from "@wazootech/client";
 import { fetchUser } from "@/lib/server-auth";
 import { clearTokenCookies, getTokenCookieName } from "@/lib/session-cookie";
 

@@ -1,6 +1,6 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import type { QuotaSummary } from "@/lib/quota-error";
-import type { UsageEvent } from "@wazoo/client";
+import type { UsageEvent } from "@wazootech/client";
 import { useGT } from "gt-next";
 
 interface UsageCardsProps {

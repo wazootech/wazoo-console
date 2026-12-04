@@ -12,8 +12,7 @@ export interface QuotaError {
 
 /**
  * Quota summary returned by the usage/billing GET endpoints (wazoo-api#34).
- * Not yet typed in the published @wazoo/client, so these mirror the OpenAPI
- * shapes until a release ships them.
+ * Same shape as `QuotaSummary` in @wazootech/client.
  */
 export interface QuotaLimitSummary {
   metric: string;

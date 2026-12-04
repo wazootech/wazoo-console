@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { useApiQuery } from "@/lib/use-api-query";
 import type { BillingCancellationBody } from "@/lib/billing-cancellation";
 import { errMsg, quotaErrorInfo, quotaFromData } from "@/lib/quota-error";
-import { getWorldBilling, type Billing, type Client } from "@wazoo/client";
+import { getWorldBilling, type Billing, type Client } from "@wazootech/client";
 
 export function useWorldBilling(worldId: string) {
   const { client } = useAuth();
