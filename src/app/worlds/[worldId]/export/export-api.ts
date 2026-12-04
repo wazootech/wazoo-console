@@ -8,7 +8,11 @@ type ApiErrorBody = { error?: { message?: string; code?: string } };
 /** Thrown when the API does not recognize the selected World token. */
 export class InvalidWorldTokenError extends Error {}
 
-/** Fetches the raw export text; throws on any non-OK response. */
+/**
+ * Fetches the whole world as raw export text; throws on any non-OK response.
+ * The limit matters: without one, the API stops a JSON or plain-text export at
+ * 1,000 facts. The other formats are whole either way.
+ */
 export async function fetchExportText(
   worldId: string,
   token: string,
@@ -16,7 +20,7 @@ export async function fetchExportText(
 ): Promise<string> {
   const endpoint = `${getWorldsApiUrl()}/worlds/${encodeURIComponent(worldId)}/export?format=${encodeURIComponent(
     format.mime,
-  )}`;
+  )}&limit=${Number.MAX_SAFE_INTEGER}`;
 
   const res = await fetch(endpoint, {
     method: "GET",
