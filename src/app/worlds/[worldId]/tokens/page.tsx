@@ -84,7 +84,12 @@ export default function WorldTokensPage({
 
   async function handleRevoke(tokenUid: string) {
     if (!client) return;
-    await deleteWorldToken({ client, path: { worldId, tokenUid } });
+    const r = await deleteWorldToken({ client, path: { worldId, tokenUid } });
+    if (r.error) {
+      setActionError(errMsg(r.error));
+      return;
+    }
+    setActionError(null);
     reload();
   }
 
