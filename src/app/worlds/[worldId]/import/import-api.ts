@@ -1,3 +1,4 @@
+import { writeError } from "@/lib/refused-write";
 import { getWorldsApiUrl } from "@/lib/utils";
 
 export async function postImport(
@@ -21,7 +22,10 @@ export async function postImport(
 
   const data = await res.json();
   if (!res.ok) {
-    throw new Error(data.error?.message || "Failed to import graph data");
+    throw writeError(
+      data.error?.message || "Failed to import graph data",
+      data.error,
+    );
   }
   return {
     quads: data.imported?.quads || 0,

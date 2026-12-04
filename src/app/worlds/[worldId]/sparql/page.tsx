@@ -7,8 +7,8 @@ import { NavTabs } from "@/components/nav-tabs";
 import { WorldTokenSelector } from "@/components/world-token-selector";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ErrorCard } from "@/components/error-card";
 import { WorldTokenErrorCard } from "@/components/world-token-error-card";
+import { WriteErrorCard } from "@/components/write-error-card";
 import { getWorldTabs, translateWorldTabLabel } from "@/lib/utils";
 import Editor from "@monaco-editor/react";
 import { Play, Loader2 } from "lucide-react";
@@ -107,7 +107,7 @@ export default function SparqlPage({
                 {invalidTokenError ? (
                   <WorldTokenErrorCard worldId={worldId} />
                 ) : (
-                  error && <ErrorCard message={error} />
+                  error && <WriteErrorCard error={error} />
                 )}
                 {!invalidTokenError && !error && !result && !loading && (
                   <p className="text-zinc-500 text-xs py-4 text-center">

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { isUnrecognizedWorldTokenError } from "@/lib/world-token-errors";
+import { RefusedWriteError, writeError } from "@/lib/refused-write";
 import { getWorldsApiUrl, thrownMessage } from "@/lib/utils";
 import type { SparqlResponse } from "./sparql-presets";
 import { useGT } from "gt-next";
@@ -13,7 +14,7 @@ export function useSparqlExecution(
 ) {
   const gt = useGT();
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | RefusedWriteError | null>(null);
   const [invalidTokenError, setInvalidTokenError] = useState(false);
   const [result, setResult] = useState<SparqlResponse | null>(null);
   const [timeTakenMs, setTimeTakenMs] = useState<number | null>(null);
@@ -60,13 +61,17 @@ export function useSparqlExecution(
           setInvalidTokenError(true);
           return;
         }
-        throw new Error(message);
+        throw writeError(message, data?.error);
       }
 
       setResult(data);
     } catch (e) {
       setInvalidTokenError(false);
-      setError(thrownMessage(e) || gt("An unexpected error occurred"));
+      setError(
+        e instanceof RefusedWriteError
+          ? e
+          : thrownMessage(e) || gt("An unexpected error occurred"),
+      );
     } finally {
       setLoading(false);
       setTimeTakenMs(Math.round(performance.now() - startTime));

@@ -13,6 +13,7 @@ import { ReindexWorldButton } from "@/components/reindex-world-button";
 import { WorldTokenSelector } from "@/components/world-token-selector";
 import { getWorldTabs, translateWorldTabLabel } from "@/lib/utils";
 import { useGT } from "gt-next";
+import { ShaclSetting } from "./shacl-setting";
 import { WorldInfoCards } from "./world-info-cards";
 import type { Client } from "@wazoo/client";
 import {
@@ -116,6 +117,7 @@ export default function WorldDetailPage({
         <WorldTokenSelector worldId={worldId} onTokenChange={setWorldToken} />
         <NavTabs tabs={tabs} />
         <WorldInfoCards world={world} />
+        <ShaclSetting worldId={worldId} token={worldToken} />
         <DeleteWorldDialog
           open={showDelete}
           onOpenChange={setShowDelete}

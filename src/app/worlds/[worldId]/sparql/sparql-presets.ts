@@ -1,3 +1,5 @@
+import type { WorldsApiError } from "@/lib/refused-write";
+
 /** SPARQL JSON results, a mutation acknowledgement, or an API error. */
 export type SparqlResponse = {
   boolean?: boolean;
@@ -9,7 +11,7 @@ export type SparqlResponse = {
   results?: {
     bindings?: Array<Record<string, { value: unknown; type: string }>>;
   };
-  error?: { message?: string; code?: string };
+  error?: WorldsApiError;
 };
 
 export const PRESET_QUERIES = [
@@ -55,6 +57,44 @@ DELETE DATA {
   ex:Agent1 rdf:type ex:Agent ;
             ex:status "Active" ;
             ex:name "Wazoo Bot" .
+}`,
+  },
+  {
+    name: "Add a sample SHACL shape",
+    query: `PREFIX ex: <http://example.org/>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+
+INSERT DATA {
+  GRAPH <https://wazoo.dev/ns/worlds#shapes> {
+    ex:AgentShape a sh:NodeShape ;
+      sh:targetClass ex:Agent ;
+      sh:property ex:AgentNameShape .
+    ex:AgentNameShape sh:path ex:name ;
+      sh:minCount 1 ;
+      sh:message "An agent needs a name." .
+  }
+}`,
+  },
+  {
+    name: "Select SHACL shapes",
+    query: `SELECT ?s ?p ?o WHERE {
+  GRAPH <https://wazoo.dev/ns/worlds#shapes> { ?s ?p ?o }
+}`,
+  },
+  {
+    name: "Delete the sample SHACL shape",
+    query: `PREFIX ex: <http://example.org/>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+
+DELETE DATA {
+  GRAPH <https://wazoo.dev/ns/worlds#shapes> {
+    ex:AgentShape a sh:NodeShape ;
+      sh:targetClass ex:Agent ;
+      sh:property ex:AgentNameShape .
+    ex:AgentNameShape sh:path ex:name ;
+      sh:minCount 1 ;
+      sh:message "An agent needs a name." .
+  }
 }`,
   },
 ];

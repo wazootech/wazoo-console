@@ -59,6 +59,12 @@ export function translatePresetQueryName(
       return gt("Ask check status");
     case "Delete sample triples":
       return gt("Delete sample triples");
+    case "Add a sample SHACL shape":
+      return gt("Add a sample SHACL shape");
+    case "Select SHACL shapes":
+      return gt("Select SHACL shapes");
+    case "Delete the sample SHACL shape":
+      return gt("Delete the sample SHACL shape");
     default:
       return name;
   }

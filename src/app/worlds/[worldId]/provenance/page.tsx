@@ -5,11 +5,11 @@ import { AppShell } from "@/components/app-shell";
 import { ErrorCard } from "@/components/error-card";
 import { NavTabs } from "@/components/nav-tabs";
 import { PageHeader } from "@/components/page-header";
+import { WorldSettingCard } from "@/components/world-setting-card";
 import { WorldTokenSelector } from "@/components/world-token-selector";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getWorldTabs, translateWorldTabLabel } from "@/lib/utils";
 import { ProvenanceLookupForm } from "./provenance-lookup-form";
-import { ProvenanceSettingCard } from "./provenance-setting-card";
 import { ProvenanceTable } from "./provenance-table";
 import { useProvenance } from "./use-provenance";
 import { useGT } from "gt-next";
@@ -45,16 +45,22 @@ export default function ProvenancePage({
 
         <WorldTokenSelector worldId={worldId} onTokenChange={p.setToken} />
 
-        <ProvenanceSettingCard
+        <WorldSettingCard
+          {...p.setting}
           worldId={worldId}
-          enabled={p.enabled}
-          loading={p.settingLoading}
-          saving={p.saving}
-          failure={p.settingFailure}
-          onToggle={p.toggle}
+          title={gt("Recording")}
+          description={
+            p.setting.enabled
+              ? gt(
+                  "Each change saves who made it, when, and its source. If you turn this off, existing records are kept, but you can't read them until it's on again.",
+                )
+              : gt(
+                  "Turn this on to save who makes each change, when, and its source. Changes made while it's off are never recorded. Recording adds to the database rows each write uses.",
+                )
+          }
         />
 
-        {p.enabled && (
+        {p.setting.enabled && (
           <Card className="border border-zinc-800 bg-zinc-950 text-white">
             <CardHeader>
               <CardTitle className="text-sm font-semibold">

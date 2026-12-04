@@ -2,13 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useAsyncData } from "@/lib/use-async-data";
-import {
-  cleanIri,
-  fetchProvenance,
-  fetchProvenanceSetting,
-  saveProvenanceSetting,
-  type ProvenanceFailure,
-} from "./provenance-api";
+import { useWorldSetting } from "@/lib/use-world-setting";
+import { cleanIri, fetchProvenance } from "./provenance-api";
 
 export function useProvenance(worldId: string, initialSubject: string) {
   const [token, setToken] = useState<string | null>(null);
@@ -19,20 +14,8 @@ export function useProvenance(worldId: string, initialSubject: string) {
       ? { subject: cleanIri(initialSubject), predicate: "" }
       : null,
   );
-  const [saving, setSaving] = useState(false);
-  // Tied to the token it happened with, so picking another one clears it.
-  const [saveFailure, setSaveFailure] = useState<{
-    token: string;
-    failure: ProvenanceFailure;
-  } | null>(null);
-
-  const loadSetting = useMemo(
-    () => (token ? () => fetchProvenanceSetting(worldId, token) : null),
-    [worldId, token],
-  );
-  const setting = useAsyncData(loadSetting);
-  const loaded = token && !setting.loading ? setting.data : undefined;
-  const enabled = loaded?.data?.provenance;
+  const setting = useWorldSetting(worldId, token, "provenance");
+  const { enabled } = setting;
 
   const loadRecords = useMemo(
     () =>
@@ -44,16 +27,6 @@ export function useProvenance(worldId: string, initialSubject: string) {
   const records = useAsyncData(loadRecords);
   const found = loadRecords && !records.loading ? records.data : undefined;
 
-  async function toggle() {
-    if (!token || enabled === undefined) return;
-    setSaving(true);
-    setSaveFailure(null);
-    const { failure } = await saveProvenanceSetting(worldId, token, !enabled);
-    setSaving(false);
-    if (failure) setSaveFailure({ token, failure });
-    else setting.reload();
-  }
-
   function handleLookup(e: React.FormEvent) {
     e.preventDefault();
     const iri = cleanIri(subject);
@@ -62,13 +35,7 @@ export function useProvenance(worldId: string, initialSubject: string) {
 
   return {
     setToken,
-    enabled,
-    settingLoading: setting.loading,
-    settingFailure:
-      loaded?.failure ??
-      (saveFailure?.token === token ? saveFailure?.failure : undefined),
-    saving,
-    toggle,
+    setting,
     subject,
     setSubject,
     predicate,
