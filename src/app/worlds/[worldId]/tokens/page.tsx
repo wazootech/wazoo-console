@@ -24,7 +24,7 @@ import {
   deleteWorldToken,
   type Client,
   type WorldToken,
-} from "@wazoo/client";
+} from "@wazootech/client";
 
 export default function WorldTokensPage({
   params,

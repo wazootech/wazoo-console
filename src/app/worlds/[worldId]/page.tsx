@@ -15,7 +15,7 @@ import { getWorldTabs, translateWorldTabLabel } from "@/lib/utils";
 import { useGT } from "gt-next";
 import { ShaclSetting } from "./shacl-setting";
 import { WorldInfoCards } from "./world-info-cards";
-import type { Client } from "@wazoo/client";
+import type { Client } from "@wazootech/client";
 import {
   getWorldIdentity,
   worldIdentityErrorMessage,

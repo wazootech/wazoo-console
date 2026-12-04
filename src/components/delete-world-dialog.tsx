@@ -12,7 +12,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Loader2 } from "lucide-react";
-import { deleteWorld } from "@wazoo/client";
+import { deleteWorld } from "@wazootech/client";
 import { useGT } from "gt-next";
 
 interface Props {

@@ -7,7 +7,7 @@ import {
   getUserPlan,
   type Client,
   type UserPlan,
-} from "@wazoo/client";
+} from "@wazootech/client";
 import { useAuth } from "@/lib/auth";
 import { useApiQuery } from "@/lib/use-api-query";
 import { errMsg, isUnauthorizedError } from "@/lib/quota-error";

@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
-import { createClient, type Client, type User } from "@wazoo/client";
+import { createClient, type Client, type User } from "@wazootech/client";
 import { useAsyncData } from "./use-async-data";
 
 function getApiBaseUrl(serverResolved?: string): string {

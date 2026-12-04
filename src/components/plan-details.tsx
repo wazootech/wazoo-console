@@ -1,5 +1,5 @@
 import { Loader2, Sparkles } from "lucide-react";
-import type { UserPlan } from "@wazoo/client";
+import type { UserPlan } from "@wazootech/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useGT } from "gt-next";

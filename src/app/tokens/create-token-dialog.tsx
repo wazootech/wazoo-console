@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Loader2 } from "lucide-react";
-import { createPlatformToken } from "@wazoo/client";
+import { createPlatformToken } from "@wazootech/client";
 import { ScopeSelector } from "@/components/scope-selector";
 import { errMsg } from "./err-msg";
 import { useGT } from "gt-next";

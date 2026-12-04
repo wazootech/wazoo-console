@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LogOut, CheckCircle, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getHealth } from "@wazoo/client";
+import { getHealth } from "@wazootech/client";
 import { useAccountData } from "./use-account-data";
 import { DeleteAccountDialogs } from "./delete-account-dialogs";
 import { YourDataCard } from "./your-data-card";

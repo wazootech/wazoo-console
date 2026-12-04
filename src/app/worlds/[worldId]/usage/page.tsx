@@ -10,7 +10,7 @@ import { Loader2 } from "lucide-react";
 import { getWorldTabs, translateWorldTabLabel } from "@/lib/utils";
 import { useGT } from "gt-next";
 import { errMsg, quotaErrorInfo, quotaFromData } from "@/lib/quota-error";
-import { getWorldUsage, type Client } from "@wazoo/client";
+import { getWorldUsage, type Client } from "@wazootech/client";
 import { UsageCards } from "./usage-cards";
 
 export default function WorldUsagePage({

@@ -7,7 +7,7 @@ allowBuilds:
   sharp: false
   # eslint-config-next resolver; ships prebuilt napi binaries.
   unrs-resolver: false
-# pnpm 12 skips releases younger than a day. Our own JSR packages are
+# pnpm 12 skips releases younger than a day. Our own packages are
 # consumed right after they publish, so they bypass that delay.
 minimumReleaseAgeExclude:
-  - '@jsr/wazoo__*'
+  - '@wazootech/*'

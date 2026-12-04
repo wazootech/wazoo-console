@@ -178,9 +178,9 @@ importers:
       '@tailwindcss/postcss':
         specifier: ^4.3.3
         version: 4.3.3
-      '@wazoo/client':
-        specifier: npm:@jsr/wazoo__client@^0.7.1
-        version: '@jsr/wazoo__client@0.7.1'
+      '@wazootech/client':
+        specifier: ^0.7.2
+        version: 0.7.2
       '@workos-inc/authkit-nextjs':
         specifier: ^4.3.0
         version: 4.3.0(@workos-inc/node@10.8.0)(next@16.2.10(@babel/core@7.29.7(supports-color@10.2.2))(@playwright/test@1.62.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3)
@@ -1299,9 +1299,6 @@ packages:
     engines: {node: '>= 10.16.0'}
     peerDependencies:
       jsep: ^0.4.0||^1.0.0
-
-  '@jsr/wazoo__client@0.7.1':
-    resolution: {integrity: sha512-caO5M6PRsoAjhEdWRy70nTB7nWplDAMOeg+5dIdj8Fp9Iej7OsBk08Aw3H8KxAuue5C8H8Ztyywv2atTMPKN5A==, tarball: https://npm.jsr.io/~/11/@jsr/wazoo__client/0.7.1.tgz}
 
   '@monaco-editor/loader@1.7.0':
     resolution: {integrity: sha512-gIwR1HrJrrx+vfyOhYmCZ0/JcWqG5kbfG7+d3f/C1LXk2EvzAbHSg3MQ5lO2sMlo9izoAZ04shohfKLVT6crVA==}
@@ -2479,6 +2476,10 @@ packages:
 
   '@vue/shared@3.5.45':
     resolution: {integrity: sha512-ue9fgHmVNPlP7iW3+cxoBX/Cnlw53dHlVSw0JKGY6z1lObg8pHoj928M2nzG4/yVsMZ3NaRZ2s2z61uC16NDwQ==}
+
+  '@wazootech/client@0.7.2':
+    resolution: {integrity: sha512-Dt1P9flNIqqQLiSJzYm9MleJ1YDgy6Sy61omD3kPDiXFDXdrIlXQGmKZ7f9TshA2tmDvwHnGLUxNtlmVcsKlpg==}
+    engines: {node: '>=22'}
 
   '@workos-inc/authkit-nextjs@4.3.0':
     resolution: {integrity: sha512-4qqaQoMP50spTBbcUraftRdLdnBkU5kDVpehX0oqMJRcalCBXwNt0J4hREooTJQS0ZnXwbeGo+5NaVKTG8PTGg==}
@@ -6229,8 +6230,6 @@ snapshots:
     dependencies:
       jsep: 1.6.0
 
-  '@jsr/wazoo__client@0.7.1': {}
-
   '@monaco-editor/loader@1.7.0':
     dependencies:
       state-local: 1.0.7
@@ -7338,6 +7337,8 @@ snapshots:
     optional: true
 
   '@vue/shared@3.5.45': {}
+
+  '@wazootech/client@0.7.2': {}
 
   '@workos-inc/authkit-nextjs@4.3.0(@workos-inc/node@10.8.0)(next@16.2.10(@babel/core@7.29.7(supports-color@10.2.2))(@playwright/test@1.62.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3)':
     dependencies:
