@@ -158,12 +158,11 @@ To exercise the console against a real local backend, also run:
 - `wazoo-api` (control plane) — see `repos/wazoo-api/README.md`
 - `worlds-api` (data plane) — see `repos/worlds-api/README.md`
 
-Both repositories have Docker Compose files. A typical local stack looks like
-this:
+A typical local stack looks like this:
 
 ```text
-Terminal 1: wazoo-api      -> npm run dev      (or docker compose up)
-Terminal 2: worlds-api      -> npm run dev      (or docker compose up)
+Terminal 1: wazoo-api      -> pnpm run dev
+Terminal 2: worlds-api     -> pnpm run dev
 Terminal 3: workos-emulate -> pnpm run dev:emulate:workos
 Terminal 4: wazoo-console  -> pnpm run dev
 ```
