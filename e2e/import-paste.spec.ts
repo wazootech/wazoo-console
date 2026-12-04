@@ -79,6 +79,34 @@ test("pasted JSON quads import on the first click, without Preview", async ({
   expect(seen.auth).toBe(`Bearer ${WORLD_TOKEN}`);
 });
 
+test("an exported JSON file is previewed and sent as it is", async ({
+  page,
+}) => {
+  await openImportPage(page);
+  const seen = await captureImport(page);
+  const exported = JSON.stringify({
+    quads: [
+      { subject: "urn:ann", predicate: "urn:home", object: "_:h" },
+      { subject: "_:h", predicate: "urn:city", object: "Turin" },
+    ],
+  });
+
+  await page.getByRole("button", { name: "Upload file" }).click();
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "world-export.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(exported),
+  });
+  await expect(page.getByText("Parsed 2 quads")).toBeVisible();
+  await page.getByRole("button", { name: "Execute Import" }).click();
+
+  await expect(page.getByText("Import Successful")).toBeVisible();
+  expect(seen.body).toEqual({
+    data: exported,
+    contentType: "application/json",
+  });
+});
+
 test("pasted plain text is sent as text/plain on the first click", async ({
   page,
 }) => {
