@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { isUnrecognizedWorldTokenError } from "@/lib/world-token-errors";
 import { RefusedWriteError, writeError } from "@/lib/refused-write";
+import { fetchRetryingServerBusy } from "@/lib/server-busy";
 import { getWorldsApiUrl, thrownMessage } from "@/lib/utils";
 import type { SparqlResponse } from "./sparql-presets";
 import { useGT } from "gt-next";
@@ -33,7 +34,7 @@ export function useSparqlExecution(
     const startTime = performance.now();
     try {
       const endpoint = `${getWorldsApiUrl()}/worlds/${encodeURIComponent(worldId)}/sparql`;
-      const res = await fetch(endpoint, {
+      const res = await fetchRetryingServerBusy(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
