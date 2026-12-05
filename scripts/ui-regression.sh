@@ -41,6 +41,7 @@ BASE_URL=http://localhost:3100 pnpm exec playwright test \
   e2e/session-cookie.spec.ts \
   e2e/server-busy.spec.ts \
   e2e/shacl.spec.ts \
+  e2e/token-selector-cancel.spec.ts \
   e2e/usage-page.spec.ts \
   e2e/world-canonical-identity.spec.ts \
   e2e/world-data-plane-id.spec.ts \

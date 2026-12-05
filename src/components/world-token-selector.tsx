@@ -74,8 +74,20 @@ export function WorldTokenSelector({
     if (!saved) return;
 
     setChoice({ worldId, value: token });
+    clearDraft();
+  }
+
+  // Drop the typed secret so it does not reappear when the form reopens.
+  function clearDraft() {
     setManualToken("");
     setManualName("");
+    setShowTokenSecret(false);
+  }
+
+  function handleCancelManualToken() {
+    clearDraft();
+    setSaveFailed(false);
+    setChoice(null);
   }
 
   return (
@@ -118,7 +130,7 @@ export function WorldTokenSelector({
             setShowTokenSecret={setShowTokenSecret}
             saveFailed={saveFailed}
             onSubmit={handleAddManualToken}
-            onCancel={() => setChoice(null)}
+            onCancel={handleCancelManualToken}
           />
         )}
 
