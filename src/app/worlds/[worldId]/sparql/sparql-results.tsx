@@ -4,9 +4,9 @@ import type { SparqlResponse } from "./sparql-presets";
 export function SparqlResults({ result }: { result: SparqlResponse | null }) {
   if (!result) return null;
 
-  // 1. Check if it's ask boolean
-  if (typeof result === "boolean" || (result && "boolean" in result)) {
-    const answer = typeof result === "boolean" ? result : result.boolean;
+  // 1. ASK queries answer with { boolean }
+  if (typeof result.boolean === "boolean") {
+    const answer = result.boolean;
     return (
       <div className="p-4 border rounded bg-zinc-900 border-zinc-800 text-center">
         <p className="text-zinc-400 text-sm">ASK Response</p>
