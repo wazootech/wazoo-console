@@ -1,3 +1,4 @@
+import { fetchRetryingServerBusy } from "@/lib/server-busy";
 import { getWorldsApiUrl } from "@/lib/utils";
 import type { DetailQuad, SearchResult } from "./search-types";
 
@@ -35,7 +36,7 @@ export async function fetchSubjectQuads(
     m === '"' ? '\\"' : "\\\\",
   );
   const query = `SELECT ?p ?o ?g WHERE { GRAPH ?g { <${escaped}> ?p ?o } }`;
-  const res = await fetch(endpoint, {
+  const res = await fetchRetryingServerBusy(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
