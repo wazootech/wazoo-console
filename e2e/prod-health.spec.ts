@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 // Console-owned prod smoke: browser behavior that only the console repository
 // can exercise. Cross-service health (wazoo-api, worlds-api) and platform
 // lifecycle assertions live in wazoo-api's platform smoke suite
-// (`npm run smoke:qa`), which owns the deployed platform contract.
+// (`scripts/platform-canary.mjs`), which checks the deployed platform.
 test.describe("prod smoke", () => {
   test("console landing page loads without console errors", async ({
     page,

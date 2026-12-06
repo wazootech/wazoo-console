@@ -6,8 +6,8 @@
 //   Preview (PRs):   npx wrangler versions upload -c wrangler.preview.jsonc
 //
 // It is a separate Worker from wazoo-console (production), with a build token
-// scoped to this Worker only. It talks to the API previews and uses staging
-// secrets from the WorkOS QA (sandbox) environment, set on this Worker.
+// scoped to this Worker only. It talks to the API previews. Its WorkOS
+// secrets are meant to be WorkOS staging (sandbox) keys, set on this Worker.
 // Previews are served at <preview-name>.preview.console.wazoo.dev (wildcard DNS + cert, as on
 // blog.wazoo.dev); WorkOS allowlists https://*.preview.console.wazoo.dev/callback.
 {
