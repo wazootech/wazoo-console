@@ -51,23 +51,22 @@ redirect flow works locally. Seed users are defined in
 ## Health checks
 
 - Local: `pnpm run health:local`
-- QA: `pnpm run health:qa`
 
 The `/api/health` endpoint returns `{ "status": "ok" }` and a `200` status.
 
 ## Environment files
 
 - `.env.local` — local development secrets (gitignored).
-- `.env.qa` — QA reference values (gitignored).
 - `.env.production` — production reference values (gitignored).
-- `.env.local.example`, `.env.qa.example`, `.env.production.example` — committed templates.
+- `.env.local.example`, `.env.production.example` — committed templates.
 
 ## Deployment
 
 Production deploys are human-in-the-loop. Do not deploy `console.wazoo.dev`
-directly from a local shell for normal releases. Merge the reviewed PR: there is
-no QA environment. Cloudflare Workers Builds is connected to this repository on
-the `wazoo-console` Worker. On each push to `main` it runs format, lint, and
+directly from a local shell for normal releases. Merge the reviewed PR: the QA
+environment (`console-qa.wazoo.dev`) was retired on 2026-12-06.
+Cloudflare Workers Builds is connected to this repository on the
+`wazoo-console` Worker. On each push to `main` it runs format, lint, and
 type checks, builds with the production `NEXT_PUBLIC_*` values, and deploys the
 top-level Worker and custom domain. The commands and the build token are Worker
 settings in the Cloudflare dashboard (Settings, Builds), and builds for other
@@ -84,7 +83,7 @@ Previews are not set up yet. The intended design follows.
 
 PR previews come from Cloudflare Workers Builds, using
 `wrangler.preview.jsonc`. The credential stays in Cloudflare and is scoped to a
-separate `wazoo-console-preview` Worker, so it can't deploy QA or prod. Every
+separate `wazoo-console-preview` Worker, so it can't deploy prod. Every
 branch pushed to this repo gets a `<preview-name>.preview.console.wazoo.dev` URL,
 and Cloudflare comments it on the PR. A preview calls the API preview with the
 same alias (`https://<preview-name>.preview.api.wazoo.dev`) when its `/health`
@@ -92,8 +91,8 @@ answers within 1.5s, else `https://main.preview.api.wazoo.dev` (the API preview
 that tracks main); only the preview Worker (`WAZOO_PREVIEW=true`) does this. Sign-in works
 because the preview Worker derives the WorkOS callback from the request origin
 (`WORKOS_REDIRECT_FROM_ORIGIN`), and WorkOS allowlists `https://*.preview.console.wazoo.dev/callback`.
-Branch code runs with that Worker's QA secrets, so treat write access to this
-repo as access to them.
+Branch code runs with that Worker's staging secrets, so treat write access to
+this repo as access to them.
 
 Worker secrets are not GitHub secrets: the Infisical syncs keep them current.
 See `SECRETS.md` for the inventory and rotation rules.

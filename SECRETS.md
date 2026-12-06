@@ -21,20 +21,25 @@ private ops home, `wazootech/memory` (`wiki/Infisical_(vault).md`).
 
 ## wazoo-console
 
-The console Worker sync (`wazoo-console` prod, `wazoo-console-qa` qa) reads the
-vault folder `/wazoo-console` and publishes exactly the four values below
-(measured 2026-10-18).
+The console Worker sync (`wazoo-console` prod) reads the vault folder
+`/wazoo-console` and publishes exactly the four values below (measured
+2026-10-18).
 
-| Secret                     | Infisical env | Prod Worker | QA Worker | Rotated    | Security Rule                                                                                                                    |
-| -------------------------- | ------------- | ----------- | --------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| WORKOS_CLIENT_ID           | qa, prod      | yes         | yes       | 2026-09-10 | Client ID of the WorkOS environment used.                                                                                        |
-| WORKOS_API_KEY             | qa, prod      | yes         | yes       | 2026-09-10 | Key of the same environment.                                                                                                     |
-| WORKOS_COOKIE_PASSWORD     | qa, prod      | yes         | yes       | 2026-09-10 | Environment-specific random 32-byte secret.                                                                                      |
-| WAZOO_PLATFORM_ADMIN_TOKEN | qa, prod      | yes         | yes       | 2026-09-10 | MUST be distinct between QA and Prod. QA token connects only to `api-qa.wazoo.dev`; Prod token connects only to `api.wazoo.dev`. |
+The QA environment was retired on 2026-12-06 and its `wazoo-console-qa` Worker
+deleted. The Infisical `qa` environment stays, because PR preview folders live
+there. The owner removes the Infisical sync that still targets the deleted
+`wazoo-console-qa` script.
+
+| Secret                     | Prod Worker | Rotated    | Security Rule                                                                    |
+| -------------------------- | ----------- | ---------- | -------------------------------------------------------------------------------- |
+| WORKOS_CLIENT_ID           | yes         | 2026-09-10 | Client ID of the WorkOS environment used.                                        |
+| WORKOS_API_KEY             | yes         | 2026-09-10 | Key of the same environment.                                                     |
+| WORKOS_COOKIE_PASSWORD     | yes         | 2026-09-10 | Environment-specific random 32-byte secret.                                      |
+| WAZOO_PLATFORM_ADMIN_TOKEN | yes         | 2026-09-10 | MUST be distinct per environment. Prod token connects only to `api.wazoo.dev`.   |
 
 `CLOUDFLARE_API_TOKEN`, `GOOGLE_SERVICE_ACCOUNT_KEY`, `WORLDS_API_ADMIN_KEY` and
-(on QA) `RESEND_API_KEY` used to be bound here by the old root-scope sync. No
-console code reads them, and they were deleted from both Workers on 2026-10-18.
+`RESEND_API_KEY` used to be bound here by the old root-scope sync. No console
+code reads them, and they were deleted on 2026-10-18.
 The deploy credential lives only at vault folder `/ci`.
 
 Last audited: 2026-10-18
@@ -43,23 +48,24 @@ Last audited: 2026-10-18
 
 | Variable                          | Value                                       | Notes                                                                                   |
 | --------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_WORKOS_REDIRECT_URI` | QA: `https://console-qa.wazoo.dev/callback` | Inlined at build time via Webpack. Set as env var before `next build`.                  |
-| `NEXT_PUBLIC_API_URL`             | QA: `https://api-qa.wazoo.dev`              | Inlined at build time. Preview Worker: `https://main.preview.api.wazoo.dev` (fallback). |
+| `NEXT_PUBLIC_WORKOS_REDIRECT_URI` | Prod: `https://console.wazoo.dev/callback`  | Inlined at build time via Webpack. Set as env var before `next build`.                  |
+| `NEXT_PUBLIC_API_URL`             | Prod: `https://api.wazoo.dev`               | Inlined at build time. Preview Worker: `https://main.preview.api.wazoo.dev` (fallback). |
 | `WAZOO_PREVIEW`                   | Preview Worker: `true`; else unset          | Enables same-alias API preview selection (`src/lib/preview-api.ts`).                    |
 | `WORKOS_REDIRECT_URI`             | Auto-derived from `NEXT_PUBLIC_*`           | Used by `@workos-inc/authkit-nextjs` middleware.                                        |
-| `E2E_AUTH_BYPASS_ENABLED`         | QA Worker: `true`; Prod: unset              | Runtime-only gate for `POST /api/auth/bypass` (see below).                              |
+| `E2E_AUTH_BYPASS_ENABLED`         | Local opt-in only; Workers: unset           | Runtime-only gate for `POST /api/auth/bypass` (see below).                              |
 
 ## Bypass auth gate
 
 `POST /api/auth/bypass` (`src/app/api/auth/bypass/route.ts`) is a
-passwordless-session backdoor for QA/dev use: possession of any valid platform
+passwordless-session backdoor for local dev use: possession of any valid platform
 token that resolves via `/v1/users/me` yields a console session. It is only
 mounted when the runtime var `E2E_AUTH_BYPASS_ENABLED === "true"`; otherwise it
 returns 404.
 
 - **Production Worker** (`console.wazoo.dev`): var unset -> route disabled.
-- **QA Worker** (`console-qa.wazoo.dev`): var set in `wrangler.jsonc`
-  `env.qa.vars` -> route enabled (no CI job uses it now that the live QA e2e specs are gone).
+- **Preview Worker** (`*.preview.console.wazoo.dev`): var unset -> route
+  disabled.
+- **QA Worker**: retired and deleted on 2026-12-06.
 - **Local dev**: opt-in via `.env.local` (`E2E_AUTH_BYPASS_ENABLED=true`);
   unset by default.
 
@@ -68,21 +74,21 @@ returns 404.
 | URI                                     | Default | Notes                   |
 | --------------------------------------- | ------- | ----------------------- |
 | `http://localhost:3000/callback`        | no      | Local dev               |
-| `https://console-qa.wazoo.dev/callback` | no      | QA Worker               |
+| `https://console-qa.wazoo.dev/callback` | no      | Retired QA Worker       |
 | `https://console.wazoo.dev/callback`    | yes     | Production              |
 | `https://console.wazoo.tech/callback`   | no      | Legacy/alternate domain |
 
 The default is the redirect WorkOS uses when a flow starts outside the console,
 such as the password-reset email link. It must be the production URL: with the
 local URL as the default, a password reset ended on `localhost:3000/callback`.
-Sign-in started from the console passes its own `redirect_uri`, so QA and local
-dev are not affected.
+Sign-in started from the console passes its own `redirect_uri`, so previews and
+local dev are not affected.
 
 The WorkOS project has two environments, **Production** and **QA** (a sandbox),
-each with its own client ID, API key, and redirect list. Measured 2026-11-20:
-`console.wazoo.dev` and `console-qa.wazoo.dev` both send sign-in to the
-Production client ID, so the table above is the QA environment's list and the
-Production environment's list differs (its default is `localhost:3000`). PR
+each with its own client ID, API key, and redirect list. These WorkOS
+environments are separate from the retired QA Worker. Measured 2026-11-20:
+`console.wazoo.dev` sends sign-in to the Production client ID, so the table above is the QA environment's list and
+the Production environment's list differs (its default is `localhost:3000`). PR
 previews (`https://<slug>.preview.console.wazoo.dev/callback`, registered as a
 wildcard in the QA environment only) use the QA environment's client ID and API
 key, never Production's, so a branch-built Worker never holds the production
@@ -155,24 +161,22 @@ We use `@workos/emulate` rather than general-purpose alternatives such as
 feature-complete for AuthKit login, MFA, SSO, and webhook flows.
 `vercel-labs/emulate` does not emulate WorkOS.
 
-## QA checklist before inviting beta users
+## Checklist before inviting beta users
 
 Manual testing is required because Cloudflare Turnstile CAPTCHA on the hosted
 WorkOS auth pages blocks headless browser automation.
 
-1. **Sign-in redirect**: `https://console-qa.wazoo.dev/sign-in/` must return a
-   `307` redirect to `https://api.workos.com/user_management/authorize` with
-   `redirect_uri=https%3A%2F%2Fconsole-qa.wazoo.dev%2Fcallback`.
-2. **Prod redirect**: Same check for `https://console.wazoo.dev/sign-in/` with
+1. **Sign-in redirect**: `https://console.wazoo.dev/` must return a `307`
+   redirect to `https://api.workos.com/user_management/authorize` with
    `redirect_uri=https%3A%2F%2Fconsole.wazoo.dev%2Fcallback`.
-3. **Full login flow (manual)**: Complete email/password or OAuth sign-in on
+2. **Full login flow (manual)**: Complete email/password or OAuth sign-in on
    the WorkOS hosted page, confirm redirect back to the console, and confirm
    the session persists across navigation.
-4. **Allowlist gate**: Confirm approved beta emails can sign in and that
+3. **Allowlist gate**: Confirm approved beta emails can sign in and that
    non-approved emails are rejected by the console allowlist check.
-5. **Sign-out**: Confirm sign-out clears the session and does not leave a
+4. **Sign-out**: Confirm sign-out clears the session and does not leave a
    redirect loop.
-6. **Data-plane smoke**: Create a World, import data, run a SPARQL query, and
+5. **Data-plane smoke**: Create a World, import data, run a SPARQL query, and
    verify results render.
 
 ## Known issues

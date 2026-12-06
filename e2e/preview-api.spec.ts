@@ -37,7 +37,6 @@ test.describe("previewApiCandidate", () => {
     "x.preview.console.wazoo.dev.evil.com",
     "evilpreview.console.wazoo.dev",
     "console.wazoo.dev",
-    "console-qa.wazoo.dev",
     "localhost:3000",
     "",
     null,

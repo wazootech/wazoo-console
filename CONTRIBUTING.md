@@ -96,12 +96,12 @@ E2E_AUTH_BYPASS_ENABLED="true"
 ```
 
 `WAZOO_PLATFORM_ADMIN_TOKEN` must connect to the local control plane. For
-QA/prod access, the token must be environment-specific and must never be
+production access, the token must be environment-specific and must never be
 committed.
 
 `E2E_AUTH_BYPASS_ENABLED="true"` is opt-in local use of `/api/auth/bypass`
 (passwordless session minting with a platform token). It is disabled by default
-and disabled in every deployed environment except the QA Worker; see
+and disabled in every deployed environment; see
 `SECRETS.md` for the full gate matrix.
 
 ## Local development
@@ -192,7 +192,8 @@ Turnstile CAPTCHA blocks headless browsers.
 
 ## Deployment
 
-There is no QA environment: merging to `main` deploys to production.
+The QA environment was retired on 2026-12-06: merging to `main` deploys to
+production.
 
 1. Push the reviewed branch to GitHub.
 2. Create a pull request.
@@ -221,22 +222,21 @@ WAZOO_PLATFORM_ADMIN_TOKEN
 See `SECRETS.md` for the full secret inventory, AuthKit settings, and
 security rules.
 
-## QA checklist before inviting beta users
+## Checklist before inviting beta users
 
-1. **Sign-in redirect**: `https://console-qa.wazoo.dev/` returns `307` to
+1. **Sign-in redirect**: `https://console.wazoo.dev/` returns `307` to
    `https://api.workos.com/user_management/authorize` with
-   `redirect_uri=https%3A%2F%2Fconsole-qa.wazoo.dev%2Fcallback`. (`/sign-in/`
+   `redirect_uri=https%3A%2F%2Fconsole.wazoo.dev%2Fcallback`. (`/sign-in/`
    itself renders the sign-in page with a `200`; the redirect is on the
    protected routes.)
-2. **Production redirect**: Same for `https://console.wazoo.dev/`.
-3. **Full login flow (manual)**: Complete email/password or OAuth sign-in on the
+2. **Full login flow (manual)**: Complete email/password or OAuth sign-in on the
    WorkOS hosted page, confirm redirect back to the console, and confirm the
    session persists across navigation.
-4. **Allowlist gate**: Confirm approved beta emails can sign in and that
+3. **Allowlist gate**: Confirm approved beta emails can sign in and that
    non-approved emails are rejected by the console allowlist check.
-5. **Sign-out**: Confirm sign-out clears the session and does not leave a
+4. **Sign-out**: Confirm sign-out clears the session and does not leave a
    redirect loop.
-6. **Data-plane smoke**: Create a World, import data, run a SPARQL query, and
+5. **Data-plane smoke**: Create a World, import data, run a SPARQL query, and
    verify results render.
 
 ## How to contribute
