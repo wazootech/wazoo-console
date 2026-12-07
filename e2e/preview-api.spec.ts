@@ -96,15 +96,16 @@ test.describe("resolvePreviewApiUrl", () => {
     ).toBe(FALLBACK);
   });
 
-  test("skips the probe when the alias is main", async () => {
+  test("skips the probe when the candidate is the fallback", async () => {
     const { urls, impl } = fakeFetch(() => new Response("ok"));
+    const mainApi = "https://main.preview.api.wazoo.dev";
     expect(
       await resolvePreviewApiUrl(
         "main.preview.console.wazoo.dev",
-        FALLBACK,
+        mainApi,
         impl,
       ),
-    ).toBe(FALLBACK);
+    ).toBe(mainApi);
     expect(urls).toEqual([]);
   });
 
