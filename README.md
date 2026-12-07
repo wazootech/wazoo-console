@@ -81,12 +81,19 @@ GitHub Actions deploys nothing and holds no Cloudflare or Infisical credential.
 
 PR previews run on the separate `wazoo-console-preview` Worker
 (`wrangler.preview.jsonc`), so a preview never holds a production credential.
-Nothing builds them: a build would run unmerged code with a token that can
-reach other Workers. Build with `pnpm run build:preview` (OpenNext does not
-build on Windows; use WSL or Linux), then, signed in to the Wazoo Cloudflare
-account, upload with Wrangler 4.135 or newer:
+Cloudflare Workers Builds deploys `main` to the `wazoo-console-preview` Worker
+on every push. Only the production branch builds: builds for other branches
+would run unmerged code with a token that can reach other Workers, so they stay
+off. Its settings (the Worker's Settings, Builds): production branch `main`,
+root directory `/`, build command `pnpm run build:preview`, deploy command
+`npx wrangler@4 deploy -c wrangler.preview.jsonc`, non-production branch builds
+off.
 
-- **Main**, from an up-to-date `main`:
+A branch preview is built with `pnpm run build:preview` (OpenNext does not
+build on Windows; use WSL or Linux), then, signed in to the Wazoo Cloudflare
+account, uploaded with Wrangler 4.135 or newer:
+
+- **Main** deploys itself. To redeploy it by hand, from an up-to-date `main`:
   `npx wrangler@4 deploy -c wrangler.preview.jsonc`. This also attaches the
   `preview.console.wazoo.dev` base that Previews are served under.
 - **A branch**: `npx wrangler@4 preview -c wrangler.preview.jsonc --name <name>`.
