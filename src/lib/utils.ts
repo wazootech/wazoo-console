@@ -22,8 +22,9 @@ export function getWorldTabs(worldId: string) {
 
 export function getWorldsApiUrl(): string {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://api.wazoo.dev";
+  // An API preview pairs with the data-plane preview of the same alias.
   if (apiUrl.includes(".preview.api.wazoo.dev")) {
-    return "https://data-qa.wazoo.dev";
+    return apiUrl.replace(".preview.api.wazoo.dev", ".preview.data.wazoo.dev");
   }
   if (apiUrl.includes("api.wazoo.dev")) {
     return "https://data.wazoo.dev";
