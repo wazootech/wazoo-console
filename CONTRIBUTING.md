@@ -184,6 +184,8 @@ local `wazoo-api` instance.
 ## Testing
 
 - Type check: `pnpm run typecheck`
+- Unit and route tests: `pnpm run test` (Vitest; covers the API routes' session
+  guards and the `/api/auth/bypass` gate)
 - Format check: `pnpm run format:check`
 - Health check: `pnpm run health:local`
 
