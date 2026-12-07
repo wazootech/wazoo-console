@@ -1,15 +1,16 @@
-// PR preview Worker for the console, built by Cloudflare Workers Builds (not
-// GitHub Actions, so no PR workflow holds a deploy credential; contract-lint R5).
+// Preview Worker for the console: a separate Worker from wazoo-console
+// (production), so a preview never holds a production credential. Nothing
+// builds it; it is uploaded by hand (see README), so no PR workflow holds a
+// deploy credential.
 //
-//   Build command:   pnpm run build:preview
-//   Deploy (main):   npx wrangler deploy -c wrangler.preview.jsonc
-//   Preview (PRs):   npx wrangler versions upload -c wrangler.preview.jsonc
+//   Build:             pnpm run build:preview
+//   Main (from main):  npx wrangler@4 deploy -c wrangler.preview.jsonc
+//   PR (a branch):     npx wrangler@4 preview -c wrangler.preview.jsonc
+//                      serves <slug>.preview.console.wazoo.dev; Cloudflare
+//                      picks the slug (`main` -> `main-lays`).
 //
-// It is a separate Worker from wazoo-console (production), with a build token
-// scoped to this Worker only. It talks to the API previews. Its WorkOS
-// secrets are meant to be WorkOS staging (sandbox) keys, set on this Worker.
-// Previews are served at <preview-name>.preview.console.wazoo.dev (wildcard DNS + cert, as on
-// blog.wazoo.dev); WorkOS allowlists https://*.preview.console.wazoo.dev/callback.
+// Its WorkOS secrets must be WorkOS staging (sandbox) keys, which allowlist
+// https://*.preview.console.wazoo.dev/callback.
 {
   "$schema": "https://json.schemastore.org/wrangler.json",
   "name": "wazoo-console-preview",
@@ -37,10 +38,12 @@
     }
   ],
   "vars": {
-    // Fallback API: the preview that tracks main. A same-alias API preview
-    // (<alias>.preview.api.wazoo.dev) wins when it answers /health; see
-    // src/lib/preview-api.ts.
-    "NEXT_PUBLIC_API_URL": "https://main.preview.api.wazoo.dev",
+    // Fallback API: the API preview Worker's own deployment, built from main.
+    // A same-alias API Preview (<alias>.preview.api.wazoo.dev) wins when it
+    // answers /health; see src/lib/preview-api.ts. That probe runs in this
+    // Worker, and a Worker can't reach another Worker's Preview, so today it
+    // always falls back (wazootech/workspace#99).
+    "NEXT_PUBLIC_API_URL": "https://preview.api.wazoo.dev",
     "WAZOO_PREVIEW": "true",
     // Per-branch hostnames: derive the WorkOS callback from the request.
     "WORKOS_REDIRECT_FROM_ORIGIN": "true"
@@ -48,5 +51,22 @@
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1
+  },
+  // Workers Previews (`wrangler preview`, open beta) serve
+  // <slug>.preview.console.wazoo.dev. They inherit none of the settings above,
+  // so this block repeats them. Secrets come from the Preview base config
+  // (`wrangler preview base-config secret put`); see README.
+  "previews": {
+    "services": [
+      {
+        "binding": "WORKER_SELF_REFERENCE",
+        "service": "wazoo-console-preview"
+      }
+    ],
+    "vars": {
+      "NEXT_PUBLIC_API_URL": "https://preview.api.wazoo.dev",
+      "WAZOO_PREVIEW": "true",
+      "WORKOS_REDIRECT_FROM_ORIGIN": "true"
+    }
   }
 }

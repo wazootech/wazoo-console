@@ -5,7 +5,7 @@ import {
   resolvePreviewApiUrl,
 } from "../src/lib/preview-api";
 
-const FALLBACK = "https://main.preview.api.wazoo.dev";
+const FALLBACK = "https://preview.api.wazoo.dev";
 
 function fakeFetch(respond: (url: string) => Response | Promise<Response>) {
   const urls: string[] = [];

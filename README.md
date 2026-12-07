@@ -79,20 +79,42 @@ browser. Cloudflare does not wait for that check, so watch `verify` on `main`.
 
 GitHub Actions deploys nothing and holds no Cloudflare or Infisical credential.
 
-Previews are not set up yet. The intended design follows.
+PR previews run on the separate `wazoo-console-preview` Worker
+(`wrangler.preview.jsonc`), so a preview never holds a production credential.
+Nothing builds them: a build would run unmerged code with a token that can
+reach other Workers. Build with `pnpm run build:preview` (OpenNext does not
+build on Windows; use WSL or Linux), then, signed in to the Wazoo Cloudflare
+account, upload with Wrangler 4.135 or newer:
 
-PR previews come from Cloudflare Workers Builds, using
-`wrangler.preview.jsonc`. The credential stays in Cloudflare and is scoped to a
-separate `wazoo-console-preview` Worker, so it can't deploy prod. Every
-branch pushed to this repo gets a `<preview-name>.preview.console.wazoo.dev` URL,
-and Cloudflare comments it on the PR. A preview calls the API preview with the
-same alias (`https://<preview-name>.preview.api.wazoo.dev`) when its `/health`
-answers within 1.5s, else `https://main.preview.api.wazoo.dev` (the API preview
-that tracks main); only the preview Worker (`WAZOO_PREVIEW=true`) does this. Sign-in works
-because the preview Worker derives the WorkOS callback from the request origin
-(`WORKOS_REDIRECT_FROM_ORIGIN`), and WorkOS allowlists `https://*.preview.console.wazoo.dev/callback`.
-Branch code runs with that Worker's staging secrets, so treat write access to
-this repo as access to them.
+- **Main**, from an up-to-date `main`:
+  `npx wrangler@4 deploy -c wrangler.preview.jsonc`. This also attaches the
+  `preview.console.wazoo.dev` base that Previews are served under.
+- **A branch**: `npx wrangler@4 preview -c wrangler.preview.jsonc --name <name>`.
+  It prints `https://<slug>.preview.console.wazoo.dev`; Cloudflare picks the
+  slug (the `main` Preview is `main-lays`).
+
+A preview's browser code calls `https://preview.api.wazoo.dev`, the API
+preview Worker's main deployment, which allows `*.preview.console.wazoo.dev` by
+CORS. The server code first tries the API Preview with the same slug
+(`https://<slug>.preview.api.wazoo.dev`, `src/lib/preview-api.ts`), but a
+Worker can't fetch another Worker's Preview, so today it always falls back.
+Sign-in works because the preview Worker derives the WorkOS callback from the
+request origin (`WORKOS_REDIRECT_FROM_ORIGIN`), and the WorkOS staging
+environment allowlists `https://*.preview.console.wazoo.dev/callback`.
+
+Preview secrets live in the Infisical `preview` environment, folder
+`/wazoo-console-preview`. The Infisical sync of the same name puts them on the
+Worker; a Preview reads the Preview base config instead, so copy each value
+there too without printing it:
+
+```sh
+infisical run --env=preview --path=/wazoo-console-preview --   node -e "process.stdout.write(process.env.WORKOS_COOKIE_PASSWORD)" |
+  npx wrangler@4 preview base-config secret put WORKOS_COOKIE_PASSWORD -c wrangler.preview.jsonc
+```
+
+Every page returns 500 until the folder also holds WorkOS staging keys
+(`WORKOS_CLIENT_ID`, `WORKOS_API_KEY`); see `SECRETS.md`. Branch code runs with
+that Worker's secrets, so treat write access to this repo as access to them.
 
 Worker secrets are not GitHub secrets: the Infisical syncs keep them current.
 See `SECRETS.md` for the inventory and rotation rules.

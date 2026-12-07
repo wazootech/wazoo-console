@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { resolvePreviewApiUrl } from "./preview-api";
 
-export const PREVIEW_API_FALLBACK = "https://main.preview.api.wazoo.dev";
+export const PREVIEW_API_FALLBACK = "https://preview.api.wazoo.dev";
 
 /**
  * Per-alias API URL for this request when running as a console preview

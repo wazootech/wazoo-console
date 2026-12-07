@@ -14,7 +14,7 @@
     "preview": "npx @opennextjs/cloudflare build && npx wrangler dev",
     "build:prod": "cross-env NEXT_PUBLIC_API_URL=https://api.wazoo.dev NEXT_PUBLIC_WORKOS_REDIRECT_URI=https://console.wazoo.dev/callback next build --webpack",
     "deploy": "cross-env NEXT_PUBLIC_API_URL=https://api.wazoo.dev NEXT_PUBLIC_WORKOS_REDIRECT_URI=https://console.wazoo.dev/callback npx @opennextjs/cloudflare build && npx wrangler deploy",
-    "build:preview": "cross-env NEXT_PUBLIC_API_URL=https://main.preview.api.wazoo.dev NEXT_PUBLIC_WORKOS_REDIRECT_URI=https://preview.console.wazoo.dev/callback npx @opennextjs/cloudflare build",
+    "build:preview": "cross-env NEXT_PUBLIC_API_URL=https://preview.api.wazoo.dev NEXT_PUBLIC_WORKOS_REDIRECT_URI=https://preview.console.wazoo.dev/callback npx @opennextjs/cloudflare build",
     "format": "prettier \"src/**/*.{ts,tsx,css}\" --write",
     "format:check": "prettier \"src/**/*.{ts,tsx,css}\" --check",
     "health:local": "node scripts/health.mjs",
