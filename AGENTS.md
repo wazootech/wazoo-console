@@ -16,7 +16,8 @@ This repository contains the Wazoo console application.
   practical.
 - Run `pnpm run test:e2e` for browser/API tests against a local server by default.
   Playwright defaults to `http://localhost:3000` for the console, but live E2E
-  API requests do not default to QA: they require explicit
+  API requests do not default to a hosted API (the QA environment was retired
+  on 2026-12-06): they require explicit
   `WAZOO_E2E_API_BASE_URL` and `WAZOO_PLATFORM_ADMIN_TOKEN`. Set `BASE_URL` and
   `WAZOO_E2E_API_BASE_URL` only when intentionally targeting a hosted
   environment; E2E tests may write data.

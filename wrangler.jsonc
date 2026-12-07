@@ -20,28 +20,5 @@
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1
-  },
-  "env": {
-    "qa": {
-      "name": "wazoo-console-qa",
-      "routes": [
-        { "pattern": "console-qa.wazoo.dev", "custom_domain": true }
-      ],
-      "assets": {
-        "directory": ".open-next/assets",
-        "binding": "ASSETS"
-      },
-      "services": [
-        {
-          "binding": "WORKER_SELF_REFERENCE",
-          "service": "wazoo-console-qa"
-        }
-      ],
-      "vars": {
-        "NEXT_PUBLIC_WORKOS_REDIRECT_URI": "https://console-qa.wazoo.dev/callback",
-        "NEXT_PUBLIC_API_URL": "https://api-qa.wazoo.dev",
-        "E2E_AUTH_BYPASS_ENABLED": "true"
-      }
-    }
   }
 }

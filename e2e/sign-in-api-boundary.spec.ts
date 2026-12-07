@@ -13,7 +13,7 @@ import { test, expect } from "@playwright/test";
 //
 // These checks pin the contract at the HTTP boundary — where the component's
 // mocked specs cannot see it — by refusing to follow redirects. Run against a
-// deployed console (QA or production) where real WorkOS credentials exist.
+// deployed console (production or a PR preview) where real WorkOS credentials exist.
 
 const SIGN_IN_ENDPOINT = "/api/auth/sign-in";
 
