@@ -19,6 +19,7 @@
     "format:check": "prettier \"src/**/*.{ts,tsx,css}\" --check",
     "health:local": "node scripts/health.mjs",
     "canary:prod": "node scripts/prod-canary.mjs",
+    "test": "vitest run",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -60,6 +61,7 @@
     "tsx": "^4.23.1",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.72.1",
+    "vitest": "^5.1.2",
     "wrangler": "^4.112.0"
   }
 }
