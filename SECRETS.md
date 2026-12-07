@@ -25,10 +25,17 @@ The console Worker sync (`wazoo-console` prod) reads the vault folder
 `/wazoo-console` and publishes exactly the four values below (measured
 2026-10-18).
 
+The preview Worker sync (`wazoo-console-preview`) reads `/wazoo-console-preview`
+in the `preview` environment (wazootech/workspace#99). It holds
+`WAZOO_PLATFORM_ADMIN_TOKEN` and `WORKOS_COOKIE_PASSWORD`, both preview-only.
+It needs `WORKOS_CLIENT_ID` and `WORKOS_API_KEY` from the WorkOS staging
+environment; until they are added, every preview page returns 500. Never copy
+the production WorkOS keys there.
+
 The QA environment was retired on 2026-12-06 and its `wazoo-console-qa` Worker
-deleted. The Infisical `qa` environment stays, because PR preview folders live
-there. The owner removes the Infisical sync that still targets the deleted
-`wazoo-console-qa` script.
+deleted. The Infisical `qa` environment no longer holds anything previews read
+and is being removed. The owner removes the Infisical sync that still targets
+the deleted `wazoo-console-qa` script.
 
 | Secret                     | Prod Worker | Rotated    | Security Rule                                                                    |
 | -------------------------- | ----------- | ---------- | -------------------------------------------------------------------------------- |
@@ -49,7 +56,7 @@ Last audited: 2026-10-18
 | Variable                          | Value                                       | Notes                                                                                   |
 | --------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_WORKOS_REDIRECT_URI` | Prod: `https://console.wazoo.dev/callback`  | Inlined at build time via Webpack. Set as env var before `next build`.                  |
-| `NEXT_PUBLIC_API_URL`             | Prod: `https://api.wazoo.dev`               | Inlined at build time. Preview Worker: `https://main.preview.api.wazoo.dev` (fallback). |
+| `NEXT_PUBLIC_API_URL`             | Prod: `https://api.wazoo.dev`               | Inlined at build time. Preview Worker: `https://preview.api.wazoo.dev` (fallback). |
 | `WAZOO_PREVIEW`                   | Preview Worker: `true`; else unset          | Enables same-alias API preview selection (`src/lib/preview-api.ts`).                    |
 | `WORKOS_REDIRECT_URI`             | Auto-derived from `NEXT_PUBLIC_*`           | Used by `@workos-inc/authkit-nextjs` middleware.                                        |
 | `E2E_AUTH_BYPASS_ENABLED`         | Local opt-in only; Workers: unset           | Runtime-only gate for `POST /api/auth/bypass` (see below).                              |
