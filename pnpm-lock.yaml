@@ -180,7 +180,7 @@ importers:
         version: 4.3.3
       '@wazootech/client':
         specifier: ^0.7.2
-        version: 0.7.2
+        version: 0.7.3
       '@workos-inc/authkit-nextjs':
         specifier: ^4.3.0
         version: 4.3.0(@workos-inc/node@10.8.0)(next@16.2.10(@babel/core@7.29.7(supports-color@10.2.2))(@playwright/test@1.62.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3)
@@ -2616,8 +2616,8 @@ packages:
   '@vue/shared@3.5.45':
     resolution: {integrity: sha512-ue9fgHmVNPlP7iW3+cxoBX/Cnlw53dHlVSw0JKGY6z1lObg8pHoj928M2nzG4/yVsMZ3NaRZ2s2z61uC16NDwQ==}
 
-  '@wazootech/client@0.7.2':
-    resolution: {integrity: sha512-Dt1P9flNIqqQLiSJzYm9MleJ1YDgy6Sy61omD3kPDiXFDXdrIlXQGmKZ7f9TshA2tmDvwHnGLUxNtlmVcsKlpg==}
+  '@wazootech/client@0.7.3':
+    resolution: {integrity: sha512-wV/krHbHKDGsv7XKMAFZF7MzmdCcN9JJjo8iCpPloTgBt8D58ofU+ybtF+b6DG7xh4Rs5+RX1MxI2g81xsUKAg==}
     engines: {node: '>=22'}
 
   '@workos-inc/authkit-nextjs@4.3.0':
@@ -2794,10 +2794,6 @@ packages:
 
   brace-expansion@1.1.21:
     resolution: {integrity: sha512-9zeA+KLZNNzglF2TPKRQEDyx6Yby7daAkuy8MiPzpXPsYDWi/DRM8jmwUDxokQjYqBpv5DgPiwD4h4ZZSy1Ujw==}
-
-  brace-expansion@5.0.7:
-    resolution: {integrity: sha512-7oFy703dxfY3/NLxC1fh2SUCQ0H9rmAY+5EpDVfXjUTTs+HEwR2nYaqLv+GWcTsumwxPfiz6CzCNkwXwBUwqCA==}
-    engines: {node: 18 || 20 || >=22}
 
   brace-expansion@5.1.4:
     resolution: {integrity: sha512-67xbBmHsLUybwUsV3GakzDq/IcaE7bdwqj3BVasf47RkxthHS8jWUTDVydoODGiIUJbsgqDlII9SAIA83YlfHQ==}
@@ -7711,7 +7707,7 @@ snapshots:
 
   '@vue/shared@3.5.45': {}
 
-  '@wazootech/client@0.7.2': {}
+  '@wazootech/client@0.7.3': {}
 
   '@workos-inc/authkit-nextjs@4.3.0(@workos-inc/node@10.8.0)(next@16.2.10(@babel/core@7.29.7(supports-color@10.2.2))(@playwright/test@1.62.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3)':
     dependencies:
@@ -7905,10 +7901,6 @@ snapshots:
     dependencies:
       balanced-match: 1.0.2
       concat-map: 0.0.1
-
-  brace-expansion@5.0.7:
-    dependencies:
-      balanced-match: 4.0.4
 
   brace-expansion@5.1.4:
     dependencies:
@@ -9780,7 +9772,7 @@ snapshots:
 
   minimatch@10.2.5:
     dependencies:
-      brace-expansion: 5.0.7
+      brace-expansion: 5.1.4
 
   minimatch@11.0.12:
     dependencies:
