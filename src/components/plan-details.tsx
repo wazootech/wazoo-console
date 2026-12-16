@@ -107,7 +107,7 @@ export function PlanDetails({ plan, busy, goTo }: PlanDetailsProps) {
         !isPro && (
           <p className="text-xs text-muted-foreground">
             {gt(
-              "Paid plans are not available yet. Free is included while Wazoo is in private beta.",
+              "Paid plans are not available yet. Free is included while Wazoo is in alpha.",
             )}
           </p>
         )}
