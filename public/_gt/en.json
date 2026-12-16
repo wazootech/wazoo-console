@@ -80,7 +80,7 @@
   "bad58238fa89c9da": "Each stored triple uses about {rows} rows, so this plan holds about {triples} new triples a day (more with inference on). Reading is never limited. The count resets at 00:00 UTC.",
   "9f577c9f65ec7f52": "Upgrade to Pro",
   "f5fc523ba3d078de": "Manage billing",
-  "4ffc4d19392b8c54": "Paid plans are not available yet. Free is included while Wazoo is in private beta.",
+  "515981d0ef010d4e": "Paid plans are not available yet. Free is included while Wazoo is in alpha.",
   "07e9f3f75b62eb12": "World provisioning is incomplete: no canonical data-plane ID is available.",
   "a8964d3342d429ea": "Reindex World",
   "10a90760bc131169": "World provisioning is incomplete; refresh or contact an administrator.",

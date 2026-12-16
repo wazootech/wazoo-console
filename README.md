@@ -1,6 +1,6 @@
 # Wazoo Console
 
-Management-plane UI for the Wazoo private beta.
+Management-plane UI for the Wazoo alpha.
 
 ## Local dev
 
