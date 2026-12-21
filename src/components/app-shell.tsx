@@ -70,7 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   variant="outline"
                   className="text-[10px] uppercase font-mono font-semibold tracking-wider text-primary border-primary/30 bg-primary/10 px-1.5 py-0.5 rounded shrink-0"
                 >
-                  BETA
+                  ALPHA
                 </Badge>
               </span>
             </Link>
