@@ -183,6 +183,9 @@ test("an expired session goes back to sign-in", async ({
   context,
   email,
 }) => {
+  // Leave the Console first: a page that is still loading signs itself out when
+  // the session expires, and that can interrupt the visit below.
+  await page.goto("about:blank");
   const [{ uid }] = await accounts(email);
   await sql(
     "wazoo-api",
