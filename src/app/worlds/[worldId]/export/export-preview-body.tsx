@@ -20,6 +20,8 @@ export function ExportPreviewBody({
   isEmpty,
 }: ExportPreviewBodyProps) {
   const gt = useGT();
+  // Plain text holds only imported text, so it can be empty when the world isn't.
+  const textOnly = selectedFormat.mime === "text/plain";
   return (
     <>
       {isEmpty && (
@@ -27,12 +29,16 @@ export function ExportPreviewBody({
           <AlertCircle className="size-8 text-amber-500/80" />
           <div className="space-y-1 max-w-sm">
             <p className="text-sm font-semibold text-white">
-              {gt("World is Empty")}
+              {textOnly ? gt("No text to export") : gt("World is Empty")}
             </p>
             <p className="text-xs text-zinc-400">
-              {gt(
-                "This world contains no quads or text data to export yet. Try importing RDF graph files or plain text first.",
-              )}
+              {textOnly
+                ? gt(
+                    "Plain text holds only imported text, and this world has none. To export facts, choose another format.",
+                  )
+                : gt(
+                    "This world contains no quads or text data to export yet. Try importing RDF graph files or plain text first.",
+                  )}
             </p>
           </div>
           <Link href={`/worlds/${worldId}/import`}>
