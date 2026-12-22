@@ -10,6 +10,7 @@ import {
 } from "./support/test";
 
 const SESSION = "__Host-wazoo_console_token";
+const WORKOS_LOGOUT = "/user_management/sessions/logout";
 /** Matches the first request: a followed redirect is never intercepted. */
 const SESSION_CHECK = "**/api/auth/session";
 
@@ -207,9 +208,16 @@ test("signing out ends the session everywhere it could be used", async ({
   await otherTab.goto("/worlds/");
   await expect(otherTab.getByText("No Worlds yet.")).toBeVisible();
 
+  const logout = page.waitForRequest(
+    (request) => new URL(request.url()).pathname === WORKOS_LOGOUT,
+  );
   await page.getByRole("button", { name: "User menu" }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
 
+  // WorkOS only returns to an address in the dashboard's "Sign-out URIs", which
+  // the emulator doesn't check. If this changes, change it there first.
+  const returnTo = new URL((await logout).url()).searchParams.get("return_to");
+  expect(returnTo).toBe(`${urls.console}/sign-in`);
   await expect(page).toHaveURL(/\/sign-in\/$/);
   await expect(otherTab).toHaveURL(/\/sign-in\/$/);
   // A copy of the cookie is worthless, because the platform revoked it.

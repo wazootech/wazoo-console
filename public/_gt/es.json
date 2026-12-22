@@ -220,6 +220,7 @@
   "b1815b804890242b": "Formato de archivo no compatible. Sube un archivo .json, .csv o .txt.",
   "b2be1ca218d2eb0e": "No se pudo ejecutar la consulta",
   "b33c906af4e2964c": "Un fragmento de texto por línea. Cada línea se convierte en un fragmento indexado para la búsqueda de texto completo.",
+  "52c5832f69371767": "Ningún resultado coincide con tu búsqueda.",
   "b4435f601f01f44e": "Introduce una consulta para buscar en el grafo del mundo.",
   "b50c41465e5408b3": "Correo electrónico",
   "b5fc587a8e129737": "Eliminar tripletas de ejemplo",

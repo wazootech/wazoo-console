@@ -77,7 +77,10 @@ export default function SearchPage({
 
               {!error && results.length === 0 && !loading && (
                 <div className="py-12 text-center text-zinc-500 text-xs">
-                  {gt("Enter a search query to search the world graph.")}
+                  {/* The mode is only known once a search has finished. */}
+                  {mode === null
+                    ? gt("Enter a search query to search the world graph.")
+                    : gt("Nothing matched your search.")}
                 </div>
               )}
 
