@@ -58,6 +58,7 @@ export async function payCheckout(id: string): Promise<string> {
   const subscription = `sub_${randomUUID()}`;
   await sendStripeEvent("checkout.session.completed", {
     mode: form.get("mode"),
+    payment_status: "paid",
     client_reference_id: form.get("client_reference_id"),
     customer,
     subscription,
