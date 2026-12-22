@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { sessionCookies } from "./session-cookies";
 
-// What the console says about a deleted world and an empty text export must be
-// true. Hermetic: the API is mocked and no credentials are needed.
+// What the console says about a deleted world, an empty text export and a search
+// without matches must be true. Hermetic: the API is mocked and no credentials are needed.
 
 const WORLD_ID = "w_00000000000000000000000005";
 
@@ -53,3 +53,31 @@ test("the delete dialog says that a world can be restored", async ({
   await expect(dialog).toContainText("You have 30 days to restore this World");
   await expect(dialog).not.toContainText("cannot be undone");
 });
+
+for (const [locale, before, after] of [
+  [
+    "en",
+    "Enter a search query to search the world graph.",
+    "Nothing matched your search.",
+  ],
+  [
+    "es",
+    "Introduce una consulta para buscar en el grafo del mundo.",
+    "Ningún resultado coincide con tu búsqueda.",
+  ],
+]) {
+  test.describe(`a search without matches (${locale})`, () => {
+    test.use({ locale });
+    test("says that nothing matched", async ({ page }) => {
+      await page.route("**/worlds/*/search", (route) =>
+        route.fulfill({ json: { results: [], mode: "keyword" } }),
+      );
+      await openWorld(page, "search/");
+      await expect(page.getByText(before)).toBeVisible();
+      await page.locator("form input").first().fill("zebra");
+      await page.locator("form button[type=submit]").click();
+      await expect(page.getByText(after)).toBeVisible();
+      await expect(page.getByText(before)).toHaveCount(0);
+    });
+  });
+}

@@ -360,6 +360,7 @@
   "a7b3592255f13290": "World Graph Search",
   "889b1d383da05972": "Full-text search across the world's graph data, with automatic fallback when the search index is unavailable. The badge on each result set shows which mode actually ran.",
   "805441e6de5acbf8": "Query Results",
+  "52c5832f69371767": "Nothing matched your search.",
   "b4435f601f01f44e": "Enter a search query to search the world graph.",
   "d6ed330c5d056de9": "Searching the world graph...",
   "4b92b7f461c60b95": "No results match the active filters.",
