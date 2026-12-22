@@ -14,7 +14,7 @@ import {
   type ApiRepo,
 } from "./config.ts";
 import { outbound } from "./outbound.ts";
-import { fakeServiceAccount, secrets } from "./secrets.ts";
+import { secrets } from "./secrets.ts";
 import { fakeVectorize } from "./vectorize.ts";
 
 /** repoDir is where setup.ts put an API repository. */
@@ -92,7 +92,6 @@ export async function serveWazooApi(): Promise<Miniflare> {
       WAZOO_PLATFORM_ADMIN_TOKEN: secrets.platformAdminToken,
       WORKOS_API_KEY: "sk_test_default",
       WORKOS_CLIENT_ID: "client_journeys",
-      GOOGLE_SERVICE_ACCOUNT_KEY: fakeServiceAccount(),
       STRIPE_SECRET_KEY: secrets.stripeSecretKey,
       STRIPE_WEBHOOK_SECRET: secrets.stripeWebhookSecret,
       STRIPE_PRICE_ID: "price_journeys",

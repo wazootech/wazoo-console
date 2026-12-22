@@ -37,7 +37,6 @@ editing it, set these for `journeys:setup`:
 | Stripe            | `harness/stripe.ts`: its API, its two pages, signed webhooks |
 | OpenAI embeddings | `harness/embeddings.ts`: a few words that share a meaning    |
 | Vectorize         | `harness/vectorize.ts`: vectors in memory, visible at once   |
-| Google Sheets     | A fixed list of alpha testers                                |
 | Monaco's CDN      | The same files from `node_modules`                           |
 
 Databases are local D1, empty at each start. All credentials are made up at

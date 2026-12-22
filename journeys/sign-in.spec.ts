@@ -13,55 +13,117 @@ const SESSION = "__Host-wazoo_console_token";
 /** Matches the first request: a followed redirect is never intercepted. */
 const SESSION_CHECK = "**/api/auth/session";
 
+interface Account {
+  uid: string;
+  age_confirmed_at: string | null;
+  country: string | null;
+  country_given_at: string | null;
+}
+
 const accounts = (email: string) =>
-  sql<{ uid: string; age_confirmed_at: string | null }>(
+  sql<Account>(
     "wazoo-api",
-    "SELECT uid, age_confirmed_at FROM users WHERE email = ?",
+    "SELECT uid, age_confirmed_at, country, country_given_at FROM users WHERE email = ?",
     email,
   );
 
-test("the sign-in button opens the WorkOS page once age is confirmed", async ({
-  page,
-}) => {
-  await page.goto("/sign-in/");
-  const button = page.getByRole("button", { name: "Continue to sign in" });
-  await expect(button).toBeDisabled();
-  await page.getByRole("checkbox").check();
-  await button.click();
-  await expect(page).toHaveURL(/^http:\/\/localhost:4100\//);
-});
-
-test("a new person confirms their age, signs in and gets an account", async ({
+test("a new person gives their age and country and gets an account", async ({
   page,
   context,
 }) => {
   const email = await newEmail();
   await createWorkosUser(email);
-
-  await signIn(page, email);
+  await page.goto("/worlds/"); // Without a session, sign-in comes first.
+  await expect(page).toHaveURL(/\/sign-in\/$/);
+  const next = page.getByRole("button", { name: "Continue to sign in" });
+  await expect(next).toBeDisabled();
+  await page.getByRole("checkbox").check();
+  await expect(next).toBeDisabled();
+  await page.locator("#country").selectOption({ label: "Mexico" });
+  await next.click();
+  await submitWorkosLogin(page, email);
 
   await expect(page.getByText("No Worlds yet.")).toBeVisible();
   const [account] = await accounts(email);
   expect(Date.parse(account.age_confirmed_at ?? "")).toBeGreaterThan(0);
+  expect(account.country).toBe("MX");
+  expect(Date.parse(account.country_given_at ?? "")).toBeGreaterThan(0);
   const session = (await context.cookies()).find((c) => c.name === SESSION);
   expect(session).toMatchObject({ httpOnly: true, secure: true });
 });
 
-test("someone who skipped the age question gets no account", async ({
+test("a country that is left out isn't offered, nor accepted if sent", async ({
+  page,
+}) => {
+  await page.goto("/sign-in/");
+  const offered = page.locator("#country option");
+  await expect(offered.filter({ hasText: "Canada" })).toHaveCount(1);
+  for (const name of ["Germany", "France", "Ireland", "Norway"]) {
+    await expect(offered.filter({ hasText: name })).toHaveCount(0);
+  }
+
+  const email = await newEmail();
+  await createWorkosUser(email);
+  await openWorkosLogin(page, "DE"); // As a changed request would.
+  await submitWorkosLogin(page, email);
+
+  await expect(page).toHaveURL(/\/sign-in\/\?error=unfinished$/);
+  await expect(page.getByText(/^One more step:/)).toBeVisible();
+  expect(await accounts(email)).toEqual([]);
+});
+
+test("someone with an account is not asked for a country", async ({
+  browser,
+  email,
+}) => {
+  // An account from before the question was asked.
+  await sql(
+    "wazoo-api",
+    "UPDATE users SET country = NULL, country_given_at = NULL WHERE email = ?",
+    email,
+  );
+  const [before] = await accounts(email);
+  const other = await browser.newContext({ baseURL: urls.console });
+  const tab = await other.newPage();
+  await tab.goto("/sign-in/");
+  await tab.getByRole("checkbox").check();
+  await tab.getByRole("button", { name: "I already have an account" }).click();
+  await submitWorkosLogin(tab, email);
+  await expect(tab.getByText("No Worlds yet.")).toBeVisible();
+  await other.close();
+
+  expect(await accounts(email)).toEqual([before]);
+});
+
+test("a new person who says they have an account is asked to finish", async ({
   page,
 }) => {
   const email = await newEmail();
   await createWorkosUser(email);
-
-  await page.goto("/worlds/"); // WorkOS takes over without the sign-in page.
+  await page.goto("/sign-in/");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "I already have an account" }).click();
   await submitWorkosLogin(page, email);
 
-  await expect(page).toHaveURL(/\/sign-in\/$/);
-  await expect(page.getByText("Welcome to Wazoo")).toBeVisible();
+  await expect(page.getByText(/^One more step:/)).toBeVisible();
   expect(await accounts(email)).toEqual([]);
 
-  await signIn(page, email); // Confirming it lets them in.
+  await signIn(page, email); // Answering lets them in.
   expect(await accounts(email)).toHaveLength(1);
+});
+
+test("someone whose age answer is missing gets no account", async ({
+  page,
+  context,
+}) => {
+  const email = await newEmail();
+  await createWorkosUser(email);
+  await openWorkosLogin(page);
+  await context.clearCookies({ name: "wazoo_age_confirmed" });
+  await submitWorkosLogin(page, email);
+
+  await expect(page).toHaveURL(/\/sign-in\/\?error=unfinished$/);
+  expect(await accounts(email)).toEqual([]);
 });
 
 test("an unverified email address gets no account", async ({ page }) => {
@@ -138,7 +200,7 @@ test("signing out ends the session everywhere it could be used", async ({
     ),
   ).toEqual([]);
   await page.goto("/worlds/");
-  await page.waitForURL(`${urls.workos}/**`);
+  await expect(page).toHaveURL(/\/sign-in\/$/);
 });
 
 test("an outage offers a retry and keeps the person signed in", async ({

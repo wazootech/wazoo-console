@@ -1,4 +1,4 @@
-import { generateKeyPairSync, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 
 const random = () => randomBytes(24).toString("hex");
 
@@ -14,12 +14,3 @@ export const secrets = {
   cookiePassword: random(),
   embeddingKek: randomBytes(32).toString("base64"),
 };
-
-/** fakeServiceAccount is a Google service account whose key works nowhere. */
-export function fakeServiceAccount(): string {
-  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
-  return JSON.stringify({
-    client_email: "journeys@journeys.test",
-    private_key: privateKey.export({ type: "pkcs8", format: "pem" }),
-  });
-}
