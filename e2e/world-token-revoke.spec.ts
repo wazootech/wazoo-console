@@ -57,6 +57,7 @@ test("a world token that could not be revoked stays, with the reason", async ({
     const token = {
       uid: TOKEN_UID,
       name: "Laptop",
+      scopes: ["data:read"],
       createTime: "2026-01-01T00:00:00Z",
     };
     return route.fulfill({
@@ -67,6 +68,7 @@ test("a world token that could not be revoked stays, with the reason", async ({
 
   await page.goto(`/worlds/${WORLD_ID}/tokens`);
   await expect(page.getByText("Laptop")).toBeVisible();
+  await expect(page.getByText("data:read")).toBeVisible();
   const revoke = page.getByRole("button", { name: /revoke/i });
 
   await revoke.click();
