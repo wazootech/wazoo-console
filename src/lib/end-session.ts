@@ -1,17 +1,10 @@
-"use server";
+import { cookies } from "next/headers";
 
-import { cookies, headers } from "next/headers";
-import { signOut } from "@workos-inc/authkit-nextjs";
 import { getApiBaseUrl } from "./server-auth";
 import { clearTokenCookies, getTokenCookieName } from "./session-cookie";
 
-/** endSession signs out through a POST-only Next server action. */
+/** endSession clears local cookies even if platform revocation fails. */
 export async function endSession() {
-  const request = await headers();
-  const origin = request.get("origin");
-  if (!origin || new URL(origin).host !== request.get("host")) {
-    throw new Error("Invalid logout origin");
-  }
   const store = await cookies();
   const token = store.get(getTokenCookieName())?.value;
   if (token) {
@@ -19,7 +12,7 @@ export async function endSession() {
       const response = await fetch(`${await getApiBaseUrl()}/v1/auth/logout`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
-        redirect: "error",
+        redirect: "manual",
         cache: "no-store",
         signal: AbortSignal.timeout(5000),
       });
@@ -30,5 +23,4 @@ export async function endSession() {
     }
   }
   clearTokenCookies(store);
-  await signOut({ returnTo: new URL("/sign-in", origin).href });
 }

@@ -34,6 +34,7 @@ export default async function middleware(
   if (
     pathname.startsWith("/v1/") ||
     pathname === "/health" ||
+    pathname === "/sign-out" ||
     (pathname.startsWith("/api/") &&
       !proxyOptions.middlewareAuth.unauthenticatedPaths.includes(pathname))
   ) {
@@ -42,7 +43,14 @@ export default async function middleware(
 
   const token = request.cookies.get(getTokenCookieName())?.value;
   if (token && pathname !== "/callback" && !pathname.startsWith("/api/")) {
-    if (!(await fetchUser(token))) {
+    const user = await fetchUser(token).catch(() => undefined);
+    if (user === undefined) {
+      if (pathname === "/sign-in") return NextResponse.next();
+      return new NextResponse("Session check unavailable. Try again later.", {
+        status: 503,
+      });
+    }
+    if (!user) {
       const response = NextResponse.redirect(new URL("/sign-in", request.url));
       clearTokenCookies(response.cookies);
       return response;

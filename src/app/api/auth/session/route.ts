@@ -14,7 +14,12 @@ export async function GET() {
     );
   }
 
-  const user = await fetchUser(storedToken);
+  const user = await fetchUser(storedToken).catch(() => undefined);
+  if (user === undefined)
+    return NextResponse.json(
+      { error: { message: "Session check unavailable." } },
+      { status: 503 },
+    );
   if (!user) {
     const res = NextResponse.json(
       { error: { message: "Session expired." } },

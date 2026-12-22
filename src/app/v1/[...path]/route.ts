@@ -26,7 +26,8 @@ async function forward(request: Request) {
   const path = url.pathname.replace(/\/$/, "");
   const method = request.method as keyof typeof routes;
   if (
-    /%(?:2f|5c|25)/i.test(path) ||
+    (/%(?:2f|5c|25)/i.test(path) &&
+      !(method === "DELETE" && path.startsWith("/v1/auth/api-tokens/"))) ||
     !routes[method]?.some((rule) => rule.test(path))
   ) {
     return new Response(null, { status: 404 });
@@ -45,8 +46,10 @@ async function forward(request: Request) {
     },
     body: method === "POST" ? await request.text() : undefined,
     cache: "no-store",
-    redirect: "error",
+    redirect: "manual",
   });
+  if (response.status >= 300 && response.status < 400)
+    return new Response(null, { status: 502 });
   return new Response(response.body, {
     status: response.status,
     headers: {

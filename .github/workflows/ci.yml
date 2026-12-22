@@ -42,6 +42,8 @@ jobs:
         run: bash scripts/ui-regression.sh
         env:
           PLAYWRIGHT_INSTALL_ARGS: --with-deps
+      - name: Check console authentication in workerd
+        run: bash scripts/workerd-smoke.sh
 
   publish-image:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

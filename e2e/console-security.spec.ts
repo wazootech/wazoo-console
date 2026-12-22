@@ -70,3 +70,65 @@ test("session and management requests keep the bearer server-side", async ({
   expect(response.status()).toBe(201);
   expect(await response.json()).toEqual({ name: "test" });
 });
+
+for (const token of ["unavailable", "offline"]) {
+  test(`preserves the session during a platform outage (${token}) until explicit logout`, async ({
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([...sessionCookies(baseURL!, token)]);
+    for (const path of ["/worlds/", "/api/auth/session/"]) {
+      const res = await context.request.get(path, { maxRedirects: 0 });
+      expect(res.status()).toBe(503);
+      expect(res.headers()["set-cookie"]).toBeUndefined();
+    }
+    expect(
+      (await context.request.get("/sign-in/", { maxRedirects: 0 })).status(),
+    ).toBe(200);
+    const logout = await context.request.post("/api/auth/logout/", {
+      headers: { origin: baseURL! },
+    });
+    expect(logout.ok()).toBeTruthy();
+    expect((await context.cookies()).some((c) => c.value === token)).toBe(
+      false,
+    );
+  });
+}
+test("preserves encoded slash and percent in token names", async ({
+  context,
+  baseURL,
+}) => {
+  await context.addCookies([...sessionCookies(baseURL!, "e2e-platform-token")]);
+  const path = "/v1/auth/api-tokens/team%2F50%25";
+  const res = await context.request.delete(path + "/", {
+    headers: { origin: baseURL! },
+  });
+  expect(await res.json()).toEqual({ path });
+});
+test("legacy logout requires the same origin and works after expiry", async ({
+  context,
+  baseURL,
+  page,
+}) => {
+  await context.addCookies([...sessionCookies(baseURL!, "invalid")]);
+  expect(
+    (
+      await context.request.post("/api/auth/logout/", {
+        headers: { origin: "https://sibling.test" },
+      })
+    ).status(),
+  ).toBe(403);
+  expect(
+    (await context.request.get("/sign-out/", { maxRedirects: 0 })).status(),
+  ).toBe(403);
+  await page.goto("/sign-in/");
+  await context.addCookies([...sessionCookies(baseURL!, "invalid")]);
+  await Promise.all([
+    page.waitForResponse((r) => r.url().endsWith("/sign-out/")),
+    page.evaluate(() => window.location.assign("/sign-out")),
+  ]);
+  await page.waitForURL(/\/sign-in\/?$/);
+  expect((await context.cookies()).some((c) => c.value === "invalid")).toBe(
+    false,
+  );
+});

@@ -6,6 +6,7 @@ import {
   useEffect,
   useCallback,
   useMemo,
+  useRef,
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
@@ -13,7 +14,6 @@ import { createClient, type Client, type User } from "@wazootech/client";
 import { useAsyncData } from "./use-async-data";
 
 import { clearWorldTokens } from "./wazoo-storage";
-import { endSession } from "./end-session";
 
 interface AuthState {
   user: User | null;
@@ -75,9 +75,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     error: result?.error ?? null,
   };
 
+  const logoutChannel = useRef<BroadcastChannel | null>(null);
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel("wazoo-logout");
+    logoutChannel.current = channel;
+    channel.onmessage = () => {
+      clearWorldTokens(true);
+      window.location.replace("/sign-in/");
+    };
+    return () => {
+      logoutChannel.current = null;
+      channel.close();
+    };
+  }, []);
+
   const logout = useCallback(async () => {
     clearWorldTokens(true);
-    await endSession();
+    try {
+      await fetch("/api/auth/logout/", { method: "POST" });
+    } finally {
+      logoutChannel.current?.postMessage("logout");
+      window.location.assign("/sign-out/");
+    }
   }, []);
 
   return (

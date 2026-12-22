@@ -26,6 +26,7 @@ vi.mock("next/headers", () => import("@/test/next-headers-mock"));
 const PUBLIC_ROUTES: Record<string, string> = {
   // Test-only login, mounted only when E2E_AUTH_BYPASS_ENABLED is exactly
   // "true"; bypass/route.test.ts pins that gate.
+  "auth/logout": "allows expired sessions to sign out",
   "auth/bypass": "flag-gated login",
   // Starts WorkOS sign-in, so it runs before any session exists.
   "auth/sign-in": "starts sign-in",

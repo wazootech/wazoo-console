@@ -254,7 +254,23 @@ test("signing out clears the session and saved world credentials", async ({
     sessionStorage.setItem("wazoo_world_tokens_test", "secret"),
   );
   await page.getByRole("button", { name: "Reject all" }).click();
+  const other = await page.context().newPage();
+  await signIn(other);
+  await servePlans(other, FREE);
+  await other.goto("/settings");
+  await expect(
+    other.getByRole("button", { name: "Sign out", exact: true }),
+  ).toBeVisible();
+  await other.evaluate(() =>
+    sessionStorage.setItem("wazoo_world_tokens_test", "other"),
+  );
   await signOut.click();
+  await other.waitForURL(/\/sign-in\/?$/, { timeout: 6000 });
+  expect(
+    await other.evaluate(() =>
+      sessionStorage.getItem("wazoo_world_tokens_test"),
+    ),
+  ).toBeNull();
   await page.waitForURL(/\/sign-in\/?$/, { timeout: 6000 });
   expect(
     (await page.context().cookies()).some(
