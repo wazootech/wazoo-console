@@ -55,6 +55,15 @@ test.describe("country for a new account", () => {
     await expect(page.getByText(/^One more step:/)).toBeVisible();
     await expect(page.locator("#country")).toBeVisible();
   });
+
+  test("can be left for another account", async ({ page }) => {
+    await page.goto("/sign-in/?error=unfinished");
+    const signOut = page.waitForResponse((r) => r.url().endsWith("/sign-out/"));
+    await page.getByRole("link", { name: "Use another account" }).click();
+    expect((await signOut).status()).toBe(307);
+    await expect(page).toHaveURL(/\/sign-in\/$/);
+    await expect(page.getByText(/^One more step:/)).toHaveCount(0);
+  });
 });
 
 test.describe("in Spanish", () => {
@@ -72,6 +81,9 @@ test.describe("in Spanish", () => {
       page.getByText("Wazoo aún no está disponible en todos los países."),
     ).toBeVisible();
     await expect(page.getByText(/^Falta un paso:/)).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Usar otra cuenta" }),
+    ).toBeVisible();
   });
 });
 

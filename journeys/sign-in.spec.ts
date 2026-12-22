@@ -112,6 +112,31 @@ test("a new person who says they have an account is asked to finish", async ({
   expect(await accounts(email)).toHaveLength(1);
 });
 
+test("a new person who chose the wrong login can use another", async ({
+  page,
+  browser,
+}) => {
+  const right = await newEmail();
+  await createWorkosUser(right);
+  const other = await browser.newContext({ baseURL: urls.console });
+  await signIn(await other.newPage(), right); // Has an account already.
+  await other.close();
+
+  const wrong = await newEmail();
+  await createWorkosUser(wrong);
+  await page.goto("/sign-in/");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "I already have an account" }).click();
+  await submitWorkosLogin(page, wrong);
+  await page.getByRole("link", { name: "Use another account" }).click();
+  await expect(page).toHaveURL(/\/sign-in\/$/);
+
+  await signIn(page, right);
+  await page.goto("/settings/");
+  await expect(page.getByText(right).first()).toBeVisible();
+  expect(await accounts(wrong)).toEqual([]);
+});
+
 test("someone whose age answer is missing gets no account", async ({
   page,
   context,

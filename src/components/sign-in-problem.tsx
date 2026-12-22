@@ -24,8 +24,17 @@ export function SignInProblem({
           )
         : gt("Could not load the list of countries. Reload to try again.");
   return (
-    <p role="alert" className="text-sm text-destructive">
-      {message}
-    </p>
+    <div role="alert" className="space-y-1 text-sm">
+      <p className="text-destructive">{message}</p>
+      {kind === "unfinished" ? (
+        // A plain link: signing out needs a page load from this origin.
+        <a
+          href="/sign-out/"
+          className="text-primary underline underline-offset-4 hover:opacity-80"
+        >
+          {gt("Use another account")}
+        </a>
+      ) : null}
+    </div>
   );
 }
