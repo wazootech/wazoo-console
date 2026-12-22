@@ -113,3 +113,41 @@ worldTest("a world's billing page shows its state", async ({ page, world }) => {
   await expect(page.getByText("BETA_FREE")).toBeVisible();
   await expect(page.getByText("Not configured").first()).toBeVisible();
 });
+
+worldTest(
+  "a token can't cancel a world's subscription, but its owner can",
+  async ({ page, context, world }) => {
+    const id = `sub_${world.id}`;
+    await sql(
+      "wazoo-api",
+      "UPDATE worlds SET stripe_subscription_id = ?, billing_state = 'ACTIVE' WHERE world_id = ?",
+      id,
+      world.id,
+    );
+    const cancels = async () =>
+      (await getOutbound()).mocked.filter(
+        (call) => call.method === "DELETE" && call.url.endsWith(`/${id}`),
+      ).length;
+
+    // A token made without choosing scopes, as most are.
+    const made = await platform(
+      await sessionToken(context),
+      "POST",
+      "/auth/api-tokens",
+      { name: "tool" },
+    );
+    const token = /wzp_[\w-]+/.exec(made.text)?.[0] ?? "";
+    const path = `/worlds/${world.id}/billing`;
+    expect((await platform(token, "GET", path)).status).toBe(200);
+    expect((await platform(token, "POST", `${path}/cancel`)).status).toBe(403);
+    expect(await cancels()).toBe(0);
+
+    await page.goto(`/worlds/${world.id}/billing/`);
+    await page.getByRole("button", { name: "Cancel subscription" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("textbox").fill(world.id);
+    await dialog.getByRole("button", { name: "Cancel subscription" }).click();
+    await expect(page.getByText("Subscription cancelled.")).toBeVisible();
+    expect(await cancels()).toBe(1);
+  },
+);
