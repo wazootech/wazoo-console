@@ -54,7 +54,9 @@ export function DeleteWorldDialog({
         <DialogHeader>
           <DialogTitle>{gt("Delete World")}</DialogTitle>
           <DialogDescription>
-            {gt("This action cannot be undone.")}{" "}
+            {gt(
+              "You have 30 days to restore this World through the API. After that, its data is erased for good.",
+            )}{" "}
             {gt("Type {worldId} to confirm.", {
               worldId,
               $context: "Confirmation prompt before deleting a world",

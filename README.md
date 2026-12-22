@@ -149,3 +149,6 @@ with the production callback URI.
 ## E2E tests
 
 Playwright's console base URL defaults to http://localhost:3000; start the local server before `pnpm run test:e2e`; CI runs only the hermetic specs (mocked API, no credentials); `BASE_URL` should only be set to a hosted console when intentionally targeting that environment.
+
+The [journey tests](journeys/README.md) run the console together with the real
+wazoo-api and worlds-api, on your machine.
