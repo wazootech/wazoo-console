@@ -61,7 +61,8 @@ export default async function middleware(
     return NextResponse.next();
   }
 
-  if (pathname === "/login") {
+  // WorkOS opens from /sign-in, after the age and country a new account needs.
+  if (!proxyOptions.middlewareAuth.unauthenticatedPaths.includes(pathname)) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
   }
 

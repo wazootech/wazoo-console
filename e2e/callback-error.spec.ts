@@ -33,7 +33,7 @@ for (const [locale, message] of Object.entries(messages)) {
       await expect(page).toHaveURL(/\/sign-in\/\?error=failed$/);
       await expect(page.getByText(message, { exact: true })).toBeVisible();
       await page.getByRole("checkbox").first().check();
-      await expect(page.locator("main button")).toBeEnabled();
+      await expect(page.locator("main button").last()).toBeEnabled();
     });
   });
 }

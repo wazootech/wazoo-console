@@ -26,13 +26,13 @@ export async function submitWorkosLogin(page: Page, email: string) {
 }
 
 /**
- * openWorkosLogin confirms the person's age and opens the WorkOS page, with
- * the request the sign-in button makes. The button has its own journey.
+ * openWorkosLogin confirms the person's age and country and opens the WorkOS
+ * page, with the request the sign-in page makes. That page has its own journeys.
  */
-export async function openWorkosLogin(page: Page) {
+export async function openWorkosLogin(page: Page, country = "US") {
   const response = await page.request.post("/api/auth/sign-in/", {
     headers: { Origin: urls.console },
-    data: { ageConfirmed: true },
+    data: { ageConfirmed: true, country },
   });
   const { url } = (await response.json()) as { url: string };
   await page.goto(url);
