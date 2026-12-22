@@ -125,6 +125,7 @@ export default function WorldTokensPage({
                 name={t.name}
                 uid={t.uid}
                 typeBadge={gt("World Token")}
+                scopes={t.scopes}
                 onRevoke={() => handleRevoke(t.uid)}
               />
             ))}
