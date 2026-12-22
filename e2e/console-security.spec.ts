@@ -139,6 +139,10 @@ test("a failed session check offers a retry and keeps world tokens", async ({
   page,
 }) => {
   await context.addCookies([...sessionCookies(baseURL!, "e2e-platform-token")]);
+  // Unmocked, this answers 401, which signs the page out and clears the tokens.
+  await page.route("**/v1/worlds**", (route) =>
+    route.fulfill({ json: { worlds: [] } }),
+  );
   let down = true;
   await page.route("**/api/auth/session", (route) =>
     down
