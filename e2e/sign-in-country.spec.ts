@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 /** Answers the sign-in request here and resolves to what the page sent. */
 async function captureSignIn(page: Page) {
   const sent: unknown[] = [];
-  await page.route("**/api/auth/sign-in", (route) => {
+  await page.route("**/api/auth/sign-in/", (route) => {
     sent.push(route.request().postDataJSON());
     return route.fulfill({ json: { url: "/sign-in/?done=1" } });
   });
