@@ -1,0 +1,29 @@
+// Runs the whole platform on this machine: the console, wazoo-api, worlds-api
+// and WorkOS. Playwright starts it; `pnpm run journeys:stack` keeps it open so
+// you can click around. Run `pnpm run journeys:setup` first.
+import { createEmulator } from "@workos/emulate";
+import { portOf, urls } from "./config.ts";
+import { serveControl } from "./control.ts";
+import { serveConsole, serveWazooApi, serveWorldsApi } from "./workers.ts";
+
+const workos = await createEmulator({
+  port: portOf(urls.workos),
+  interactiveAuth: true,
+});
+const [worlds, wazoo, webConsole] = await Promise.all([
+  serveWorldsApi(),
+  serveWazooApi(),
+  serveConsole(),
+]);
+// Last, because Playwright waits for it.
+const control = serveControl({ "worlds-api": worlds, "wazoo-api": wazoo });
+console.log(`Journeys stack ready at ${urls.console}`);
+
+async function stop() {
+  control.close();
+  await Promise.all([worlds.dispose(), wazoo.dispose(), webConsole.dispose()]);
+  await workos.close();
+  process.exit(0);
+}
+process.on("SIGINT", stop);
+process.on("SIGTERM", stop);
