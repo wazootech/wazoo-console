@@ -123,56 +123,6 @@
   "6dd201b337f11a9f": "Ocultar token",
   "6df687df8ac53b1d": "Solo se muestran los primeros {count} registros. Añade un predicado para acotar la lista.",
   "6e9b12a55d970d4e": "Sin configurar",
-  "714bd8fbfb4b54f3": [
-    {
-      "c": [
-        "Recopilamos los datos mínimos necesarios para gestionar tu cuenta: tu dirección de correo electrónico y tu nombre para mostrar. Registramos datos de uso para medir el uso de la plataforma y gestionarla. Consulta nuestra ",
-        {
-          "c": "política de privacidad",
-          "i": 2,
-          "t": "PolicyLink"
-        },
-        " y nuestros ",
-        {
-          "c": "términos de servicio",
-          "i": 3,
-          "t": "PolicyLink"
-        },
-        "."
-      ],
-      "i": 1,
-      "t": "p"
-    },
-    {
-      "c": [
-        {
-          "i": 5,
-          "t": "input"
-        },
-        {
-          "c": [
-            "Confirmo que tengo al menos 13 años y que he leído la ",
-            {
-              "c": "política de privacidad",
-              "i": 7,
-              "t": "PolicyLink"
-            },
-            " y los ",
-            {
-              "c": "términos de servicio",
-              "i": 8,
-              "t": "PolicyLink"
-            },
-            " de Wazoo."
-          ],
-          "i": 6,
-          "t": "span"
-        }
-      ],
-      "i": 4,
-      "t": "label"
-    }
-  ],
   "717d35ded89a7197": "La etiqueta o el objeto contiene",
   "71d2226e0f519096": "No hay ningún token en la respuesta",
   "71e3a5e8f8b34ac0": "Ejecuta una consulta para ver los resultados aquí.",
@@ -405,9 +355,61 @@
   "fe5491adabe64c1c": "Tipo (rdf:type)",
   "fe9424d071b40188": "Mi mundo",
   "6211e57535524c8c": "La consola no puede conectarse con Wazoo en este momento. Tu sesión sigue iniciada.",
-  "e7f36744fe50769a": {
-    "t": "p",
-    "i": 1,
-    "c": "No se pudo iniciar sesión. Inténtalo de nuevo."
-  }
+  "b9d5e52e60aca667": "País (para una cuenta nueva)",
+  "393369681d996239": "Elige tu país",
+  "a9d799eea686ed41": "Wazoo aún no está disponible en todos los países.",
+  "7a1d7ecec8290d9a": "Ya tengo una cuenta",
+  "602f1deed3478422": [
+    {
+      "c": [
+        "Recopilamos los datos mínimos necesarios para gestionar tu cuenta: tu dirección de correo electrónico, tu nombre para mostrar y tu país. Registramos datos de uso para medir el uso de la plataforma y gestionarla. Consulta nuestra ",
+        {
+          "c": "política de privacidad",
+          "i": 2,
+          "t": "PolicyLink"
+        },
+        " y nuestros ",
+        {
+          "c": "términos de servicio",
+          "i": 3,
+          "t": "PolicyLink"
+        },
+        "."
+      ],
+      "i": 1,
+      "t": "p"
+    },
+    {
+      "c": [
+        {
+          "i": 5,
+          "t": "input"
+        },
+        {
+          "c": [
+            "Confirmo que tengo al menos 13 años y que he leído la ",
+            {
+              "c": "política de privacidad",
+              "i": 7,
+              "t": "PolicyLink"
+            },
+            " y los ",
+            {
+              "c": "términos de servicio",
+              "i": 8,
+              "t": "PolicyLink"
+            },
+            " de Wazoo."
+          ],
+          "i": 6,
+          "t": "span"
+        }
+      ],
+      "i": 4,
+      "t": "label"
+    }
+  ],
+  "c65d5554b0f82f60": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+  "0cd4d9d2b2ab72b1": "Falta un paso: confirma tu edad y elige tu país para crear tu cuenta.",
+  "05ba31ff2c089da8": "No se pudo cargar la lista de países. Recarga la página para intentarlo de nuevo."
 }

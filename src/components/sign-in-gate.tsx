@@ -11,42 +11,38 @@ import {
 } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { T, useGT } from "gt-next";
+import { PolicyLink } from "@/components/policy-link";
+import { CountryField } from "@/components/country-field";
+import {
+  SignInProblem,
+  type SignInProblemKind,
+} from "@/components/sign-in-problem";
 import { requestSignIn } from "@/lib/request-sign-in";
+import type { SignupCountry } from "@/lib/signup-countries";
 
 const privacyPolicyUrl = "https://docs.wazoo.dev/privacy-policy";
 const termsUrl = "https://docs.wazoo.dev/terms";
 
-function PolicyLink({
-  href,
-  children,
+/** SignInGate asks what a new account needs, then starts WorkOS sign-in. */
+export function SignInGate({
+  problem,
+  countries,
 }: {
-  href: string;
-  children: React.ReactNode;
+  problem: SignInProblemKind | null;
+  /** Null when the list could not be loaded; the field is then left out. */
+  countries: SignupCountry[] | null;
 }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-primary underline underline-offset-4 hover:opacity-80"
-    >
-      {children}
-    </a>
-  );
-}
-
-/** SignInGate starts sign-in; `failed` says the last try did not work. */
-export function SignInGate({ failed = false }: { failed?: boolean }) {
   const gt = useGT();
   const [confirmed, setConfirmed] = useState(false);
+  const [country, setCountry] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleContinue() {
+  async function start(chosenCountry?: string) {
     if (!confirmed || submitting) return;
     setSubmitting(true);
     setError(null);
-    const result = await requestSignIn();
+    const result = await requestSignIn(chosenCountry);
     if ("error" in result) {
       setError(
         result.error ?? gt("Could not start sign-in. Please try again."),
@@ -74,18 +70,14 @@ export function SignInGate({ failed = false }: { failed?: boolean }) {
           </T>
         </CardHeader>
         <CardContent className="space-y-4">
-          {failed ? (
-            <T>
-              <p role="alert" className="text-sm text-destructive">
-                Sign-in did not work. Please try again.
-              </p>
-            </T>
+          {problem ? (
+            <SignInProblem kind={problem} canChoose={countries !== null} />
           ) : null}
           <T>
             <p className="text-sm text-muted-foreground">
               We collect the minimum needed to run your account: your email
-              address and display name. Usage data is tracked to meter and
-              manage the platform. See our{" "}
+              address, display name and country. Usage data is tracked to meter
+              and manage the platform. See our{" "}
               <PolicyLink href={privacyPolicyUrl}>privacy policy</PolicyLink>{" "}
               and <PolicyLink href={termsUrl}>terms of service</PolicyLink>.
             </p>
@@ -103,15 +95,32 @@ export function SignInGate({ failed = false }: { failed?: boolean }) {
               </span>
             </label>
           </T>
+          {countries ? (
+            <CountryField
+              countries={countries}
+              value={country}
+              onChange={setCountry}
+            />
+          ) : null}
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
           <Button
             className="w-full"
-            disabled={!confirmed || submitting}
-            onClick={handleContinue}
+            disabled={!confirmed || submitting || (!!countries && !country)}
+            onClick={() => start(country)}
           >
             {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
             {gt("Continue to sign in")}
           </Button>
+          {countries ? (
+            <Button
+              variant="outline"
+              className="w-full"
+              disabled={!confirmed || submitting}
+              onClick={() => start()}
+            >
+              {gt("I already have an account")}
+            </Button>
+          ) : null}
           <T>
             <p className="text-center text-xs text-muted-foreground">
               We do not sell or share your personal information.{" "}

@@ -37,6 +37,9 @@
       ]
     }
   },
+  "b9d5e52e60aca667": "Country (for a new account)",
+  "393369681d996239": "Choose your country",
+  "a9d799eea686ed41": "Wazoo is not available in every country yet.",
   "4026f7c2b0024061": "Create World",
   "60a584ad3d772183": "The Worlds API did not return the created world's canonical ID.",
   "f31ce60f3f118c0d": "Display name",
@@ -98,6 +101,7 @@
   "1c79d42e902ff431": "Retry",
   "87fdcc57d0c2053a": "Could not start sign-in. Please try again.",
   "11b1506321f9a4e6": "Continue to sign in",
+  "7a1d7ecec8290d9a": "I already have an account",
   "d4334f49fb53ce4f": [
     {
       "t": "CardTitle",
@@ -110,17 +114,12 @@
       "c": "Wazoo is for people aged 13 and older. Under-13 accounts are not allowed without verifiable parental consent."
     }
   ],
-  "e7f36744fe50769a": {
-    "t": "p",
-    "i": 1,
-    "c": "Sign-in did not work. Please try again."
-  },
-  "714bd8fbfb4b54f3": [
+  "602f1deed3478422": [
     {
       "t": "p",
       "i": 1,
       "c": [
-        "We collect the minimum needed to run your account: your email address and display name. Usage data is tracked to meter and manage the platform. See our",
+        "We collect the minimum needed to run your account: your email address, display name and country. Usage data is tracked to meter and manage the platform. See our",
         " ",
         {
           "t": "PolicyLink",
@@ -182,6 +181,9 @@
       }
     ]
   },
+  "c65d5554b0f82f60": "Sign-in did not work. Please try again.",
+  "0cd4d9d2b2ab72b1": "One more step: confirm your age and choose your country to create your account.",
+  "05ba31ff2c089da8": "Could not load the list of countries. Reload to try again.",
   "14c58aa8457f7249": "Copy Token UID",
   "eeb042d35500287e": "Revoke token {name}",
   "a29643205fb5e704": "New Token Created",

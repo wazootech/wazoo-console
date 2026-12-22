@@ -142,11 +142,9 @@ check passes, `post-deploy.yml` runs credential-free read-only GETs against
 production; for a manual check, `https://console.wazoo.dev/api/health` must return
 `{ "status": "ok" }`.
 
-For a full sign-in verification, smoke test `https://console.wazoo.dev/` and
-confirm it returns a `307` redirect to hosted WorkOS with the production callback
-URI. The redirect lives on the protected routes: `/sign-in/` itself serves the
-sign-in page with a `200`, and Next normalizes the trailing slash
-(`/sign-in` -> `/sign-in/`).
+For a full sign-in verification, open `https://console.wazoo.dev/` signed out:
+it redirects to `/sign-in/`, where "Continue to sign in" opens hosted WorkOS
+with the production callback URI.
 
 ## E2E tests
 

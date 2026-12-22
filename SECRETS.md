@@ -173,14 +173,14 @@ feature-complete for AuthKit login, MFA, SSO, and webhook flows.
 Manual testing is required because Cloudflare Turnstile CAPTCHA on the hosted
 WorkOS auth pages blocks headless browser automation.
 
-1. **Sign-in redirect**: `https://console.wazoo.dev/` must return a `307`
-   redirect to `https://api.workos.com/user_management/authorize` with
+1. **Sign-in redirect**: signed out, `https://console.wazoo.dev/` redirects to
+   `/sign-in/`, and "Continue to sign in" opens the WorkOS page with
    `redirect_uri=https%3A%2F%2Fconsole.wazoo.dev%2Fcallback`.
 2. **Full login flow (manual)**: Complete email/password or OAuth sign-in on
    the WorkOS hosted page, confirm redirect back to the console, and confirm
    the session persists across navigation.
 3. **Open sign-up**: Confirm a new email can create an account, and that it must
-   confirm the age gate first.
+   confirm its age and choose a country first.
 4. **Sign-out**: Confirm sign-out clears the session and does not leave a
    redirect loop.
 5. **Data-plane smoke**: Create a World, import data, run a SPARQL query, and

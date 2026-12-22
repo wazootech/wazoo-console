@@ -10,6 +10,11 @@ createServer((req, res) => {
     req.socket.destroy();
     return;
   }
+  if (req.url === "/v1/auth/countries") {
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ countries: ["US", "GB", "MX", "ZA"] }));
+    return;
+  }
   if (req.method === "DELETE" && req.url.startsWith("/v1/auth/api-tokens/")) {
     res.end(JSON.stringify({ path: req.url }));
     return;
