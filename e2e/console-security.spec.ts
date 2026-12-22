@@ -1,0 +1,72 @@
+import { expect, test } from "@playwright/test";
+import { sessionCookies } from "./session-cookies";
+
+test("sign-in blocks framing and removes legacy credentials", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("wazoo_world_tokens_test", "old");
+    localStorage.setItem("wazoo_consent", "keep");
+  });
+  const response = await page.goto("/sign-in/");
+  const headers = response?.headers();
+  expect(headers?.["content-security-policy"]).toContain(
+    "frame-ancestors 'none'",
+  );
+  expect(headers?.["x-frame-options"]).toBe("DENY");
+  expect(headers?.["referrer-policy"]).toBe("no-referrer");
+  expect(headers?.["x-content-type-options"]).toBe("nosniff");
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem("wazoo_world_tokens_test")),
+    )
+    .toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("wazoo_consent"))).toBe(
+    "keep",
+  );
+});
+
+test("a made-up cookie cannot open a protected page", async ({
+  context,
+  baseURL,
+}) => {
+  await context.addCookies([...sessionCookies(baseURL!, "invalid")]);
+  const res = await context.request.get("/worlds/", { maxRedirects: 0 });
+  expect(res.status()).toBe(307);
+  expect(new URL(res.headers().location, baseURL).pathname).toMatch(
+    /^\/sign-in\/?$/,
+  );
+});
+
+test("rejects sibling origins and missing origins before mutations", async ({
+  request,
+}) => {
+  for (const path of [
+    "/api/auth/deletion/",
+    "/api/worlds/test/billing/cancel/",
+    "/v1/worlds/",
+  ]) {
+    for (const headers of [{ origin: "https://sibling.wazoo.dev" }, {}]) {
+      expect((await request.post(path, { headers })).status()).toBe(403);
+    }
+  }
+});
+
+test("session and management requests keep the bearer server-side", async ({
+  context,
+  baseURL,
+}) => {
+  await context.addCookies([...sessionCookies(baseURL!, "e2e-platform-token")]);
+  const session = await context.request.get("/api/auth/session/");
+  expect(await session.json()).toEqual({ user: { uid: "e2e" } });
+  const blocked = await context.request.post("/v1/auth/workos/", {
+    headers: { origin: baseURL! },
+  });
+  expect(blocked.status()).toBe(404);
+  const response = await context.request.post("/v1/worlds", {
+    headers: { origin: baseURL! },
+    data: { name: "test" },
+  });
+  expect(response.status()).toBe(201);
+  expect(await response.json()).toEqual({ name: "test" });
+});

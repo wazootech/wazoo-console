@@ -7,7 +7,6 @@ import { sessionCookies } from "./session-cookies";
 // touching real backends.
 
 const SESSION_BODY = {
-  token: "e2e-platform-token",
   user: {
     uid: "usr_e2e_quota",
     email: "quota-e2e@example.com",

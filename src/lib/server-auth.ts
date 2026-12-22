@@ -6,6 +6,7 @@ export const ageCookieName = "wazoo_age_confirmed";
 export async function getApiBaseUrl(): Promise<string> {
   return (
     (await getPreviewApiUrl()) ??
+    process.env.WAZOO_API_URL ??
     process.env.NEXT_PUBLIC_API_URL ??
     "https://api.wazoo.dev"
   );
@@ -14,6 +15,7 @@ export async function getApiBaseUrl(): Promise<string> {
 export async function fetchUser(token: string): Promise<User | null> {
   const response = await fetch(`${await getApiBaseUrl()}/v1/users/me`, {
     headers: { Authorization: `Bearer ${token}` },
+    redirect: "error",
     cache: "no-store",
   });
 
@@ -40,6 +42,7 @@ export async function mintPlatformToken(options: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify(options),
+    redirect: "error",
     cache: "no-store",
   });
 

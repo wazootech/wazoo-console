@@ -45,7 +45,6 @@ async function openUsage(page: Page, answer: (route: Route) => Promise<void>) {
   await page.route("**/api/auth/session", (route) =>
     route.fulfill({
       json: {
-        token: "e2e-platform-token",
         user: {
           uid: "usr_e2e_usage",
           email: "usage-e2e@example.com",

@@ -2,7 +2,6 @@ import { test, expect, type Page, type Route } from "@playwright/test";
 import { sessionCookies } from "./session-cookies";
 
 const SESSION_BODY = {
-  token: "e2e-platform-token",
   user: {
     uid: "usr_e2e_create_world",
     email: "create-world-e2e@example.com",

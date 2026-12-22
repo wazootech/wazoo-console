@@ -21,7 +21,6 @@ test("a JSON download has every fact of a world with more than 1,000", async ({
   await page.route("**/api/auth/session", (route) =>
     route.fulfill({
       json: {
-        token: "e2e-platform-token",
         user: {
           uid: "usr_e2e_export",
           email: "export-e2e@example.com",
@@ -33,7 +32,7 @@ test("a JSON download has every fact of a world with more than 1,000", async ({
     }),
   );
   await page.addInitScript((worldId) => {
-    localStorage.setItem(
+    sessionStorage.setItem(
       `wazoo_world_tokens_${worldId}`,
       JSON.stringify([{ name: "E2E token", token: "wzw_e2e_export_token" }]),
     );

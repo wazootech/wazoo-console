@@ -11,16 +11,16 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { token, loading } = useAuth();
+  const { user, loading } = useAuth();
   const gt = useGT();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!loading && !token) {
+    if (!loading && !user) {
       router.push("/sign-in");
     }
-  }, [loading, token, router]);
+  }, [loading, user, router]);
 
   if (loading) {
     return (
@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!token) return null;
+  if (!user) return null;
 
   const navItems = [
     {

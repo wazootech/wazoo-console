@@ -18,7 +18,6 @@ async function openImportPage(page: Page) {
   await page.route("**/api/auth/session", (route) =>
     route.fulfill({
       json: {
-        token: "e2e-platform-token",
         user: {
           uid: "usr_e2e_import",
           email: "import-e2e@example.com",
@@ -31,7 +30,7 @@ async function openImportPage(page: Page) {
   );
   await page.addInitScript(
     ({ worldId, token }) => {
-      localStorage.setItem(
+      sessionStorage.setItem(
         `wazoo_world_tokens_${worldId}`,
         JSON.stringify([{ name: "E2E token", token }]),
       );

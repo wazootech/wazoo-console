@@ -3,7 +3,7 @@
 import {
   createContext,
   useContext,
-  useState,
+  useEffect,
   useCallback,
   useMemo,
   type ReactNode,
@@ -12,18 +12,10 @@ import { usePathname } from "next/navigation";
 import { createClient, type Client, type User } from "@wazootech/client";
 import { useAsyncData } from "./use-async-data";
 
-function getApiBaseUrl(serverResolved?: string): string {
-  if (serverResolved) return serverResolved;
-  const injected =
-    typeof window !== "undefined"
-      ? (window as Window & { __WZ_API_URL?: string }).__WZ_API_URL
-      : undefined;
-  if (injected) return injected;
-  return process.env.NEXT_PUBLIC_API_URL ?? "https://api.wazoo.dev";
-}
+import { clearWorldTokens } from "./wazoo-storage";
+import { endSession } from "./end-session";
 
 interface AuthState {
-  token: string | null;
   user: User | null;
   client: Client | null;
   loading: boolean;
@@ -37,7 +29,6 @@ interface AuthContextValue extends AuthState {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 type SessionResponse = {
-  token: string;
   user: User;
 };
 
@@ -60,43 +51,33 @@ async function loadSession(): Promise<SessionResult> {
   }
 }
 
-export function AuthProvider({
-  children,
-  apiUrl,
-}: {
-  children: ReactNode;
-  /** Server-resolved API URL (preview builds only); else the build-time one. */
-  apiUrl?: string;
-}) {
+export function AuthProvider({ children }: { children: ReactNode }) {
   const pathname = (usePathname() ?? "").replace(/\/$/, "");
   const onAuthPage = authPathnames.has(pathname);
-  const [loggedOut, setLoggedOut] = useState(false);
+
   const { data: result } = useAsyncData(onAuthPage ? null : loadSession);
 
-  const token = loggedOut ? null : (result?.session?.token ?? null);
+  const user = result?.session?.user ?? null;
+  useEffect(() => {
+    clearWorldTokens(onAuthPage || result?.session === null);
+  }, [onAuthPage, result]);
   const client = useMemo(
     () =>
-      token
-        ? createClient({
-            auth: token,
-            throwOnError: false,
-            baseUrl: getApiBaseUrl(apiUrl),
-          })
+      user
+        ? createClient({ throwOnError: false, baseUrl: window.location.origin })
         : null,
-    [token, apiUrl],
+    [user],
   );
   const state: AuthState = {
-    token,
-    user: loggedOut ? null : (result?.session?.user ?? null),
+    user,
     client,
-    loading: !onAuthPage && !loggedOut && result === undefined,
-    error: loggedOut ? null : (result?.error ?? null),
+    loading: !onAuthPage && result === undefined,
+    error: result?.error ?? null,
   };
 
-  const logout = useCallback(() => {
-    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
-    setLoggedOut(true);
-    window.location.assign("/sign-out");
+  const logout = useCallback(async () => {
+    clearWorldTokens(true);
+    await endSession();
   }, []);
 
   return (

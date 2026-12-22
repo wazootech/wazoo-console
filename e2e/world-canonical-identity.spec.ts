@@ -2,7 +2,6 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 import { sessionCookies } from "./session-cookies";
 
 const SESSION_BODY = {
-  token: "e2e-platform-token",
   user: {
     uid: "usr_e2e_world_identity",
     email: "world-identity-e2e@example.com",
@@ -26,7 +25,7 @@ async function signInAndMockSession(page: Page) {
   );
   await page.addInitScript(
     ({ worldId, token }) => {
-      localStorage.setItem(
+      sessionStorage.setItem(
         `wazoo_world_tokens_${worldId}`,
         JSON.stringify([{ name: "E2E token", token }]),
       );
