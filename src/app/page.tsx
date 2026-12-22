@@ -5,14 +5,14 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 export default function Home() {
-  const { token, loading } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     if (!loading) {
-      router.push(token ? "/worlds" : "/sign-in");
+      router.push(user ? "/worlds" : "/sign-in");
     }
-  }, [loading, token, router]);
+  }, [loading, user, router]);
 
   return null;
 }

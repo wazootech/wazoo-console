@@ -26,9 +26,8 @@ vi.mock("next/headers", () => import("@/test/next-headers-mock"));
 const PUBLIC_ROUTES: Record<string, string> = {
   // Test-only login, mounted only when E2E_AUTH_BYPASS_ENABLED is exactly
   // "true"; bypass/route.test.ts pins that gate.
+  "auth/logout": "allows expired sessions to sign out",
   "auth/bypass": "flag-gated login",
-  // Only expires the session cookie; calls no platform API.
-  "auth/logout": "clears cookies",
   // Starts WorkOS sign-in, so it runs before any session exists.
   "auth/sign-in": "starts sign-in",
   // Liveness probe for monitors and the deploy canary.
@@ -157,5 +156,9 @@ describe.each(cases.map((c) => [label(c), c] as const))("%s", (_name, c) => {
     harness.cookies.seed(getTokenCookieName(), validToken);
     const response = await call(c);
     expect(response.status).toBeLessThan(400);
+    if (c.route === "auth/session") {
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(Object.keys(await response.json())).toEqual(["user"]);
+    }
   });
 });

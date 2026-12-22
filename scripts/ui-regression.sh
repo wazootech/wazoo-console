@@ -13,9 +13,11 @@ export WORKOS_COOKIE_PASSWORD=preview-cookie-password-at-least-32-bytes
 # shellcheck disable=SC2086
 pnpm exec playwright install ${PLAYWRIGHT_INSTALL_ARGS:-} chromium
 
-pnpm exec next start -p 3100 &
+node scripts/ui-platform.mjs &
+platform=$!
+WAZOO_API_URL=http://127.0.0.1:3101 pnpm exec next start -p 3100 &
 server=$!
-trap 'kill "$server" 2>/dev/null || true' EXIT
+trap 'kill "$server" "$platform" 2>/dev/null || true' EXIT
 for i in $(seq 1 60); do
   if curl -sf -o /dev/null http://localhost:3100/sign-in; then
     echo "Server ready after ${i}s"
@@ -30,6 +32,7 @@ done
 BASE_URL=http://localhost:3100 pnpm exec playwright test \
   e2e/a11y.spec.ts \
   e2e/callback-error.spec.ts \
+  e2e/console-security.spec.ts \
   e2e/create-world.spec.ts \
   e2e/export-whole-world.spec.ts \
   e2e/import-paste.spec.ts \

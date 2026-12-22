@@ -1,0 +1,74 @@
+import { readFileSync } from "node:fs";
+import { afterEach, expect, it, vi } from "vitest";
+import { clearWorldTokens, wazooStorage } from "./wazoo-storage";
+import { endSession } from "./end-session";
+import { getTokenCookieName } from "./session-cookie";
+
+const mock = vi.hoisted(() => ({
+  set: vi.fn(),
+}));
+
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => ({ value: "fixture" }), set: mock.set }),
+}));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.clearAllMocks();
+});
+
+it("only binds preview workers to the preview service", () => {
+  const config = readFileSync("wrangler.preview.jsonc", "utf8");
+  const bindings = [
+    ...config.matchAll(
+      /"binding":\s*"WORKER_SELF_REFERENCE",\s*"service":\s*"([^"]+)"/g,
+    ),
+  ];
+  expect(bindings.map((match) => match[1])).toEqual([
+    "wazoo-console-preview",
+    "wazoo-console-preview",
+  ]);
+});
+
+it("keeps world tokens tab-local and removes them on logout", () => {
+  function storage() {
+    const values: Record<string, string> = {};
+    return Object.assign(values, {
+      setItem: (key: string, value: string) => {
+        values[key] = value;
+      },
+      removeItem: (key: string) => {
+        delete values[key];
+      },
+      getItem: (key: string) => values[key] ?? null,
+    });
+  }
+  const localStorage = storage();
+  vi.stubGlobal("window", { localStorage, sessionStorage: storage() });
+  wazooStorage.set("world_tokens_test", "secret");
+  expect(localStorage.getItem("wazoo_world_tokens_test")).toBeNull();
+  expect(wazooStorage.get("world_tokens_test")).toBe("secret");
+  clearWorldTokens(true);
+  expect(wazooStorage.get("world_tokens_test")).toBeNull();
+});
+
+it("revokes the cookie credential and clears the session", async () => {
+  vi.stubEnv("WAZOO_API_URL", "https://api.test");
+  const revoke = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+  vi.stubGlobal("fetch", revoke);
+  await endSession();
+  expect(revoke).toHaveBeenCalledWith(
+    "https://api.test/v1/auth/logout",
+    expect.objectContaining({
+      method: "POST",
+      headers: { Authorization: "Bearer fixture" },
+      redirect: "manual",
+    }),
+  );
+  expect(mock.set).toHaveBeenCalledWith(
+    getTokenCookieName(),
+    "",
+    expect.objectContaining({ expires: new Date(0) }),
+  );
+});

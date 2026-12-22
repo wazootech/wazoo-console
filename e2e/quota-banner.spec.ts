@@ -12,7 +12,6 @@ import { sessionCookies } from "./session-cookies";
 // no real platform token or user is needed.
 
 const SESSION_BODY = {
-  token: "e2e-platform-token",
   user: {
     uid: "usr_e2e_quota",
     email: "quota-e2e@example.com",

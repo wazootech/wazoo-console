@@ -18,7 +18,6 @@ test("Cancel clears the typed token, its label, and the reveal toggle", async ({
   await page.route("**/api/auth/session", (route) =>
     route.fulfill({
       json: {
-        token: "e2e-platform-token",
         user: {
           uid: "usr_e2e_token_cancel",
           email: "token-cancel-e2e@example.com",
@@ -31,7 +30,7 @@ test("Cancel clears the typed token, its label, and the reveal toggle", async ({
   );
   await page.route("https://api.wazoo.dev/**", (route) => route.abort());
   await page.addInitScript((worldId) => {
-    localStorage.setItem(
+    sessionStorage.setItem(
       `wazoo_world_tokens_${worldId}`,
       JSON.stringify([{ name: "E2E token", token: "wzw_e2e_saved_token" }]),
     );

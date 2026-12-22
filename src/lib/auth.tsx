@@ -3,31 +3,25 @@
 import {
   createContext,
   useContext,
-  useState,
+  useEffect,
   useCallback,
   useMemo,
+  useRef,
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
 import { createClient, type Client, type User } from "@wazootech/client";
+import { loadSession } from "./load-session";
 import { useAsyncData } from "./use-async-data";
 
-function getApiBaseUrl(serverResolved?: string): string {
-  if (serverResolved) return serverResolved;
-  const injected =
-    typeof window !== "undefined"
-      ? (window as Window & { __WZ_API_URL?: string }).__WZ_API_URL
-      : undefined;
-  if (injected) return injected;
-  return process.env.NEXT_PUBLIC_API_URL ?? "https://api.wazoo.dev";
-}
+import { clearWorldTokens } from "./wazoo-storage";
 
 interface AuthState {
-  token: string | null;
   user: User | null;
   client: Client | null;
   loading: boolean;
-  error: string | null;
+  /** unavailable is true when the session check failed without a sign-in answer. */
+  unavailable: boolean;
 }
 
 interface AuthContextValue extends AuthState {
@@ -36,67 +30,55 @@ interface AuthContextValue extends AuthState {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-type SessionResponse = {
-  token: string;
-  user: User;
-};
-
 const authPathnames = new Set(["/sign-in", "/callback"]);
 
-type SessionResult =
-  { session: SessionResponse; error: null } | { session: null; error: string };
-
-async function loadSession(): Promise<SessionResult> {
-  try {
-    const response = await fetch("/api/auth/session", { cache: "no-store" });
-    if (!response.ok) {
-      throw new Error("Not signed in");
-    }
-    return { session: (await response.json()) as SessionResponse, error: null };
-  } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : "Could not load session.";
-    return { session: null, error: message };
-  }
-}
-
-export function AuthProvider({
-  children,
-  apiUrl,
-}: {
-  children: ReactNode;
-  /** Server-resolved API URL (preview builds only); else the build-time one. */
-  apiUrl?: string;
-}) {
+export function AuthProvider({ children }: { children: ReactNode }) {
   const pathname = (usePathname() ?? "").replace(/\/$/, "");
   const onAuthPage = authPathnames.has(pathname);
-  const [loggedOut, setLoggedOut] = useState(false);
+
   const { data: result } = useAsyncData(onAuthPage ? null : loadSession);
 
-  const token = loggedOut ? null : (result?.session?.token ?? null);
+  const user = result?.user ?? null;
+  useEffect(() => {
+    clearWorldTokens(onAuthPage || result?.status === "signed-out");
+  }, [onAuthPage, result]);
   const client = useMemo(
     () =>
-      token
-        ? createClient({
-            auth: token,
-            throwOnError: false,
-            baseUrl: getApiBaseUrl(apiUrl),
-          })
+      user
+        ? createClient({ throwOnError: false, baseUrl: window.location.origin })
         : null,
-    [token, apiUrl],
+    [user],
   );
   const state: AuthState = {
-    token,
-    user: loggedOut ? null : (result?.session?.user ?? null),
+    user,
     client,
-    loading: !onAuthPage && !loggedOut && result === undefined,
-    error: loggedOut ? null : (result?.error ?? null),
+    loading: !onAuthPage && result === undefined,
+    unavailable: result?.status === "unavailable",
   };
 
-  const logout = useCallback(() => {
-    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
-    setLoggedOut(true);
-    window.location.assign("/sign-out");
+  const logoutChannel = useRef<BroadcastChannel | null>(null);
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel("wazoo-logout");
+    logoutChannel.current = channel;
+    channel.onmessage = () => {
+      clearWorldTokens(true);
+      window.location.replace("/sign-in/");
+    };
+    return () => {
+      logoutChannel.current = null;
+      channel.close();
+    };
+  }, []);
+
+  const logout = useCallback(async () => {
+    clearWorldTokens(true);
+    try {
+      await fetch("/api/auth/logout/", { method: "POST" });
+    } finally {
+      logoutChannel.current?.postMessage("logout");
+      window.location.assign("/sign-out/");
+    }
   }, []);
 
   return (

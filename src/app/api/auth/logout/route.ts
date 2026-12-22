@@ -1,8 +1,9 @@
-import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
-import { clearTokenCookies } from "@/lib/session-cookie";
+import { endSession } from "@/lib/end-session";
 
-export async function POST() {
-  clearTokenCookies(await cookies());
-  return NextResponse.json({ ok: true });
+/** POST signs out without requiring a working platform session. */
+export async function POST(request: Request) {
+  if (request.headers.get("origin") !== new URL(request.url).origin)
+    return new Response(null, { status: 403 });
+  await endSession();
+  return Response.json({ ok: true });
 }

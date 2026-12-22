@@ -24,7 +24,6 @@ test("a world token that could not be revoked stays, with the reason", async ({
   await page.route("**/api/auth/session", (route) =>
     route.fulfill({
       json: {
-        token: "e2e-platform-token",
         user: {
           uid: "usr_e2e_revoke",
           email: "revoke-e2e@example.com",

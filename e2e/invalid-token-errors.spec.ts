@@ -2,7 +2,6 @@ import { test, expect, type Page } from "@playwright/test";
 import { sessionCookies } from "./session-cookies";
 
 const SESSION_BODY = {
-  token: "e2e-platform-token",
   user: {
     uid: "usr_e2e_invalid_token",
     email: "invalid-token-e2e@example.com",
@@ -44,7 +43,7 @@ async function mockWorldMetadata(page: Page, worldId: string) {
 async function selectToken(page: Page, worldId: string) {
   await page.addInitScript(
     ({ worldId }) => {
-      localStorage.setItem(
+      sessionStorage.setItem(
         `wazoo_world_tokens_${worldId}`,
         JSON.stringify([{ name: "Saved token", token: "wzp_invalid" }]),
       );

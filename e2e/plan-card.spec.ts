@@ -45,7 +45,6 @@ async function signIn(page: Page) {
   await page.route("**/api/auth/session", (route) =>
     route.fulfill({
       json: {
-        token: "e2e-platform-token",
         user: {
           uid: "usr_e2e_plan",
           email: "plan-e2e@example.com",
@@ -84,9 +83,9 @@ test("a free user sees their usage and can start a Pro checkout", async ({
   await signIn(page);
   await servePlans(page, FREE);
   await stubStripePages(page);
-  let checkoutAuth = "";
+  let checkoutAuth: string | undefined;
   await page.route("**/v1/users/me/billing/checkout", (route) => {
-    checkoutAuth = route.request().headers().authorization ?? "";
+    checkoutAuth = route.request().headers().authorization;
     return route.fulfill({ json: { url: STRIPE_CHECKOUT_URL } });
   });
 
@@ -102,7 +101,7 @@ test("a free user sees their usage and can start a Pro checkout", async ({
 
   await page.getByRole("button", { name: "Upgrade to Pro" }).click();
   await page.waitForURL(STRIPE_CHECKOUT_URL);
-  expect(checkoutAuth).toBe("Bearer e2e-platform-token");
+  expect(checkoutAuth).toBeUndefined();
 });
 
 test("after paying, the card waits for the plan to become Pro", async ({
@@ -241,4 +240,46 @@ test("the plan card has no serious or critical axe violations", async ({
   expect(
     violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help })),
   ).toEqual([]);
+});
+
+test("signing out clears the session and saved world credentials", async ({
+  page,
+}) => {
+  await signIn(page);
+  await servePlans(page, FREE);
+  await page.goto("/settings");
+  const signOut = page.getByRole("button", { name: "Sign out", exact: true });
+  await expect(signOut).toBeVisible();
+  await page.evaluate(() =>
+    sessionStorage.setItem("wazoo_world_tokens_test", "secret"),
+  );
+  await page.getByRole("button", { name: "Reject all" }).click();
+  const other = await page.context().newPage();
+  await signIn(other);
+  await servePlans(other, FREE);
+  await other.goto("/settings");
+  await expect(
+    other.getByRole("button", { name: "Sign out", exact: true }),
+  ).toBeVisible();
+  await other.evaluate(() =>
+    sessionStorage.setItem("wazoo_world_tokens_test", "other"),
+  );
+  await signOut.click();
+  await other.waitForURL(/\/sign-in\/?$/, { timeout: 6000 });
+  expect(
+    await other.evaluate(() =>
+      sessionStorage.getItem("wazoo_world_tokens_test"),
+    ),
+  ).toBeNull();
+  await page.waitForURL(/\/sign-in\/?$/, { timeout: 6000 });
+  expect(
+    (await page.context().cookies()).some(
+      (c) => c.value === "e2e-platform-token",
+    ),
+  ).toBe(false);
+  expect(
+    await page.evaluate(() =>
+      sessionStorage.getItem("wazoo_world_tokens_test"),
+    ),
+  ).toBeNull();
 });

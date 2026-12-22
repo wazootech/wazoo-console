@@ -1,15 +1,10 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import type { User } from "@wazootech/client";
+
 import { fetchUser } from "@/lib/server-auth";
 import { clearTokenCookies, getTokenCookieName } from "@/lib/session-cookie";
 
-interface SessionResponse {
-  token: string;
-  user: User;
-}
-
-export async function GET(): Promise<NextResponse<SessionResponse | unknown>> {
+export async function GET() {
   const cookieStore = await cookies();
   const storedToken = cookieStore.get(getTokenCookieName())?.value;
   if (!storedToken) {
@@ -19,7 +14,12 @@ export async function GET(): Promise<NextResponse<SessionResponse | unknown>> {
     );
   }
 
-  const user = await fetchUser(storedToken);
+  const user = await fetchUser(storedToken).catch(() => undefined);
+  if (user === undefined)
+    return NextResponse.json(
+      { error: { message: "Session check unavailable." } },
+      { status: 503 },
+    );
   if (!user) {
     const res = NextResponse.json(
       { error: { message: "Session expired." } },
@@ -29,5 +29,8 @@ export async function GET(): Promise<NextResponse<SessionResponse | unknown>> {
     return res;
   }
 
-  return NextResponse.json({ token: storedToken, user });
+  return NextResponse.json(
+    { user },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

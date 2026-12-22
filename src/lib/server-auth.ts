@@ -6,6 +6,7 @@ export const ageCookieName = "wazoo_age_confirmed";
 export async function getApiBaseUrl(): Promise<string> {
   return (
     (await getPreviewApiUrl()) ??
+    process.env.WAZOO_API_URL ??
     process.env.NEXT_PUBLIC_API_URL ??
     "https://api.wazoo.dev"
   );
@@ -14,13 +15,17 @@ export async function getApiBaseUrl(): Promise<string> {
 export async function fetchUser(token: string): Promise<User | null> {
   const response = await fetch(`${await getApiBaseUrl()}/v1/users/me`, {
     headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(10000),
+    redirect: "manual",
     cache: "no-store",
   });
 
-  if (!response.ok) return null;
+  if (response.status === 401) return null;
+  if (!response.ok) throw new Error("Session check unavailable");
 
   const body = (await response.json()) as { user?: User };
-  return body.user ?? null;
+  if (!body.user) throw new Error("Invalid session response");
+  return body.user;
 }
 
 export async function mintPlatformToken(options: {
@@ -40,6 +45,8 @@ export async function mintPlatformToken(options: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify(options),
+    signal: AbortSignal.timeout(10000),
+    redirect: "manual",
     cache: "no-store",
   });
 
