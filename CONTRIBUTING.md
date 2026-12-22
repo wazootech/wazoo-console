@@ -224,7 +224,7 @@ WAZOO_PLATFORM_ADMIN_TOKEN
 See `SECRETS.md` for the full secret inventory, AuthKit settings, and
 security rules.
 
-## Checklist before inviting beta users
+## Checklist before a sign-in change
 
 1. **Sign-in redirect**: `https://console.wazoo.dev/` returns `307` to
    `https://api.workos.com/user_management/authorize` with
@@ -234,8 +234,8 @@ security rules.
 2. **Full login flow (manual)**: Complete email/password or OAuth sign-in on the
    WorkOS hosted page, confirm redirect back to the console, and confirm the
    session persists across navigation.
-3. **Allowlist gate**: Confirm approved beta emails can sign in and that
-   non-approved emails are rejected by the console allowlist check.
+3. **Open sign-up**: Confirm a new email can create an account, and that it must
+   confirm the age gate first.
 4. **Sign-out**: Confirm sign-out clears the session and does not leave a
    redirect loop.
 5. **Data-plane smoke**: Create a World, import data, run a SPARQL query, and

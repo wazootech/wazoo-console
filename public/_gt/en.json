@@ -94,6 +94,8 @@
   "5d0c71caa8f328b0": "Clear",
   "a737d65356ee212b": "e.g. users.read worlds.read",
   "e8036404119fdbf4": "Available Scopes:",
+  "6211e57535524c8c": "The console can't reach Wazoo right now. You are still signed in.",
+  "1c79d42e902ff431": "Retry",
   "87fdcc57d0c2053a": "Could not start sign-in. Please try again.",
   "11b1506321f9a4e6": "Continue to sign in",
   "d4334f49fb53ce4f": [
@@ -108,6 +110,11 @@
       "c": "Wazoo is for people aged 13 and older. Under-13 accounts are not allowed without verifiable parental consent."
     }
   ],
+  "e7f36744fe50769a": {
+    "t": "p",
+    "i": 1,
+    "c": "Sign-in did not work. Please try again."
+  },
   "714bd8fbfb4b54f3": [
     {
       "t": "p",
@@ -229,7 +236,6 @@
   "5d4af1f678894211": "No API tokens yet.",
   "6859cb467dcb1f45": "Worlds",
   "e30cb0b519d5411d": "Manage your knowledge worlds",
-  "1c79d42e902ff431": "Retry",
   "9566da171ba60282": "No Worlds yet.",
   "9e8deb9d51d98087": "Create your first World",
   "c83fb5e64f34fb1a": "Overview",
@@ -408,6 +414,5 @@
   "9a738fbd76beb1c7": "Metrics",
   "829f6428b52b5e9d": "Last 30 days (UTC). New activity can take a minute to appear.",
   "bfe5a98809053fc7": "No usage recorded in the last 30 days. Activity from before recording began isn't included.",
-  "c8fa587fc0be1938": "Limits",
-  "6211e57535524c8c": "The console can't reach Wazoo right now. You are still signed in."
+  "c8fa587fc0be1938": "Limits"
 }

@@ -404,5 +404,10 @@
   "fdda0a5705b4dbff": "Ningún hecho de este mundo coincide con la búsqueda.",
   "fe5491adabe64c1c": "Tipo (rdf:type)",
   "fe9424d071b40188": "Mi mundo",
-  "6211e57535524c8c": "La consola no puede conectarse con Wazoo en este momento. Tu sesión sigue iniciada."
+  "6211e57535524c8c": "La consola no puede conectarse con Wazoo en este momento. Tu sesión sigue iniciada.",
+  "e7f36744fe50769a": {
+    "t": "p",
+    "i": 1,
+    "c": "No se pudo iniciar sesión. Inténtalo de nuevo."
+  }
 }

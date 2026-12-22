@@ -35,7 +35,8 @@ function PolicyLink({
   );
 }
 
-export function SignInGate() {
+/** SignInGate starts sign-in; `failed` says the last try did not work. */
+export function SignInGate({ failed = false }: { failed?: boolean }) {
   const gt = useGT();
   const [confirmed, setConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -73,6 +74,13 @@ export function SignInGate() {
           </T>
         </CardHeader>
         <CardContent className="space-y-4">
+          {failed ? (
+            <T>
+              <p role="alert" className="text-sm text-destructive">
+                Sign-in did not work. Please try again.
+              </p>
+            </T>
+          ) : null}
           <T>
             <p className="text-sm text-muted-foreground">
               We collect the minimum needed to run your account: your email
