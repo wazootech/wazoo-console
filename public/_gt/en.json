@@ -408,5 +408,6 @@
   "9a738fbd76beb1c7": "Metrics",
   "829f6428b52b5e9d": "Last 30 days (UTC). New activity can take a minute to appear.",
   "bfe5a98809053fc7": "No usage recorded in the last 30 days. Activity from before recording began isn't included.",
-  "c8fa587fc0be1938": "Limits"
+  "c8fa587fc0be1938": "Limits",
+  "6211e57535524c8c": "The console can't reach Wazoo right now. You are still signed in."
 }

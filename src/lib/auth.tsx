@@ -11,6 +11,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import { createClient, type Client, type User } from "@wazootech/client";
+import { loadSession } from "./load-session";
 import { useAsyncData } from "./use-async-data";
 
 import { clearWorldTokens } from "./wazoo-storage";
@@ -19,7 +20,8 @@ interface AuthState {
   user: User | null;
   client: Client | null;
   loading: boolean;
-  error: string | null;
+  /** unavailable is true when the session check failed without a sign-in answer. */
+  unavailable: boolean;
 }
 
 interface AuthContextValue extends AuthState {
@@ -28,28 +30,7 @@ interface AuthContextValue extends AuthState {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-type SessionResponse = {
-  user: User;
-};
-
 const authPathnames = new Set(["/sign-in", "/callback"]);
-
-type SessionResult =
-  { session: SessionResponse; error: null } | { session: null; error: string };
-
-async function loadSession(): Promise<SessionResult> {
-  try {
-    const response = await fetch("/api/auth/session", { cache: "no-store" });
-    if (!response.ok) {
-      throw new Error("Not signed in");
-    }
-    return { session: (await response.json()) as SessionResponse, error: null };
-  } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : "Could not load session.";
-    return { session: null, error: message };
-  }
-}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const pathname = (usePathname() ?? "").replace(/\/$/, "");
@@ -57,9 +38,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const { data: result } = useAsyncData(onAuthPage ? null : loadSession);
 
-  const user = result?.session?.user ?? null;
+  const user = result?.user ?? null;
   useEffect(() => {
-    clearWorldTokens(onAuthPage || result?.session === null);
+    clearWorldTokens(onAuthPage || result?.status === "signed-out");
   }, [onAuthPage, result]);
   const client = useMemo(
     () =>
@@ -72,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     client,
     loading: !onAuthPage && result === undefined,
-    error: result?.error ?? null,
+    unavailable: result?.status === "unavailable",
   };
 
   const logoutChannel = useRef<BroadcastChannel | null>(null);

@@ -132,3 +132,33 @@ test("legacy logout requires the same origin and works after expiry", async ({
     false,
   );
 });
+
+test("a failed session check offers a retry and keeps world tokens", async ({
+  context,
+  baseURL,
+  page,
+}) => {
+  await context.addCookies([...sessionCookies(baseURL!, "e2e-platform-token")]);
+  let down = true;
+  await page.route("**/api/auth/session", (route) =>
+    down
+      ? route.fulfill({ status: 503, json: {} })
+      : route.fulfill({ json: { user: { uid: "e2e", email: "a@b.test" } } }),
+  );
+  await page.goto("/worlds/");
+  await page.evaluate(() =>
+    sessionStorage.setItem("wazoo_world_tokens_test", "kept"),
+  );
+  const retry = page.getByRole("button", { name: "Retry" });
+  await expect(page.getByText("You are still signed in.")).toBeVisible();
+  down = false;
+  await retry.click();
+  await expect(
+    page.getByRole("heading", { name: "Worlds", exact: true }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      sessionStorage.getItem("wazoo_world_tokens_test"),
+    ),
+  ).toBe("kept");
+});

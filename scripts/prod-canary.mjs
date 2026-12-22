@@ -51,15 +51,22 @@ try {
   failures.push(`GET /api/health -> ${err}`);
 }
 
-try {
-  const res = await get("/worlds", { redirect: "manual" });
-  if (res.status >= 300 && res.status < 400) {
-    console.log(`ok   GET /worlds (unauthenticated) -> ${res.status}`);
-  } else {
-    failures.push(`GET /worlds (unauthenticated) expected 3xx, got ${res.status}`);
+// The made-up cookie takes the signed-in code path, which calls the API.
+const visits = {
+  unauthenticated: {},
+  "made-up session": { Cookie: "__Host-wazoo_console_token=canary-not-a-token" },
+};
+for (const [visit, headers] of Object.entries(visits)) {
+  try {
+    const res = await get("/worlds/", { redirect: "manual", headers });
+    if (res.status >= 300 && res.status < 400) {
+      console.log(`ok   GET /worlds/ (${visit}) -> ${res.status}`);
+    } else {
+      failures.push(`GET /worlds/ (${visit}) expected 3xx, got ${res.status}`);
+    }
+  } catch (err) {
+    failures.push(`GET /worlds/ (${visit}) -> ${err}`);
   }
-} catch (err) {
-  failures.push(`GET /worlds -> ${err}`);
 }
 
 if (failures.length > 0) {

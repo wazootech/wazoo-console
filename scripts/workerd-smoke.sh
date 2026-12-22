@@ -28,3 +28,6 @@ check 200 /api/auth/session/
 check 403 /v1/worlds/ -X POST -H 'Origin: https://sibling.test'
 check 201 /v1/worlds/ -H "Origin: $base" -d '{}'
 check 200 /api/auth/logout/ -H "Origin: $base" -X POST
+cookie=__Host-wazoo_console_token=made-up
+check 307 /worlds/
+check 401 /api/auth/session/

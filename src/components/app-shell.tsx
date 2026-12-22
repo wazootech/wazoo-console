@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { SessionUnavailable } from "@/components/session-unavailable";
 import { UserMenu } from "@/components/user-menu";
 import { LocaleSelector, useGT } from "gt-next";
 import { useAuth } from "@/lib/auth";
@@ -11,16 +12,16 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, unavailable } = useAuth();
   const gt = useGT();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!loading && !user && !unavailable) {
       router.push("/sign-in");
     }
-  }, [loading, user, router]);
+  }, [loading, user, unavailable, router]);
 
   if (loading) {
     return (
@@ -30,6 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
+  if (unavailable) return <SessionUnavailable />;
   if (!user) return null;
 
   const navItems = [
