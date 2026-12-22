@@ -23,10 +23,6 @@ const accounts = (email: string) =>
 test("the sign-in button opens the WorkOS page once age is confirmed", async ({
   page,
 }) => {
-  test.fail(
-    true,
-    "The button opens /api/auth/sign-in/ (405): request-sign-in.ts takes the trailing-slash redirect for a redirect to WorkOS",
-  );
   await page.goto("/sign-in/");
   const button = page.getByRole("button", { name: "Continue to sign in" });
   await expect(button).toBeDisabled();

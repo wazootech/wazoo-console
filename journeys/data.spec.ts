@@ -219,16 +219,15 @@ test("facts and text download in the formats that hold them", async ({
   expect(await download(page, world.id, ".txt")).toContain("Basalt columns");
 });
 
-test("a world with imported text exports as N-Triples", async ({
+test("N-Triples, which can't hold imported text, says what to use instead", async ({
   page,
   world,
 }) => {
-  test.fail(
-    true,
-    "worlds-api answers 500: imported text is in a named graph, which N-Triples can't hold",
-  );
   await importInto(world.token, world.id, "text/plain", "Basalt columns");
-  expect(await download(page, world.id, ".nt")).toContain("Basalt columns");
+  await page.goto(`/worlds/${world.id}/export/`);
+  await page.getByRole("button", { name: /^N-Triples/ }).click();
+  await expect(page.getByText(/Use 'application\/n-quads'/)).toBeVisible();
+  expect(await download(page, world.id, ".nq")).toContain("Basalt columns");
 });
 
 test("a JSON export can be imported again", async ({ world }) => {
