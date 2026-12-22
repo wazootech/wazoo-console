@@ -1,11 +1,11 @@
 /**
- * Starts sign-in; resolves to where to send the browser, or an error. `error`
- * is null when the server gave no message, so the caller can show a translated
- * default. The path ends in a slash because the server redirects without it.
+ * Starts sign-in, with the country for a new account or none for an existing
+ * one; resolves to where to send the browser, or an error. `error` is null when
+ * the server gave no message, so the caller can show a translated default. The path ends in a slash because the server redirects without it.
  */
-export async function requestSignIn(): Promise<
-  { redirectTo: string } | { error: string | null }
-> {
+export async function requestSignIn(
+  country?: string,
+): Promise<{ redirectTo: string } | { error: string | null }> {
   try {
     const res = await fetch("/api/auth/sign-in/", {
       method: "POST",
@@ -13,7 +13,7 @@ export async function requestSignIn(): Promise<
         "Content-Type": "application/json",
         Accept: "application/json",
       },
-      body: JSON.stringify({ ageConfirmed: true }),
+      body: JSON.stringify({ ageConfirmed: true, country }),
     });
     const body = (await res.json().catch(() => {
       throw new Error("Could not read the sign-in response as JSON");

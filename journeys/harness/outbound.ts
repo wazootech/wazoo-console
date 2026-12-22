@@ -1,5 +1,5 @@
 import { type Request, Response, fetch } from "miniflare";
-import { people, urls } from "./config.ts";
+import { urls } from "./config.ts";
 import { fakeEmbeddings } from "./embeddings.ts";
 import { fakeStripe } from "./stripe.ts";
 
@@ -21,11 +21,6 @@ type Fake = (url: URL, method: string, body: string) => Response;
 const FAKES: Record<string, Fake> = {
   "api.stripe.com": fakeStripe,
   "api.openai.com": fakeEmbeddings,
-  "oauth2.googleapis.com": () =>
-    Response.json({ access_token: "journeys", expires_in: 3600 }),
-  // The alpha sign-up sheet: columns B to E, approval in the last one.
-  "sheets.googleapis.com": () =>
-    Response.json({ values: people.map((email) => [email, "", "", "TRUE"]) }),
 };
 
 /**

@@ -8,7 +8,7 @@ import AxeBuilder from "@axe-core/playwright";
 // Note: unauthenticated requests to other console routes are redirected
 // straight to the WorkOS hosted page, so the sign-in gate is the only
 // self-hosted page that is scannable pre-auth.
-const PUBLIC_ROUTES = ["/sign-in"];
+const PUBLIC_ROUTES = ["/sign-in", "/sign-in/?error=unfinished"];
 
 test.describe("a11y audit (WCAG 2.1 AA)", () => {
   for (const path of PUBLIC_ROUTES) {

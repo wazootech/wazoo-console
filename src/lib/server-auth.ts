@@ -2,6 +2,7 @@ import type { User } from "@wazootech/client";
 import { getPreviewApiUrl } from "./preview-api-server";
 
 export const ageCookieName = "wazoo_age_confirmed";
+export const countryCookieName = "wazoo_country";
 
 export async function getApiBaseUrl(): Promise<string> {
   return (
@@ -32,6 +33,8 @@ export async function mintPlatformToken(options: {
   email: string;
   displayName: string | null;
   ageConfirmed?: boolean;
+  /** ISO 3166-1 alpha-2; the platform needs it for a new account. */
+  country?: string;
 }): Promise<string> {
   const adminToken = process.env.WAZOO_PLATFORM_ADMIN_TOKEN;
   if (!adminToken) {
