@@ -1,6 +1,6 @@
 import type { ApiRepo } from "../harness/config";
 import { urls } from "../harness/config";
-import type { OutboundCall } from "../harness/outbound";
+import type { OutboundCall } from "../harness/refused";
 import type { secrets } from "../harness/secrets";
 
 /** call asks the control server, which only runs next to the stack. */

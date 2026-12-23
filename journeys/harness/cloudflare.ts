@@ -1,6 +1,7 @@
 import { type Request, Response } from "miniflare";
 import { Account } from "./cloudflare-account.ts";
 import { cloudflareApi } from "./cloudflare-api.ts";
+import { ourVectors } from "./vectorize.ts";
 import { answerSignIn, exchange } from "./cloudflare-sign-in.ts";
 
 const accounts = new Map<string, Account>();
@@ -69,12 +70,9 @@ export const leaveCloudflare = (query: URLSearchParams) =>
 export const dashboard = {
   /** Also says how many sign-ins Wazoo has not given up. */
   "POST /cloudflare-account": async ({ account }: { account: string }) => {
-    const { databases, tokens, scripts } = accountOf(account);
-    return {
-      databases,
-      openSignIns: tokens.size,
-      workers: [...scripts.keys()],
-    };
+    const { databases, tokens, scripts, calls } = accountOf(account);
+    const workers = [...scripts.keys()];
+    return { databases, openSignIns: tokens.size, workers, calls };
   },
   /** Deletes a database, or restores it with the same ID. */
   "POST /cloudflare-delete": async (body: {
@@ -87,6 +85,11 @@ export const dashboard = {
     if (!found) throw new Error(`No database ${body.uuid}`);
     found.deleted = body.deleted;
   },
+  /** Counts a world's vectors in an account's index, or in ours. */
+  "POST /vectors": async (body: { world: string; account?: string }) =>
+    (body.account ? accountOf(body.account).vectors : ourVectors).countOf(
+      body.world,
+    ),
   "POST /cloudflare-sql": async (body: {
     account: string;
     uuid: string;

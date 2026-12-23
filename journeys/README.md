@@ -42,8 +42,9 @@ editing it, set these for `journeys:setup`:
 
 Connecting a Cloudflare account uses a stand-in too: `harness/cloudflare*.ts`
 has the sign-in page, the API and each person's account. The Worker that Wazoo
-uploads there really runs, on a local D1 database of its own. The sign-in page
-only opens in tests, not when you click around.
+uploads there really runs, on a local D1 database of its own. Its sign-in page
+only opens in tests. If you click around yourself, don't continue to Cloudflare:
+your browser opens the real page, which refuses this stack's made-up client.
 
 These can only be shown on a real Cloudflare account:
 
