@@ -10,33 +10,41 @@ const BROKEN = ["UNREACHABLE", "DATABASE_LOST", "DATABASE_CHANGED"];
 /**
  * NewWorldStorage says where a new world goes, above the form in `children`.
  * While the person's Cloudflare is broken the API refuses new worlds, so the
- * reason takes the place of the form.
+ * reason takes the place of the form. The answer can come while the person
+ * types: the form is always the same element, so that it keeps the name.
  */
 export function NewWorldStorage({ children }: { children: ReactNode }) {
-  const gt = useGT();
   const { connection } = useCloudflare();
-  if (!connection) return children;
+  const broken = connection !== null && BROKEN.includes(connection.state);
+  return (
+    <div className="space-y-4">
+      {connection ? <Place state={connection.state} broken={broken} /> : null}
+      <div hidden={broken}>{children}</div>
+    </div>
+  );
+}
 
-  if (BROKEN.includes(connection.state)) {
+function Place({ state, broken }: { state: string; broken: boolean }) {
+  const gt = useGT();
+  if (broken) {
     return (
-      <div className="space-y-4">
+      <>
         <p role="alert" className="text-sm">
           {gt(
             "You can't create a world now, because your Cloudflare connection doesn't work. Repair it in Settings first.",
           )}
         </p>
         <SettingsLink />
-      </div>
+      </>
     );
   }
+  // This can be a first setup or an update, and they store it differently.
+  if (state === "SETTING_UP") return null;
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        {connection.state === "CONNECTED"
-          ? gt("This world will be stored in your Cloudflare account.")
-          : gt("This world will be stored by Wazoo.")}
-      </p>
-      {children}
-    </div>
+    <p className="text-sm text-muted-foreground">
+      {state === "CONNECTED"
+        ? gt("This world will be stored in your Cloudflare account.")
+        : gt("This world will be stored by Wazoo.")}
+    </p>
   );
 }

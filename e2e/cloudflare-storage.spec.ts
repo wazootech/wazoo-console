@@ -38,6 +38,35 @@ for (const [state, text, form] of [
   });
 }
 
+for (const [state, shown] of [
+  ["CONNECTED", "stored in your Cloudflare account"],
+  ["SETTING_UP", null],
+] as const) {
+  test(`a late answer of ${state} keeps the typed name`, async ({ page }) => {
+    let send = () => {};
+    const late = new Promise<void>((resolve) => (send = resolve));
+    await page.route(/\/v1\/users\/me\/cloudflare\/?$/, async (route) => {
+      await late;
+      await route.fulfill(answerWith({ state }));
+    });
+    await page.route(/\/v1\/worlds\/?$/, (route) =>
+      route.fulfill({ json: { worlds: [world("one")] } }),
+    );
+    await page.goto("/worlds");
+    await page.getByRole("button", { name: "Create World" }).first().click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("textbox").fill("My notes");
+    const answered = page.waitForResponse(/\/me\/cloudflare\/?$/);
+    send();
+    await (await answered).finished();
+    // During an update, where the world goes is not known yet.
+    if (shown) await expect(dialog).toContainText(shown);
+    else await page.waitForTimeout(500);
+    await expect(dialog.getByRole("textbox")).toHaveValue("My notes");
+    await expect(dialog.getByText("stored by Wazoo")).toHaveCount(0);
+  });
+}
+
 test("a world says where it is stored, if the API does", async ({ page }) => {
   let storage: string | undefined = "CLOUDFLARE";
   await page.route(/\/v1\/worlds\/one\/?$/, (route) =>
