@@ -113,11 +113,8 @@ async function workers(call: Call): Answer {
   return null;
 }
 
-const PRODUCTS: Record<string, (call: Call) => Answer> = {
-  d1,
-  vectorize,
-  workers,
-};
+type Product = (call: Call) => Answer;
+const PRODUCTS: Record<string, Product> = { d1, vectorize, workers };
 
 /**
  * cloudflareApi answers the calls that wazoo-api makes with a person's sign-in.
