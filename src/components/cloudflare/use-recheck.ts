@@ -7,16 +7,25 @@ import {
   type CloudflareConnection,
   type CloudflareProblem,
 } from "@/lib/cloudflare/connection";
+import { signInHelps } from "@/lib/cloudflare/sign-in-helps";
 import { isUnauthorizedError } from "@/lib/quota-error";
+import { faultOf } from "./state-text";
 
 /**
  * canRecheck is true when the person can repair something in Cloudflare, or
  * only wait. Reading the connection again would not notice that.
  */
 export function canRecheck(connection: CloudflareConnection): boolean {
+  const { state } = connection;
+  const code = faultOf(connection)?.code;
   return (
-    connection.state === "DATABASE_CHANGED" ||
-    connection.problem?.code === "CLOUDFLARE_WORKER_UNREACHABLE"
+    state === "DATABASE_CHANGED" ||
+    code === "CLOUDFLARE_WORKER_UNREACHABLE" ||
+    code === "CLOUDFLARE_DATABASE_MISMATCH" ||
+    // After a limit, this finishes the setup or update without a sign-in.
+    (code !== undefined &&
+      !signInHelps(code) &&
+      (state === "CONNECTED" || state === "SETUP_FAILED"))
   );
 }
 

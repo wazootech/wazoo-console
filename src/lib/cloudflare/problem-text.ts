@@ -13,6 +13,26 @@ export function problemText(
       return gt(
         "Your Cloudflare plan's limit for today is used up. Wait until 00:00 UTC, or move to a paid Cloudflare plan.",
       );
+    case "CLOUDFLARE_ROWS_READ_LIMIT":
+      return gt(
+        "The D1 databases in your Cloudflare account can read no more rows today. The limit resets at 00:00 UTC. A paid Cloudflare Workers plan has no daily limit.",
+      );
+    case "CLOUDFLARE_ROWS_WRITTEN_LIMIT":
+      return gt(
+        "The D1 databases in your Cloudflare account can write no more rows today. The limit resets at 00:00 UTC. A paid Cloudflare Workers plan has no daily limit.",
+      );
+    case "CLOUDFLARE_DATABASE_FULL":
+      return gt(
+        "The Wazoo database in your Cloudflare account has reached its size limit. Delete facts that you don't need, or move to a paid Cloudflare Workers plan. A deleted world frees its space only after 30 days.",
+      );
+    case "CLOUDFLARE_STORAGE_FULL":
+      return gt(
+        "Your Cloudflare account has no D1 storage left. Delete other databases there that you don't need, or move to a paid Cloudflare Workers plan. Don't delete the Wazoo database: it holds your worlds.",
+      );
+    case "CLOUDFLARE_CHECK_FAILED":
+      return gt(
+        "Wazoo could not check the connection to Cloudflare. Try again later.",
+      );
     case "CLOUDFLARE_WORKER_UNREACHABLE":
       return gt(
         "The Wazoo Worker in your Cloudflare account doesn't answer. A new Worker can take a few minutes. If this goes on, sign in to Cloudflare again to repair it.",
@@ -27,7 +47,7 @@ export function problemText(
       );
     case "CLOUDFLARE_DATABASE_MISMATCH":
       return gt(
-        "The Wazoo Worker uses a different database than before. Sign in to Cloudflare again to repair it.",
+        "The database in Cloudflare is an old copy, or belongs to another Wazoo connection. Restore its newest state in Cloudflare, then check again.",
       );
     case "CLOUDFLARE_DATABASE_LOST":
       return gt(
@@ -85,6 +105,8 @@ export function problemText(
       return gt("The number of lost worlds has changed. Check it again.");
     case "CLOUDFLARE_DATABASE_NOT_LOST":
       return gt("The database is there again. No world was given up.");
+    case "CLOUDFLARE_NOT_AVAILABLE":
+      return gt("Connecting a Cloudflare account is not available yet.");
     case "WORLDS_UNAVAILABLE":
       return gt("Wazoo can't check your worlds now. Try again in a minute.");
     case "RESOURCE_EXHAUSTED":

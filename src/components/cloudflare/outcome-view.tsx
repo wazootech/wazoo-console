@@ -3,6 +3,7 @@
 import { Loader2 } from "lucide-react";
 import { useGT } from "gt-next";
 import { Button } from "@/components/ui/button";
+import { signInHelps } from "@/lib/cloudflare/sign-in-helps";
 import { AccessNotice } from "./access-notice";
 import { AccountChoice } from "./account-choice";
 import { ProblemNotice } from "./problem-notice";
@@ -11,15 +12,6 @@ import { useCloudflareSignIn } from "./use-cloudflare-sign-in";
 import type { Outcome } from "./use-finish";
 
 export type KnownOutcome = Exclude<Outcome, { kind: "check" }>;
-
-/** Another sign-in does not help with these. Settings shows what does. */
-const ONLY_SETTINGS = [
-  "CLOUDFLARE_DATABASE_LOST",
-  "CLOUDFLARE_DATABASE_CHANGED",
-  "CLOUDFLARE_DISCONNECT_FIRST",
-  "CLOUDFLARE_DAILY_LIMIT",
-  "CLOUDFLARE_SESSION_REQUIRED",
-];
 
 /** OutcomeView shows an outcome and what the person can do next. */
 export function OutcomeView({ outcome }: { outcome: KnownOutcome }) {
@@ -81,12 +73,12 @@ export function OutcomeView({ outcome }: { outcome: KnownOutcome }) {
       return (
         <div className="space-y-4">
           <ProblemNotice problem={outcome} />
-          {ONLY_SETTINGS.includes(outcome.code) ? (
-            <SettingsLink />
-          ) : (
+          {signInHelps(outcome.code) ? (
             <TryAgain
               replaceKey={outcome.code === "CLOUDFLARE_WORKER_REFUSED"}
             />
+          ) : (
+            <SettingsLink />
           )}
         </div>
       );
