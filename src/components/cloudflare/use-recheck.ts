@@ -16,8 +16,7 @@ import { isUnauthorizedError } from "@/lib/quota-error";
 export function canRecheck(connection: CloudflareConnection): boolean {
   return (
     connection.state === "DATABASE_CHANGED" ||
-    connection.problem?.code === "CLOUDFLARE_WORKER_UNREACHABLE" ||
-    !!connection.oldWorkers?.length
+    connection.problem?.code === "CLOUDFLARE_WORKER_UNREACHABLE"
   );
 }
 

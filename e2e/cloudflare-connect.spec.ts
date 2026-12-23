@@ -140,7 +140,7 @@ for (const [name, changes, text, buttons] of [
     "an old key that still works",
     { oldWorkers: ["wazoo-gateway-old"] },
     "wazoo-gateway-old",
-    ["Sign in to Cloudflare again", "Check again"],
+    ["Sign in to Cloudflare again"],
   ],
   [
     "a declined search index",
@@ -168,6 +168,9 @@ for (const [name, changes, text, buttons] of [
     await expect(card).toContainText(text);
     for (const button of buttons) {
       await expect(card.getByRole("button", { name: button })).toBeVisible();
+    }
+    if (name === "an old key that still works") {
+      await expect(card.getByRole("button", { name: "Check" })).toHaveCount(0);
     }
     if (name === "a used up free plan") {
       await expect(card.getByRole("button", { name: "Sign in" })).toHaveCount(
