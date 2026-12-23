@@ -69,6 +69,10 @@ export function problemText(
       return gt(
         "The setup stopped halfway. Try again: it continues where it stopped and creates nothing twice.",
       );
+    case "CLOUDFLARE_SETUP_INTERRUPTED":
+      return gt(
+        "The setup was cut off. Sign in to Cloudflare again to continue it.",
+      );
     case "CLOUDFLARE_SETUP_RUNNING":
       return gt("A setup is still running. Wait until it has finished.");
     case "CLOUDFLARE_DATABASE_CHANGED":
@@ -80,7 +84,7 @@ export function problemText(
     case "WORLDS_UNAVAILABLE":
       return gt("Wazoo can't check your worlds now. Try again in a minute.");
     case "RESOURCE_EXHAUSTED":
-      return gt("Too many sign-ins. Try again in a few minutes.");
+      return gt("Too many sign-ins. Try again in an hour.");
     case "CLOUDFLARE_SESSION_REQUIRED":
       return gt(
         "Your Wazoo session is older than this feature. Sign in to Wazoo again to change your Cloudflare connection.",
