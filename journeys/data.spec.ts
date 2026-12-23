@@ -1,5 +1,5 @@
-import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import {
   data,
   importInto,
@@ -7,24 +7,9 @@ import {
   sessionToken,
   sparql,
 } from "./support/api";
+import { runInEditor } from "./support/editor";
 import { expect } from "./support/test";
 import { test } from "./support/worlds";
-
-declare global {
-  interface Window {
-    monaco: { editor: { getModels: () => { setValue(v: string): void }[] } };
-  }
-}
-
-/** runInEditor puts a query in the console's SPARQL editor and runs it. */
-async function runInEditor(page: Page, query: string) {
-  await expect(page.locator(".monaco-editor").first()).toBeVisible();
-  await page.evaluate(
-    (text) => window.monaco.editor.getModels()[0].setValue(text),
-    query,
-  );
-  await page.getByRole("button", { name: "Execute Query" }).click();
-}
 
 const EX = "PREFIX ex: <http://example.org/>";
 

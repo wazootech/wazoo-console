@@ -85,6 +85,16 @@ export const faultOf = ({ problem }: Pick<CloudflareConnection, "problem">) =>
   problem?.code === UNFINISHED ? null : problem;
 
 /**
+ * unreplacedIn lists the Workers whose old key is not fully replaced. After
+ * disconnecting there are none: a Worker is still there, but nothing is unfinished.
+ */
+export const unreplacedIn = ({
+  state,
+  oldWorkers,
+}: Pick<CloudflareConnection, "state" | "oldWorkers">) =>
+  state === "DISCONNECTED" ? [] : (oldWorkers ?? []);
+
+/**
  * signInLabel says what a new sign-in to Cloudflare does now. It is null when
  * a sign-in does not help. `needed` is true when the API asked for one.
  */
@@ -93,12 +103,12 @@ export function signInLabel(
   connection: CloudflareConnection,
   needed: boolean,
 ): string | null {
-  const { state, oldWorkers } = connection;
+  const { state } = connection;
   const problem = faultOf(connection);
   const useless = problem && !signInHelps(problem.code);
   // Restoring the database comes first. The sign-in then finds it.
   if (state === "DATABASE_LOST") return gt("Connect Cloudflare again");
-  if (needed || (oldWorkers?.length && !useless)) {
+  if (needed || (unreplacedIn(connection).length > 0 && !useless)) {
     return gt("Sign in to Cloudflare again");
   }
   switch (state) {

@@ -31,7 +31,8 @@ export async function submitWorkosLogin(page: Page, email: string) {
  */
 export async function openWorkosLogin(page: Page, country = "US") {
   const response = await page.request.post("/api/auth/sign-in/", {
-    headers: { Origin: urls.console },
+    // A kept connection can close just when the next test sends on it.
+    headers: { Origin: urls.console, Connection: "close" },
     data: { ageConfirmed: true, country },
   });
   const { url } = (await response.json()) as { url: string };
@@ -48,6 +49,8 @@ export async function signIn(page: Page, email: string) {
 
 /** The SPARQL editor's CDN copy, answered from node_modules. */
 const MONACO = /^https:\/\/cdn\.jsdelivr\.net\/npm\/monaco-editor@[^/]+\//;
+/** Cloudflare's page, answered by the stand-in. */
+const CLOUDFLARE_SIGN_IN = "https://dash.cloudflare.com/oauth2/auth?";
 const LOCAL = new Set(["localhost", "127.0.0.1"]);
 
 interface Fixtures {
@@ -63,8 +66,12 @@ export const test = base.extend<Fixtures>({
   context: async ({ context }, provide) => {
     await context.route(
       (url) => !LOCAL.has(url.hostname),
-      (route) => {
+      async (route) => {
         const url = route.request().url();
+        if (url.startsWith(CLOUDFLARE_SIGN_IN)) {
+          const page = `${urls.control}/cloudflare-sign-in${new URL(url).search}`;
+          return route.fulfill({ response: await route.fetch({ url: page }) });
+        }
         return MONACO.test(url)
           ? route.fulfill({
               path: join(

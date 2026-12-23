@@ -5,7 +5,7 @@ import type { CloudflareConnection } from "@/lib/cloudflare/connection";
 import { signInHelps } from "@/lib/cloudflare/sign-in-helps";
 import { AccessNotice } from "./access-notice";
 import { RestoreHelp } from "./restore-help";
-import { faultOf, UNFINISHED } from "./state-text";
+import { faultOf, UNFINISHED, unreplacedIn } from "./state-text";
 
 /** ConnectionNotices lists what is left to do, in Cloudflare or by Wazoo. */
 export function ConnectionNotices({
@@ -13,8 +13,8 @@ export function ConnectionNotices({
 }: {
   connection: CloudflareConnection;
 }) {
-  const { accessUnconfirmedTime, databaseObjects, oldWorkers, problem } =
-    connection;
+  const { accessUnconfirmedTime, databaseObjects, problem } = connection;
+  const unreplaced = unreplacedIn(connection);
   const unused = connection.resources?.unusedDatabaseNames;
   const gt = useGT();
   const locale = useLocale();
@@ -59,7 +59,7 @@ export function ConnectionNotices({
           names={databaseObjects}
         />
       ) : null}
-      {oldWorkers?.length ? (
+      {unreplaced.length > 0 ? (
         <Notice
           text={
             fault && !signInHelps(fault.code)
@@ -70,7 +70,7 @@ export function ConnectionNotices({
                   "Wazoo's key is not fully replaced: the old key may still work in the Workers below. Sign in to Cloudflare again to finish.",
                 )
           }
-          names={oldWorkers}
+          names={unreplaced}
         />
       ) : null}
     </>

@@ -1,4 +1,5 @@
 import type { BrowserContext } from "@playwright/test";
+import { fetchRetryingServerBusy } from "../../src/lib/server-busy";
 import { urls } from "../harness/config";
 import { expect } from "./test";
 
@@ -12,13 +13,17 @@ export interface Answer {
   json: <T>() => T;
 }
 
+/**
+ * send retries once when worlds-api is busy, as the Console and the CLI do.
+ * Tests share one instance, which runs one SPARQL request at a time.
+ */
 async function send(
   url: string,
   token: string,
   method: string,
   body?: object,
 ): Promise<Answer> {
-  const response = await fetch(url, {
+  const response = await fetchRetryingServerBusy(url, {
     method,
     headers: {
       Authorization: `Bearer ${token}`,

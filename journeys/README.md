@@ -31,22 +31,40 @@ editing it, set these for `journeys:setup`:
 
 ## What is not real
 
-| Service           | Stand-in                                                     |
-| ----------------- | ------------------------------------------------------------ |
-| WorkOS            | `@workos/emulate`                                            |
-| Stripe            | `harness/stripe.ts`: its API, its two pages, signed webhooks |
-| OpenAI embeddings | `harness/embeddings.ts`: a few words that share a meaning    |
-| Vectorize         | `harness/vectorize.ts`: vectors in memory, visible at once   |
-| Monaco's CDN      | The same files from `node_modules`                           |
+| Service             | Stand-in                                                           |
+| ------------------- | ------------------------------------------------------------------ |
+| WorkOS              | `@workos/emulate`                                                  |
+| Stripe              | `harness/stripe.ts`: its API, its two pages, signed webhooks       |
+| OpenAI embeddings   | `harness/embeddings.ts`: a few words that share a meaning          |
+| Vectorize           | `harness/vectorize.ts`: vectors in memory, visible at once         |
+| Cloudflare accounts | `harness/cloudflare.ts`: sign-in, API, and Workers that really run |
+| Monaco's CDN        | The same files from `node_modules`                                 |
+
+Connecting a Cloudflare account uses a stand-in too: `harness/cloudflare*.ts`
+has the sign-in page, the API and each person's account. The Worker that Wazoo
+uploads there really runs, on a local D1 database of its own. Its sign-in page
+only opens in tests. If you click around yourself, don't continue to Cloudflare:
+your browser opens the real page, which refuses this stack's made-up client.
+
+These can only be shown on a real Cloudflare account:
+
+- **Restoring a deleted database keeps its ID.** The stand-in keeps it. If
+  Cloudflare didn't, Wazoo would not find the database again.
+- What a Worker answers after its database was deleted, and how long a new
+  Worker takes to answer.
+- What Cloudflare's own page shows, and the limits of its plans.
 
 Databases are local D1, empty at each start. All credentials are made up at
 startup. A Worker that calls any other host is refused, and the test fails, so
 nothing here can reach production.
 
-Three settings differ from production: worlds-api's per-client rate limit is
-off, because all tests share one address. The free plan's daily budget is 2,000
-rows, so that a test can use it up. And accounts can have 10 worlds, unless a
-test moves the account's start past `WORLD_LIMIT_SINCE`.
+Four settings differ from production:
+
+- worlds-api's per-client rate limit is off, because all tests share one address.
+- The free plan's daily budget is 2,000 rows, so that a test can use it up.
+- Anyone can connect a Cloudflare account.
+- Accounts can have 10 worlds, unless a test moves the account's start past
+  `WORLD_LIMIT_SINCE`.
 
 ## Known bugs
 

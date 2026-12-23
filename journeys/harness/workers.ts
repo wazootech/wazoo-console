@@ -16,7 +16,7 @@ import {
 } from "./config.ts";
 import { outbound } from "./outbound.ts";
 import { secrets } from "./secrets.ts";
-import { fakeVectorize } from "./vectorize.ts";
+import { ourVectors } from "./vectorize.ts";
 
 /** repoDir is where setup.ts put an API repository. */
 const repoDir = (repo: ApiRepo) => {
@@ -75,7 +75,7 @@ export function serveWorldsApi(): Promise<Miniflare> {
     },
   };
   return serve("worlds-api", config, "index.js", urls.data, overrides, [
-    fakeVectorize,
+    ourVectors.binding(),
   ]);
 }
 
@@ -96,6 +96,9 @@ export async function serveWazooApi(): Promise<Miniflare> {
       STRIPE_SECRET_KEY: secrets.stripeSecretKey,
       STRIPE_WEBHOOK_SECRET: secrets.stripeWebhookSecret,
       STRIPE_PRICE_ID: "price_journeys",
+      CLOUDFLARE_CONNECT_ENABLED: "true",
+      CLOUDFLARE_OAUTH_CLIENT_ID: secrets.cloudflareClientId,
+      CLOUDFLARE_OAUTH_CLIENT_SECRET: secrets.cloudflareClientSecret,
       PLAN_FREE_DAILY_ROW_WRITES: String(FREE_DAILY_ROWS),
       NEW_ACCOUNT_MAX_WORLDS: "1",
       WORLD_LIMIT_SINCE,

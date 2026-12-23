@@ -2,6 +2,7 @@
 // and WorkOS. Playwright starts it; `pnpm run journeys:stack` keeps it open so
 // you can click around. Run `pnpm run journeys:setup` first.
 import { createEmulator } from "@workos/emulate";
+import { closeCloudflare } from "./cloudflare.ts";
 import { portOf, urls } from "./config.ts";
 import { serveControl } from "./control.ts";
 import { serveConsole, serveWazooApi, serveWorldsApi } from "./workers.ts";
@@ -22,7 +23,7 @@ console.log(`Journeys stack ready at ${urls.console}`);
 async function stop() {
   control.close();
   await Promise.all([worlds.dispose(), wazoo.dispose(), webConsole.dispose()]);
-  await workos.close();
+  await Promise.all([closeCloudflare(), workos.close()]);
   process.exit(0);
 }
 process.on("SIGINT", stop);

@@ -1,19 +1,12 @@
-import { type Request, Response, fetch } from "miniflare";
+import { type Request, type Response, fetch } from "miniflare";
+import { cloudflare } from "./cloudflare.ts";
 import { urls } from "./config.ts";
 import { fakeEmbeddings } from "./embeddings.ts";
+import { type OutboundCall, refuse } from "./refused.ts";
 import { fakeStripe } from "./stripe.ts";
-
-export interface OutboundCall {
-  method: string;
-  url: string;
-  body: string;
-}
 
 /** Every request a Worker made to a host this stack fakes. */
 export const mocked: OutboundCall[] = [];
-/** Every request a Worker made to a host nothing here stands in for. */
-export const refused: OutboundCall[] = [];
-
 const LOOPBACK = new Set(["localhost", "127.0.0.1"]);
 
 type Fake = (url: URL, method: string, body: string) => Response;
@@ -39,14 +32,11 @@ export async function outbound(request: Request): Promise<Response> {
       body: method === "GET" ? undefined : await request.text(),
     });
   }
-  const call = { method, url: url.href, body: await request.text() };
+  const answer = await cloudflare(request, url);
+  if (answer) return answer;
   const fake = FAKES[url.hostname];
-  if (fake) {
-    mocked.push(call);
-    return fake(url, method, call.body);
-  }
-  refused.push(call);
-  return new Response(`journeys: ${url.hostname} is not available here`, {
-    status: 502,
-  });
+  if (!fake) return refuse(request);
+  const body = await request.text();
+  mocked.push({ method, url: url.href, body });
+  return fake(url, method, body);
 }
