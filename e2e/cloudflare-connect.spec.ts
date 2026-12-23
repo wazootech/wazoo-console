@@ -151,7 +151,7 @@ for (const [name, changes, text, buttons] of [
   ],
   [
     "a disconnected account",
-    { state: "DISCONNECTED" },
+    { state: "DISCONNECTED", oldWorkers: ["wazoo-gateway"] },
     "Connect the same account again",
     ["Connect again"],
   ],
@@ -172,6 +172,9 @@ for (const [name, changes, text, buttons] of [
     }
     if (name === "an old key that still works") {
       await expect(card.getByRole("button", { name: "Check" })).toHaveCount(0);
+    }
+    if (name === "a disconnected account") {
+      await expect(card).not.toContainText("not fully replaced");
     }
     if (name === "a used up free plan") {
       await expect(card.getByRole("button", { name: "Sign in" })).toHaveCount(

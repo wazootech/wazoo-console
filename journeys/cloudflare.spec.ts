@@ -117,8 +117,7 @@ test("disconnecting stops the world and keeps its data for the next time", async
   const kept = await storedInCloudflare(email, uuid, world.id);
   expect(kept.facts).toBeGreaterThan(0);
 
-  // The second name is a known bug, which the next journey is about.
-  await connect(page, email, /^(Connect again|Sign in to Cloudflare again)$/);
+  await connect(page, email, "Connect again");
   await expectFact(world);
   expect((await inCloudflare(email)).databases).toHaveLength(1);
 });
@@ -127,10 +126,6 @@ test("after disconnecting, the settings offer to connect again", async ({
   page,
   email,
 }) => {
-  test.fail(
-    true,
-    "The API lists the Worker of the deleted key in oldWorkers, so the Console says that a key is not fully replaced.",
-  );
   await connect(page, email);
   const card = await disconnect(page);
   await expect(card.getByText(/key is not fully replaced/)).toHaveCount(0);
