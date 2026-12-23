@@ -22,9 +22,14 @@ export function StartEmptyButton({
   const gt = useGT();
   const [open, setOpen] = useState(false);
   const worlds = useApiQuery(listWorldIdentities);
-  const lost = (worlds.data?.data ?? []).filter(
+  const listed = worlds.data?.data;
+  const lost = (listed ?? []).filter(
     (world) => world.storageLocation === "CLOUDFLARE",
   );
+  // The count has deleted worlds too, until they are purged. The list doesn't.
+  const deleted = worldCount - lost.length;
+  const namesMissing =
+    !listed || listed.some(({ storageLocation }) => !storageLocation);
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>
@@ -54,9 +59,13 @@ export function StartEmptyButton({
             </li>
           ))}
         </ul>
-        {!worlds.loading && lost.length !== worldCount ? (
-          <p className="text-sm text-yellow-500">
-            {gt("Wazoo can't show the names of all these worlds now.")}
+        {!worlds.loading && deleted > 0 ? (
+          <p className="text-sm">
+            {namesMissing
+              ? gt("Wazoo can't show the names of all these worlds now.")
+              : gt("Of these, worlds that you had already deleted: {count}", {
+                  count: deleted,
+                })}
           </p>
         ) : null}
       </ConfirmDialog>

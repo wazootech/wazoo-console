@@ -34,11 +34,15 @@ export function DisconnectButton({
         reload={reload}
       >
         <p className="text-sm">
-          {connection.worldCount > 0
+          {connection.state === "DATABASE_LOST"
             ? gt(
-                "Wazoo deletes its key and can no longer open your worlds in Cloudflare. To use them again, connect the same account.",
+                "The worlds in the deleted database are lost. Connecting again does not bring them back. Wazoo deletes its key to your Cloudflare account.",
               )
-            : gt("Wazoo deletes its key to your Cloudflare account.")}
+            : connection.worldCount > 0
+              ? gt(
+                  "Wazoo deletes its key and can no longer open your worlds in Cloudflare. To use them again, connect the same account.",
+                )
+              : gt("Wazoo deletes its key to your Cloudflare account.")}
         </p>
         <RemainingResources connection={connection} />
       </ConfirmDialog>

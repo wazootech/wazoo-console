@@ -302,6 +302,7 @@
   "2d29c7cf19a7b74c": "La clave de Wazoo no se ha sustituido del todo: la clave antigua quizá aún funcione en los Workers siguientes. Vuelve a iniciar sesión en Cloudflare para terminar.",
   "c291bdeadbb22b96": "Desconectar",
   "81062ec9412c5ea3": "¿Desconectar Cloudflare?",
+  "8d6cace41442a5c0": "Los mundos de la base de datos eliminada se han perdido. Volver a conectar no los recupera. Wazoo elimina su clave de tu cuenta de Cloudflare.",
   "8e745732b1890c97": "Wazoo elimina su clave y ya no puede abrir tus mundos en Cloudflare. Para volver a usarlos, conecta la misma cuenta.",
   "6433d629cd3886ce": "Wazoo elimina su clave de tu cuenta de Cloudflare.",
   "0516fd78c27c32df": "Configurando tu cuenta de Cloudflare. Puede tardar más de un minuto. Mantén esta página abierta. Si se cierra, abre Configuración para ver cómo va.",
@@ -344,6 +345,7 @@
   "b3ae3d3468b846fd": "Renunciar a los mundos y empezar de cero",
   "f1e15d0639bebe0b": "Wazoo quita estos mundos de tu cuenta y usa una base de datos nueva y vacía. No se puede deshacer. Mundos a los que renuncias: {count}",
   "9ecb506de95a671b": "Wazoo no puede mostrar ahora los nombres de todos estos mundos.",
+  "4fda8c4dbe17d157": "De ellos, mundos que ya habías eliminado: {count}",
   "9f10af371c530121": "página de tokens",
   "9f577c9f65ec7f52": "Pasar a Pro",
   "9f9497c4f2ab8e3c": {

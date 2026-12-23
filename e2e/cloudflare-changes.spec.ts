@@ -48,13 +48,48 @@ test("disconnecting says what stays, and asks first", async ({ page }) => {
   expect(removal.sent).toHaveLength(1);
 });
 
+const lost = {
+  state: "DATABASE_LOST",
+  problem: problem("CLOUDFLARE_DATABASE_LOST"),
+} as const;
+
+test("disconnecting does not promise lost worlds back", async ({ page }) => {
+  await serve(page, "GET", "", answerWith(lost));
+  await page.goto("/settings");
+  await cardOf(page).getByRole("button", { name: "Disconnect" }).click();
+  const dialog = page.getByRole("dialog", { name: "Disconnect Cloudflare?" });
+  await expect(dialog).toContainText("does not bring them back");
+  await expect(dialog).not.toContainText("To use them again");
+  await expectAccessible(page, "dialog[open]");
+});
+
+// The API's list leaves deleted worlds out, but `worldCount` has them until
+// they are purged, and `lostWorlds` must be the same number.
+for (const [name, other, text] of [
+  ["counts deleted worlds apart", world("mine", "WAZOO"), "deleted: 2"],
+  ["says when names are missing", world("old"), "can't show the names"],
+] as const) {
+  test(`starting empty ${name}`, async ({ page }) => {
+    await page.route(/\/v1\/worlds\/?$/, (route) =>
+      route.fulfill({ json: { worlds: [world("one", "CLOUDFLARE"), other] } }),
+    );
+    await serve(page, "GET", "", answerWith({ ...lost, worldCount: 3 }));
+    const start = await serve(page, "POST", "/start-empty", answerWith());
+    await page.goto("/settings");
+    await cardOf(page).getByRole("button", { name: "Start empty" }).click();
+    const dialog = page.getByRole("dialog", { name: "Give up the lost" });
+    await expect(dialog).toContainText("Worlds to give up: 3");
+    await expect(dialog.getByRole("listitem")).toHaveText(["World one"]);
+    await expect(dialog).toContainText(text);
+    await expect(dialog.getByText(/deleted: 2|can't show/)).toHaveCount(1);
+    await dialog.getByRole("button", { name: "Give up the worlds" }).click();
+    await expect.poll(() => start.sent).toEqual([{ lostWorlds: 3 }]);
+  });
+}
+
 test("starting empty names the worlds, and asks again when they change", async ({
   page,
 }) => {
-  const lost = {
-    state: "DATABASE_LOST",
-    problem: problem("CLOUDFLARE_DATABASE_LOST"),
-  } as const;
   const worlds = [world("one", "CLOUDFLARE"), world("mine", "WAZOO")];
   await page.route(/\/v1\/worlds\/?$/, (route) =>
     route.fulfill({ json: { worlds } }),
