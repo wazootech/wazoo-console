@@ -28,7 +28,11 @@ export interface Cloudflare {
   reload: () => void;
 }
 
-/** useCloudflare reads the connection, and again while a setup is running. */
+/**
+ * useCloudflare reads the connection, and again while a setup is running. A
+ * 401 does not sign the person out here: this check runs where the feature may
+ * not exist, and the other calls of a page notice an ended session.
+ */
 export function useCloudflare(): Cloudflare {
   const last = useRef<CloudflareConnection | null>(null);
   const check = useCallback(async (client: Client) => {
@@ -41,9 +45,8 @@ export function useCloudflare(): Cloudflare {
     last.current = result.data ?? null;
     return result;
   }, []);
-  const { data, loading, reload } = useApiQuery<
-    CloudflareResult<CloudflareConnection>
-  >(check, { signOutOnUnauthorized: true });
+  const { data, loading, reload } =
+    useApiQuery<CloudflareResult<CloudflareConnection>>(check);
   const connection = data?.data ?? null;
   const settingUp = connection?.state === "SETTING_UP";
 
