@@ -127,3 +127,14 @@ export const recheckCloudflare = (client: Client) =>
     { method: "post", path: "/recheck", body: {} },
     readConnection,
   );
+
+/** finishCloudflareSignIn does the setup. It can take over a minute. */
+export const finishCloudflareSignIn = (
+  client: Client,
+  body: { state: string; code: string },
+) =>
+  request(client, { method: "post", path: "/finish", body }, (answer) =>
+    readConnection(answer)
+      ? { accessNotice: (answer as CloudflareProblem).accessNotice }
+      : undefined,
+  );
