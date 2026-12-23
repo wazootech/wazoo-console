@@ -7,6 +7,7 @@ import {
 } from "wrangler";
 import {
   FREE_DAILY_ROWS,
+  NEW_ACCOUNTS_SINCE,
   portOf,
   root,
   urls,
@@ -95,6 +96,10 @@ export async function serveWazooApi(): Promise<Miniflare> {
       STRIPE_SECRET_KEY: secrets.stripeSecretKey,
       STRIPE_WEBHOOK_SECRET: secrets.stripeWebhookSecret,
       STRIPE_PRICE_ID: "price_journeys",
+      CLOUDFLARE_CONNECT_ENABLED: "true",
+      CLOUDFLARE_OAUTH_CLIENT_ID: secrets.cloudflareClientId,
+      CLOUDFLARE_OAUTH_CLIENT_SECRET: secrets.cloudflareClientSecret,
+      WORLD_LIMIT_SINCE: NEW_ACCOUNTS_SINCE,
       PLAN_FREE_DAILY_ROW_WRITES: String(FREE_DAILY_ROWS),
     },
   });

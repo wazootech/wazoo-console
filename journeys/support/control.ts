@@ -3,7 +3,8 @@ import { urls } from "../harness/config";
 import type { OutboundCall } from "../harness/outbound";
 import type { secrets } from "../harness/secrets";
 
-async function call<T>(method: string, path: string, body?: object) {
+/** call asks the control server, which only runs next to the stack. */
+export async function call<T>(method: string, path: string, body?: object) {
   const response = await fetch(`${urls.control}${path}`, {
     method,
     body: body && JSON.stringify(body),

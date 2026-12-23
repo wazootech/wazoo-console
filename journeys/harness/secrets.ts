@@ -12,5 +12,7 @@ export const secrets = {
   stripeSecretKey: `journeys-stripe-${random()}`,
   stripeWebhookSecret: `journeys-webhook-${random()}`,
   cookiePassword: random(),
+  cloudflareClientId: `journeys-cloudflare-${random()}`,
+  cloudflareClientSecret: `journeys-cloudflare-${random()}`,
   embeddingKek: randomBytes(32).toString("base64"),
 };

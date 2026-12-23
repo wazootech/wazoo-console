@@ -164,5 +164,5 @@ test("the eleventh world is refused with a reason", async ({
   await page.getByLabel("Display name").fill("One too many");
   await page.getByRole("button", { name: "Create", exact: true }).click();
 
-  await expect(page.getByText(/reached the alpha World limit/)).toBeVisible();
+  await expect(page.getByText(/Your account can have 10 Worlds/)).toBeVisible();
 });

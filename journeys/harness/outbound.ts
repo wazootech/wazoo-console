@@ -1,4 +1,5 @@
 import { type Request, Response, fetch } from "miniflare";
+import { cloudflare } from "./cloudflare.ts";
 import { urls } from "./config.ts";
 import { fakeEmbeddings } from "./embeddings.ts";
 import { fakeStripe } from "./stripe.ts";
@@ -39,7 +40,10 @@ export async function outbound(request: Request): Promise<Response> {
       body: method === "GET" ? undefined : await request.text(),
     });
   }
-  const call = { method, url: url.href, body: await request.text() };
+  const answer = await cloudflare(request, url);
+  if (answer) return answer;
+  const body = request.bodyUsed ? "" : await request.text();
+  const call = { method, url: url.href, body };
   const fake = FAKES[url.hostname];
   if (fake) {
     mocked.push(call);

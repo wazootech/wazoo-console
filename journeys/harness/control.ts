@@ -1,5 +1,7 @@
 import { createServer, type IncomingMessage } from "node:http";
 import type { Miniflare } from "miniflare";
+import { dashboard, leaveCloudflare } from "./cloudflare.ts";
+import { signInPage } from "./cloudflare-sign-in.ts";
 import { people, portOf, urls, type ApiRepo } from "./config.ts";
 import { mocked, refused } from "./outbound.ts";
 import { secrets } from "./secrets.ts";
@@ -24,6 +26,7 @@ type Workers = Record<ApiRepo, Miniflare>;
 export function serveControl(workers: Workers) {
   let nextPerson = 0;
   const actions: Record<string, (body: never) => Promise<unknown>> = {
+    ...dashboard,
     "GET /secrets": async () => secrets,
     "POST /person": async () => people[nextPerson++],
     "GET /outbound": async () => ({ mocked, refused }),
@@ -68,6 +71,12 @@ export function serveControl(workers: Workers) {
         response.end(
           page(`<a href="?pay">Pay</a> <a href="${cancelUrl(id)}">Back</a>`),
         );
+      } else if (kind === "cloudflare-sign-in") {
+        response.setHeader("content-type", "text/html");
+        response.end(signInPage(url.searchParams));
+      } else if (kind === "cloudflare-answer") {
+        const location = leaveCloudflare(url.searchParams);
+        response.writeHead(303, { location }).end();
       } else if (kind === "portal") {
         response.setHeader("content-type", "text/html");
         const back = url.searchParams.get("return_url");
