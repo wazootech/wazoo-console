@@ -42,6 +42,8 @@ export interface CloudflareConnection {
 export interface CloudflareProblem {
   /** The API's error code, or an empty string when it did not send one. */
   code: string;
+  /** The API's English text. ProblemNotice shows it for a few codes only. */
+  message?: string;
   /** Set when Wazoo can't tell that its access ended. AccessNotice says it. */
   accessNotice?: string;
 }
@@ -88,6 +90,7 @@ async function request<T>(
     return {
       error: errorWithStatus(result.error, result.response?.status),
       code: body?.error?.code ?? "",
+      message: body?.error?.message,
       accounts: body?.error?.accounts,
       accessNotice: body?.error?.accessNotice,
     };

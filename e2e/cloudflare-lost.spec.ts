@@ -127,6 +127,33 @@ for (const databaseRestored of [true, false]) {
   });
 }
 
+for (const code of [
+  "CLOUDFLARE_DATABASE_UNCLEAR",
+  "CLOUDFLARE_TOO_MANY_DATABASES",
+]) {
+  test(`${code} shows the names from the API`, async ({ page }) => {
+    const message = "Delete the copies (wazoo-a, wazoo-b).";
+    const found = { code, message };
+    await serve(page, "GET", "", answerWith({ ...lost, problem: found }));
+    await serve(page, "POST", "/finish", {
+      status: 409,
+      json: { error: found },
+    });
+    await page.goto("/cloudflare/callback?state=e2e-state&code=e2e-code");
+    const main = page.getByRole("main");
+    await expect(main.getByRole("alert")).toHaveText(message);
+    await expect(
+      main.getByRole("button", { name: "Sign in to Cloudflare again" }),
+    ).toBeVisible();
+
+    await page.goto("/settings");
+    await expect(cardOf(page).getByRole("alert")).toHaveText(message);
+    await expect(
+      cardOf(page).getByRole("button", { name: "Connect Cloudflare again" }),
+    ).toBeVisible();
+  });
+}
+
 test("databases that Wazoo doesn't use are named", async ({ page }) => {
   const { resources } = connection();
   if (!resources) throw new Error("the stand-in has no resources");

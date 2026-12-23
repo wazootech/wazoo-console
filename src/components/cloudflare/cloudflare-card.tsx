@@ -12,8 +12,8 @@ import { ProblemNotice } from "./problem-notice";
 import { faultOf, stateLabel, stateText } from "./state-text";
 import { useCloudflare } from "./use-cloudflare";
 
-/** The text of these states already says what the problem is. */
-const explained = ["DATABASE_LOST", "DATABASE_CHANGED"];
+/** The text of the state already says what these problems are. */
+const EXPLAINED = ["CLOUDFLARE_DATABASE_LOST", "CLOUDFLARE_DATABASE_CHANGED"];
 
 /**
  * CloudflareCard shows the person's own Cloudflare account and what they can do
@@ -53,8 +53,8 @@ export function CloudflareCard() {
               ) : null}
               {stateText(gt, connection)}
             </p>
-            {fault && !explained.includes(connection.state) ? (
-              <ProblemNotice problem={{ code: fault.code }} />
+            {fault && !EXPLAINED.includes(fault.code) ? (
+              <ProblemNotice problem={fault} />
             ) : null}
             <ConnectionNotices connection={connection} />
             {connection.state === "NOT_CONNECTED" ? null : (

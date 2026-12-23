@@ -78,6 +78,7 @@ export function useFinish(params: CallbackParams): Outcome {
         setOutcome({
           kind: UNKNOWN.includes(result.code) ? "check" : "failed",
           code: result.code,
+          message: result.message,
           accounts: result.accounts,
           accessNotice: result.accessNotice,
         });
