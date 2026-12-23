@@ -403,6 +403,7 @@
   "75178d9cb2b80120": "Wazoo needs a new sign-in to Cloudflare for this.",
   "6dc316048133b4ea": "The number of lost worlds has changed. Check it again.",
   "ddd8ddbe4767af1a": "The database is there again. No world was given up.",
+  "4f8f982f8a11c3ce": "Connecting a Cloudflare account is not available yet.",
   "c0fe145479745ba1": "Wazoo can't check your worlds now. Try again in a minute.",
   "3b4d2ac3d02e8f5b": "Too many sign-ins. Try again in an hour.",
   "f3aaff45f0e39668": "Your Wazoo session is older than this feature. Sign in to Wazoo again to change your Cloudflare connection.",

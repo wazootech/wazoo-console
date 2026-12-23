@@ -105,6 +105,8 @@ export function problemText(
       return gt("The number of lost worlds has changed. Check it again.");
     case "CLOUDFLARE_DATABASE_NOT_LOST":
       return gt("The database is there again. No world was given up.");
+    case "CLOUDFLARE_NOT_AVAILABLE":
+      return gt("Connecting a Cloudflare account is not available yet.");
     case "WORLDS_UNAVAILABLE":
       return gt("Wazoo can't check your worlds now. Try again in a minute.");
     case "RESOURCE_EXHAUSTED":

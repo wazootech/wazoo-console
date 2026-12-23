@@ -11,6 +11,14 @@ import { StartEmptyButton } from "./start-empty-button";
 import { signInLabel } from "./state-text";
 import { canRecheck, useRecheck } from "./use-recheck";
 
+/** After "Check again", the texts of these advise a sign-in. */
+const SIGN_IN_AFTER_CHECK = [
+  "CLOUDFLARE_SIGN_IN_NEEDED",
+  "CLOUDFLARE_WORKER_REFUSED",
+  "CLOUDFLARE_WORKER_OUTDATED",
+  "CLOUDFLARE_WORKER_UNREACHABLE",
+];
+
 /** ConnectionActions holds the buttons for what the person can do next. */
 export function ConnectionActions({
   connection,
@@ -27,7 +35,7 @@ export function ConnectionActions({
   const { state } = connection;
   if (state === "SETTING_UP") return null;
 
-  const needsSignIn = problem?.code === "CLOUDFLARE_SIGN_IN_NEEDED";
+  const needsSignIn = !!problem && SIGN_IN_AFTER_CHECK.includes(problem.code);
   const label = signInLabel(gt, connection, needsSignIn);
   const repairable = canRecheck(connection);
 
@@ -70,7 +78,9 @@ export function ConnectionActions({
       <ConnectDialog
         open={connecting}
         onOpenChange={setConnecting}
-        replaceKey={connection.problem?.code === "CLOUDFLARE_WORKER_REFUSED"}
+        replaceKey={[problem, connection.problem].some(
+          (found) => found?.code === "CLOUDFLARE_WORKER_REFUSED",
+        )}
       />
     </div>
   );

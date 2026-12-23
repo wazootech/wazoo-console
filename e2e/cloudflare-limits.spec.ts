@@ -7,6 +7,7 @@ import {
   failure,
   problem,
   serve,
+  SIGN_IN_URL,
   signIn,
 } from "./cloudflare-api";
 
@@ -78,15 +79,37 @@ test("a setup that a limit stopped goes on without a sign-in", async ({
   expect(recheck.sent).toHaveLength(1);
 });
 
-test("a sign-in is offered when the API asks for one", async ({ page }) => {
+for (const [code, replaceKey] of [
+  ["CLOUDFLARE_SIGN_IN_NEEDED", false],
+  ["CLOUDFLARE_WORKER_REFUSED", true],
+  ["CLOUDFLARE_WORKER_OUTDATED", false],
+  ["CLOUDFLARE_WORKER_UNREACHABLE", false],
+] as const) {
+  test(`a sign-in is offered after a check with ${code}`, async ({ page }) => {
+    await serve(page, "GET", "", stopped);
+    await serve(page, "POST", "/recheck", failure(409, code));
+    const leave = await serve(page, "POST", "/sign-in", {
+      json: { url: SIGN_IN_URL },
+    });
+    await page.goto("/settings");
+    const card = cardOf(page);
+    await card.getByRole("button", { name: "Check again" }).click();
+    await card
+      .getByRole("button", { name: "Sign in to Cloudflare again" })
+      .click();
+    await page.getByRole("button", { name: "Continue to Cloudflare" }).click();
+    await expect.poll(() => leave.sent).toEqual([{ replaceKey }]);
+  });
+}
+
+test("no sign-in is offered when the check could not run", async ({ page }) => {
   await serve(page, "GET", "", stopped);
-  const needed = failure(409, "CLOUDFLARE_SIGN_IN_NEEDED");
-  await serve(page, "POST", "/recheck", needed);
+  await serve(page, "POST", "/recheck", failure(503, "WORLDS_UNAVAILABLE"));
   await page.goto("/settings");
-  await cardOf(page).getByRole("button", { name: "Check again" }).click();
-  await expect(
-    cardOf(page).getByRole("button", { name: "Sign in to Cloudflare again" }),
-  ).toBeVisible();
+  const card = cardOf(page);
+  await card.getByRole("button", { name: "Check again" }).click();
+  await expect(card).toContainText("can't check your worlds now");
+  await expect(card.getByRole("button", { name: /Sign in/ })).toHaveCount(0);
 });
 
 test("starting empty at a limit shows the limit, then the lost database again", async ({
@@ -125,7 +148,7 @@ test.describe("in Spanish", () => {
     ["CLOUDFLARE_ROWS_READ_LIMIT", "leer más filas"],
     ["CLOUDFLARE_ROWS_WRITTEN_LIMIT", "escribir más filas"],
     ["CLOUDFLARE_DATABASE_FULL", "límite de tamaño"],
-    ["CLOUDFLARE_STORAGE_FULL", "más almacenamiento de D1"],
+    ["CLOUDFLARE_STORAGE_FULL", "almacenamiento de D1 disponible"],
     ["CLOUDFLARE_DATABASE_MISMATCH", "una copia antigua"],
     ["CLOUDFLARE_CHECK_FAILED", "no pudo comprobar"],
   ] as const) {
