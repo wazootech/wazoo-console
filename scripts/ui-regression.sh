@@ -51,5 +51,6 @@ BASE_URL=http://localhost:3100 pnpm exec playwright test \
   e2e/world-canonical-identity.spec.ts \
   e2e/world-copy.spec.ts \
   e2e/world-data-plane-id.spec.ts \
+  e2e/world-limit.spec.ts \
   e2e/world-token-revoke.spec.ts \
   e2e/workos-verified-email.spec.ts

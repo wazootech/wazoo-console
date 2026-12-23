@@ -1,3 +1,4 @@
+import { WORLD_LIMIT_SINCE } from "./harness/config";
 import { runDailyJob, sql } from "./support/control";
 import { data, platform, sessionToken, sparql } from "./support/api";
 import { expect } from "./support/test";
@@ -164,5 +165,36 @@ test("the eleventh world is refused with a reason", async ({
   await page.getByLabel("Display name").fill("One too many");
   await page.getByRole("button", { name: "Create", exact: true }).click();
 
-  await expect(page.getByText(/reached the alpha World limit/)).toBeVisible();
+  await expect(page.getByText(/can have 10 worlds/)).toBeVisible();
+});
+
+test("a new account can have one world, and make room for another", async ({
+  page,
+  context,
+  email,
+}) => {
+  await sql(
+    "wazoo-api",
+    "UPDATE users SET create_time = ? WHERE email = ?",
+    WORLD_LIMIT_SINCE,
+    email,
+  );
+  const id = await createWorld(page, "Only world");
+  const session = await sessionToken(context);
+
+  await page.goto(`/worlds/${id}/billing/`);
+  await expect(page.getByText("1 / 1 (100%)")).toBeVisible();
+  await expect(page.getByText(/exceeded its plan limits/)).toHaveCount(0);
+
+  await page.goto("/worlds/");
+  await page.getByRole("button", { name: "Create World" }).click();
+  await page.getByLabel("Display name").fill("One too many");
+  await page.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(page.getByText(/can have 1 world\./)).toBeVisible();
+
+  const gone = await platform(session, "DELETE", `/worlds/${id}`);
+  expect(gone.status, gone.text).toBeLessThan(300);
+  await createWorld(page, "Next world");
+  const restored = await platform(session, "POST", `/worlds/${id}/undelete`);
+  expect(restored.status, restored.text).toBe(429);
 });

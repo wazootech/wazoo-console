@@ -43,9 +43,10 @@ Databases are local D1, empty at each start. All credentials are made up at
 startup. A Worker that calls any other host is refused, and the test fails, so
 nothing here can reach production.
 
-Two settings differ from production: worlds-api's per-client rate limit is off,
-because all tests share one address, and the free plan's daily budget is 2,000
-rows, so that a test can use it up.
+Three settings differ from production: worlds-api's per-client rate limit is
+off, because all tests share one address. The free plan's daily budget is 2,000
+rows, so that a test can use it up. And accounts can have 10 worlds, unless a
+test moves the account's start past `WORLD_LIMIT_SINCE`.
 
 ## Known bugs
 
