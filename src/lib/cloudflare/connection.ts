@@ -35,6 +35,8 @@ export interface CloudflareConnection {
   oldWorkers?: string[];
   /** What someone else added to the database, in DATABASE_CHANGED. */
   databaseObjects?: string[];
+  /** The last sign-in whose access Wazoo can't tell to have ended. */
+  accessUnconfirmedTime?: string | null;
   /** Other accounts that still hold something that Wazoo created. */
   earlierAccounts?: Array<
     Pick<CloudflareConnection, "accountId" | "accountName" | "resources">
