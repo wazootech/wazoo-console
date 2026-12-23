@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { CreatedWorldView } from "./created-world-view";
+import { MoreWorldsHint } from "@/components/cloudflare/more-worlds-hint";
 import { QuotaErrorBanner } from "@/components/quota-error-banner";
 import {
   isUnauthorizedError,
@@ -94,6 +95,7 @@ export function CreateWorldForm({
             </p>
           </div>
           {worldLimit && <QuotaErrorBanner message={worldLimit} />}
+          {worldLimit && limitInfo?.limitQuantity === 1 && <MoreWorldsHint />}
           {error && !worldLimit && (
             <QuotaErrorBanner
               message={error}

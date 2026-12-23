@@ -13,7 +13,8 @@ export function ConnectionNotices({
 }: {
   connection: CloudflareConnection;
 }) {
-  const { accessUnconfirmedTime, databaseObjects, problem } = connection;
+  const { accessUnconfirmedTime, databaseObjects, oldWorkers, problem, state } =
+    connection;
   const unreplaced = unreplacedIn(connection);
   const unused = connection.resources?.unusedDatabaseNames;
   const gt = useGT();
@@ -59,6 +60,15 @@ export function ConnectionNotices({
           names={databaseObjects}
         />
       ) : null}
+      {state === "DISCONNECTED" && oldWorkers?.length ? (
+        <Notice
+          text={gt(
+            "Wazoo no longer uses these Workers. If they are still in Cloudflare, you can delete them there. Your worlds are in the database, not in the Workers.",
+          )}
+          names={oldWorkers}
+          quiet
+        />
+      ) : null}
       {unreplaced.length > 0 ? (
         <Notice
           text={
@@ -77,10 +87,21 @@ export function ConnectionNotices({
   );
 }
 
-function Notice({ text, names }: { text: string; names: string[] }) {
+function Notice({
+  text,
+  names,
+  quiet = false,
+}: {
+  text: string;
+  names: string[];
+  /** quiet is for what needs no action. */
+  quiet?: boolean;
+}) {
   return (
     <div className="space-y-2 text-sm">
-      <p className="text-yellow-500">{text}</p>
+      <p className={quiet ? "text-muted-foreground" : "text-yellow-500"}>
+        {text}
+      </p>
       <ul className="list-disc pl-5">
         {names.map((name) => (
           <li key={name} className="break-words">

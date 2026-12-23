@@ -50,6 +50,27 @@ test("disconnecting says what stays, and asks first", async ({ page }) => {
   expect(removal.sent).toHaveLength(1);
 });
 
+test("a failed attempt to connect again can be ended", async ({ page }) => {
+  const failed = {
+    state: "DISCONNECTED",
+    problem: problem("CLOUDFLARE_SETUP_INTERRUPTED"),
+  } as const;
+  const check = await serve(page, "GET", "", answerWith(failed));
+  const ended = answerWith({ state: "DISCONNECTED" });
+  const removal = await serve(page, "DELETE", "", ended);
+  await page.goto("/settings");
+  await cardOf(page).getByRole("button", { name: "Disconnect" }).click();
+  check.answer = ended;
+  const dialog = page.getByRole("dialog", { name: "Disconnect Cloudflare?" });
+  await dialog.getByRole("button", { name: "Disconnect" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(cardOf(page).getByRole("alert")).toHaveCount(0);
+  await expect(
+    cardOf(page).getByRole("button", { name: "Disconnect" }),
+  ).toHaveCount(0);
+  expect(removal.sent).toHaveLength(1);
+});
+
 const lost = {
   state: "DATABASE_LOST",
   problem: problem("CLOUDFLARE_DATABASE_LOST"),
