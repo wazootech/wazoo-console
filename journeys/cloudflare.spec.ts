@@ -105,7 +105,11 @@ test("a world in the person's own Cloudflare holds all of its data there", async
   await page.getByRole("button", { name: "Execute Import" }).click();
   await expect(page.getByText(/2 text chunks/)).toBeVisible();
 
-  // By meaning: the word itself is not in the text.
+  // A world with a new model is searched by meaning after a reindex.
+  const indexed = await data(token, "POST", `${id}/reindex`);
+  expect(indexed.json()).toMatchObject({ status: "completed" });
+
+  // The word itself is not in the text.
   await page.goto(`/worlds/${id}/search/`);
   await page.getByPlaceholder(/^e\.g\. Find references/).fill("doctor");
   await page.getByRole("button", { name: "Search" }).click();
