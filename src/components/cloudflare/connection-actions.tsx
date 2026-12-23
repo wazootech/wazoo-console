@@ -68,11 +68,11 @@ export function ConnectionActions({
             {gt("Check again")}
           </Button>
         ) : null}
-        {state === "DATABASE_LOST" ? (
-          <StartEmptyButton connection={connection} reload={reload} />
-        ) : null}
         {state !== "NOT_CONNECTED" && state !== "DISCONNECTED" ? (
           <DisconnectButton connection={connection} reload={reload} />
+        ) : null}
+        {state === "DATABASE_LOST" ? (
+          <StartEmptyButton connection={connection} reload={reload} />
         ) : null}
       </div>
       <ConnectDialog

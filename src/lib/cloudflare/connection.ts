@@ -15,6 +15,8 @@ export type CloudflareState =
 
 export interface CloudflareResources {
   databaseName: string | null;
+  /** What restoring a deleted database needs. Missing in older answers. */
+  databaseId?: string | null;
   workerNames: string[];
   indexName: string | null;
 }

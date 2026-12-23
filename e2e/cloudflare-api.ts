@@ -8,6 +8,8 @@ import { sessionCookies } from "./session-cookies";
 
 export const SIGN_IN_URL = "https://dash.cloudflare.com/oauth2/auth?state=e2e";
 
+export const DATABASE_ID = "11111111-2222-4333-8444-555555555555";
+
 const NEVER: CloudflareConnection = {
   state: "NOT_CONNECTED",
   problem: null,
@@ -27,6 +29,7 @@ const CONNECTED: CloudflareConnection = {
   accountName: "Ada's account",
   resources: {
     databaseName: "wazoo-worlds",
+    databaseId: DATABASE_ID,
     workerNames: ["wazoo-gateway"],
     indexName: "wazoo-vectors",
   },

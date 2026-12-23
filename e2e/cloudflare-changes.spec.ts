@@ -46,7 +46,7 @@ test("disconnecting says what stays, and asks first", async ({ page }) => {
     cardOf(page).getByRole("button", { name: "Connect again" }),
   ).toBeVisible();
   // The API does not say whether the database was lost before.
-  await expect(cardOf(page)).toContainText("was deleted, they are gone");
+  await expect(cardOf(page)).toContainText("restore it in Cloudflare first");
   expect(removal.sent).toHaveLength(1);
 });
 
@@ -55,13 +55,12 @@ const lost = {
   problem: problem("CLOUDFLARE_DATABASE_LOST"),
 } as const;
 
-test("disconnecting does not promise lost worlds back", async ({ page }) => {
+test("disconnecting says how to get lost worlds back", async ({ page }) => {
   await serve(page, "GET", "", answerWith(lost));
   await page.goto("/settings");
   await cardOf(page).getByRole("button", { name: "Disconnect" }).click();
   const dialog = page.getByRole("dialog", { name: "Disconnect Cloudflare?" });
-  await expect(dialog).toContainText("does not bring them back");
-  await expect(dialog).not.toContainText("To use them again");
+  await expect(dialog).toContainText("restore the deleted database");
   await expectAccessible(page, "dialog[open]");
 });
 

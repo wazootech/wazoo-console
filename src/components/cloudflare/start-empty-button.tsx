@@ -48,7 +48,12 @@ export function StartEmptyButton({
       >
         <p className="text-sm">
           {gt(
-            "Wazoo removes these worlds from your account and uses a new, empty database. You can't undo this. Worlds to give up: {count}",
+            "You can restore a deleted database in Cloudflare within 7 days after it was deleted. If you start empty instead, you give up these worlds for good, also if you restore the database later.",
+          )}
+        </p>
+        <p className="text-sm">
+          {gt(
+            "Wazoo removes these worlds from your account and uses a new, empty database. Worlds to give up: {count}",
             { count: worldCount },
           )}
         </p>

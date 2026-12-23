@@ -21,7 +21,7 @@ export function stateLabel(
     case "UNREACHABLE":
       return gt("Not working");
     case "DATABASE_LOST":
-      return gt("Database deleted");
+      return gt("Database lost");
     case "DATABASE_CHANGED":
       return gt("Database changed");
     case "DISCONNECTED":
@@ -51,7 +51,7 @@ export function stateText(
       return gt("Wazoo can't reach your worlds in Cloudflare now.");
     case "DATABASE_LOST":
       return gt(
-        "The Wazoo database was deleted in your Cloudflare account, and the worlds in it are lost. Wazoo has no copy.",
+        "The Wazoo database was deleted or emptied in Cloudflare. A deleted one can be restored there within 7 days after it was deleted. Restore it, then connect Cloudflare again. If you start empty instead, you give up its worlds for good.",
       );
     case "DATABASE_CHANGED":
       return gt(
@@ -60,7 +60,7 @@ export function stateText(
     case "DISCONNECTED":
       return worldCount > 0
         ? gt(
-            "Wazoo deleted nothing in Cloudflare. Connect the same account again to use the worlds stored there. If the Wazoo database was deleted, they are gone.",
+            "Wazoo deleted nothing in Cloudflare. Connect the same account again to use the worlds stored there. If the Wazoo database was deleted, restore it in Cloudflare first, within 7 days after it was deleted.",
           )
         : gt("No worlds are stored there. You can connect any account.");
   }
@@ -85,6 +85,8 @@ export function signInLabel(
   const { state, oldWorkers } = connection;
   const problem = faultOf(connection);
   const useless = problem && !signInHelps(problem.code);
+  // Restoring the database comes first. The sign-in then finds it.
+  if (state === "DATABASE_LOST") return gt("Connect Cloudflare again");
   if (needed || (oldWorkers?.length && !useless)) {
     return gt("Sign in to Cloudflare again");
   }
