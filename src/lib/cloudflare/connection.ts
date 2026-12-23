@@ -1,0 +1,107 @@
+import type { Client } from "@wazootech/client";
+import { errorWithStatus } from "@/lib/world-identity-parse";
+
+// Hand-written until a client release has these endpoints (wazoo-api#250).
+
+export type CloudflareState =
+  | "NOT_CONNECTED"
+  | "SETTING_UP"
+  | "SETUP_FAILED"
+  | "CONNECTED"
+  | "UNREACHABLE"
+  | "DATABASE_LOST"
+  | "DATABASE_CHANGED"
+  | "DISCONNECTED";
+
+export interface CloudflareResources {
+  databaseName: string | null;
+  workerNames: string[];
+  indexName: string | null;
+}
+
+export interface CloudflareConnection {
+  state: CloudflareState;
+  /** Why the connection doesn't work, or why the last update failed. */
+  problem: { code: string; message: string } | null;
+  accountId: string | null;
+  accountName: string | null;
+  /** What Wazoo created in the account. Null means not created. */
+  resources: CloudflareResources | null;
+  worldCount: number;
+  searchByMeaning: boolean;
+  updateAvailable: boolean;
+  databaseBytes: number | null;
+  /** Workers that still accept a key that Wazoo has replaced. */
+  oldWorkers?: string[];
+  /** What someone else added to the database, in DATABASE_CHANGED. */
+  databaseObjects?: string[];
+  /** Other accounts that still hold something that Wazoo created. */
+  earlierAccounts?: Array<
+    Pick<CloudflareConnection, "accountId" | "accountName" | "resources">
+  >;
+}
+
+/** CloudflareProblem is an error, for ProblemNotice. */
+export interface CloudflareProblem {
+  /** The API's error code, or an empty string when it did not send one. */
+  code: string;
+  /** How to remove Wazoo's access, when Wazoo can't tell that it ended. */
+  accessNotice?: string;
+}
+
+export interface CloudflareAccount {
+  id: string;
+  name: string;
+}
+
+export type CloudflareResult<T> =
+  | { data: T; error?: undefined; code?: undefined; accounts?: undefined }
+  | (CloudflareProblem & {
+      data?: undefined;
+      error: unknown;
+      /** What to choose from, with CLOUDFLARE_ACCOUNT_CHOICE_NEEDED. */
+      accounts?: CloudflareAccount[];
+    });
+
+const PATH = "/v1/users/me/cloudflare";
+
+type Call =
+  | { method: "get" | "delete"; path?: string }
+  | { method: "post"; path: string; body: object };
+
+async function request<T>(
+  client: Client,
+  call: Call,
+  read: (body: unknown) => T | undefined,
+): Promise<CloudflareResult<T>> {
+  try {
+    const result = await client[call.method]<unknown, unknown>({
+      url: `${PATH}${call.path ?? ""}`,
+      security: [{ scheme: "bearer", type: "http" }],
+      ...(call.method === "post" && {
+        headers: { "Content-Type": "application/json" },
+        body: call.body,
+      }),
+    });
+    const data = result.error === undefined ? read(result.data) : undefined;
+    if (data !== undefined) return { data };
+    const body = result.error as {
+      error?: Partial<CloudflareProblem> & { accounts?: CloudflareAccount[] };
+    } | null;
+    return {
+      error: errorWithStatus(result.error, result.response?.status),
+      code: body?.error?.code ?? "",
+      accounts: body?.error?.accounts,
+      accessNotice: body?.error?.accessNotice,
+    };
+  } catch (error) {
+    return { error, code: "" };
+  }
+}
+
+const readConnection = (body: unknown) =>
+  (body as { connection?: CloudflareConnection } | undefined)?.connection;
+
+/** getConnection reads the connection; the API checks it each time. */
+export const getConnection = (client: Client) =>
+  request(client, { method: "get" }, readConnection);
