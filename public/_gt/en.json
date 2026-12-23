@@ -363,6 +363,7 @@
   "b6531e0dc82e9943": "Database size",
   "cbfab84097a2d2dc": "Worker",
   "4d2d094eb317e00c": "Vectorize index",
+  "176bf5105b28b452": "This is about your sign-in to Cloudflare on {date}. If you have revoked Wazoo since then, you have nothing left to do. The notice goes away after 30 days.",
   "a4c392d1d38aa8be": "Some of the lost worlds may still be in your list. Wazoo removes them by itself within a few hours.",
   "d198de74c749495d": "Added to the database, and not by Wazoo:",
   "2d29c7cf19a7b74c": "Wazoo's key is not fully replaced: the old key may still work in the Workers below. Sign in to Cloudflare again to finish.",

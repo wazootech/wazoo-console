@@ -1,18 +1,36 @@
 "use client";
 
-import { useGT } from "gt-next";
+import { useGT, useLocale } from "gt-next";
 import type { CloudflareConnection } from "@/lib/cloudflare/connection";
+import { AccessNotice } from "./access-notice";
 import { UNFINISHED } from "./state-text";
 
 /** ConnectionNotices lists what is left to do, in Cloudflare or by Wazoo. */
 export function ConnectionNotices({
-  connection: { databaseObjects, oldWorkers, problem },
+  connection: { accessUnconfirmedTime, databaseObjects, oldWorkers, problem },
 }: {
   connection: CloudflareConnection;
 }) {
   const gt = useGT();
+  const locale = useLocale();
   return (
     <>
+      {accessUnconfirmedTime ? (
+        <div className="space-y-2 text-sm">
+          <p className="text-yellow-500">
+            {gt(
+              "This is about your sign-in to Cloudflare on {date}. If you have revoked Wazoo since then, you have nothing left to do. The notice goes away after 30 days.",
+              {
+                date: new Date(accessUnconfirmedTime).toLocaleDateString(
+                  locale,
+                  { dateStyle: "long" },
+                ),
+              },
+            )}
+          </p>
+          <AccessNotice />
+        </div>
+      ) : null}
       {problem?.code === UNFINISHED ? (
         <p className="text-sm">
           {gt(

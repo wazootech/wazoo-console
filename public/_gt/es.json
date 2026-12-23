@@ -303,6 +303,7 @@
   "b6531e0dc82e9943": "Tamaño de la base de datos",
   "cbfab84097a2d2dc": "Worker",
   "4d2d094eb317e00c": "Índice de Vectorize",
+  "176bf5105b28b452": "Se trata de tu inicio de sesión en Cloudflare del {date}. Si desde entonces has revocado Wazoo, no te queda nada por hacer. El aviso desaparece a los 30 días.",
   "a4c392d1d38aa8be": "Es posible que algunos de los mundos perdidos sigan en tu lista. Wazoo los elimina por sí solo en unas horas.",
   "d198de74c749495d": "Añadido a la base de datos, y no por Wazoo:",
   "2d29c7cf19a7b74c": "La clave de Wazoo no se ha sustituido del todo: la clave antigua quizá aún funcione en los Workers siguientes. Vuelve a iniciar sesión en Cloudflare para terminar.",

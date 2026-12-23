@@ -73,11 +73,36 @@ test("a running setup is followed until it is done", async ({ page }) => {
   ).toBeVisible();
 });
 
+const unconfirmed = "2026-12-23T12:00:00.000Z";
+for (const state of ["NOT_CONNECTED", "CONNECTED"] as const) {
+  test(`${state}: the card says that an access may still be open`, async ({
+    page,
+  }) => {
+    const answer = { state, accessUnconfirmedTime: unconfirmed };
+    await serve(page, "GET", "", answerWith(answer));
+    await page.goto("/settings");
+    await expect(cardOf(page)).toContainText("Cloudflare on December 23, 2026");
+    await expect(
+      cardOf(page).getByRole("link", { name: "Revoke Wazoo in Cloudflare" }),
+    ).toHaveAttribute("href", /access-management\/authorization$/);
+    await expectAccessible(page, CARD);
+  });
+}
+
+test("the card says nothing about an access that ended", async ({ page }) => {
+  await serve(page, "GET", "", answerWith({ accessUnconfirmedTime: null }));
+  await page.goto("/settings");
+  await expect(cardOf(page)).toContainText("wazoo-worlds");
+  await expect(cardOf(page)).not.toContainText("could not confirm");
+});
+
 test.describe("in Spanish", () => {
   test.use({ locale: "es" });
   test("the card is translated", async ({ page }) => {
-    await serve(page, "GET", "", answerWith());
+    const answer = answerWith({ accessUnconfirmedTime: unconfirmed });
+    await serve(page, "GET", "", answer);
     await page.goto("/settings");
     await expect(cardOf(page)).toContainText("Mundos guardados allí");
+    await expect(cardOf(page)).toContainText("del 23 de diciembre de 2026");
   });
 });
