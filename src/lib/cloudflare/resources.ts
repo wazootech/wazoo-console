@@ -8,3 +8,9 @@ export interface CloudflareResources {
   workerNames: string[];
   indexName: string | null;
 }
+
+/** DatabaseCopy is a copy that Wazoo never uses. It can be all that is left. */
+export interface DatabaseCopy {
+  id: string;
+  name: string;
+}

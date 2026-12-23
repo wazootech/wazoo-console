@@ -15,9 +15,17 @@ export function RemainingResources({
   const gt = useGT();
   const earlier = everywhere ? (connection.earlierAccounts ?? []) : [];
   const accounts = [connection, ...earlier];
+  // A lost database may be gone, so it is not listed as something that stays.
+  const lost =
+    connection.state === "DATABASE_LOST" && connection.resources?.databaseName;
   const names = accounts.flatMap(({ accountId, accountName, resources }) =>
     [
-      [gt("D1 database"), resources?.databaseName],
+      [
+        gt("D1 database"),
+        accountId === connection.accountId && lost
+          ? null
+          : resources?.databaseName,
+      ],
       ...(resources?.unusedDatabaseNames ?? []).map((name) => [
         gt("D1 database"),
         name,

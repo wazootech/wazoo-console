@@ -25,7 +25,7 @@ function outcomeOf(
   return {
     kind: "failed",
     code: problem?.code ?? code,
-    message: problem?.message,
+    databaseCopies: problem?.databaseCopies,
     accessNotice,
   };
 }

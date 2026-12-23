@@ -36,7 +36,7 @@ export function DisconnectButton({
         <p className="text-sm">
           {connection.state === "DATABASE_LOST"
             ? gt(
-                "Wazoo deletes its key to your Cloudflare account. To use your worlds again, restore the deleted database in Cloudflare within 7 days after it was deleted, and connect the same account.",
+                "Wazoo deletes its key to your Cloudflare account. To use your worlds again, restore the database in Cloudflare first, then connect the same account. A deleted database can be restored within 7 days after it was deleted.",
               )
             : connection.worldCount > 0
               ? gt(

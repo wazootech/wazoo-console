@@ -8,26 +8,31 @@ import type { CloudflareProblem } from "@/lib/cloudflare/connection";
 import { problemText } from "@/lib/cloudflare/problem-text";
 import { AccessNotice } from "./access-notice";
 
-/** The API's text for these names databases in the person's account. */
-const NAMED_BY_API = [
-  "CLOUDFLARE_DATABASE_UNCLEAR",
-  "CLOUDFLARE_TOO_MANY_DATABASES",
-];
-
 /** ProblemNotice says what went wrong. An old session gets a way to renew it. */
 export function ProblemNotice({
-  problem: { code, message, accessNotice },
+  problem: { code, databaseCopies, accessNotice },
 }: {
   problem: CloudflareProblem;
 }) {
   const gt = useGT();
   const { logout } = useAuth();
-  const fromApi = message && NAMED_BY_API.includes(code);
   return (
     <div className="space-y-2">
       <p role="alert" className="text-sm text-red-400">
-        {fromApi ? <span lang="en">{message}</span> : problemText(gt, code)}
+        {problemText(gt, code)}
       </p>
+      {databaseCopies?.length ? (
+        <div className="text-sm">
+          <p>{gt("Copies, which Wazoo doesn't use:")}</p>
+          <ul className="list-disc pl-5">
+            {databaseCopies.map(({ id, name }) => (
+              <li key={id} className="break-words">
+                {name} ({id})
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {accessNotice ? <AccessNotice /> : null}
       {code === "CLOUDFLARE_SESSION_REQUIRED" ? (
         <Button

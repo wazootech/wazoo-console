@@ -1,6 +1,6 @@
 import type { Client } from "@wazootech/client";
 import { errorWithStatus } from "@/lib/world-identity-parse";
-import type { CloudflareResources } from "./resources";
+import type { CloudflareResources, DatabaseCopy } from "./resources";
 
 // Hand-written until a client release has these endpoints (wazoo-api#250).
 
@@ -17,7 +17,7 @@ export type CloudflareState =
 export interface CloudflareConnection {
   state: CloudflareState;
   /** Why the connection doesn't work, or why the last update failed. */
-  problem: { code: string; message: string } | null;
+  problem: (CloudflareProblem & { message: string }) | null;
   accountId: string | null;
   accountName: string | null;
   /** What Wazoo created in the account. Null means not created. */
@@ -42,8 +42,8 @@ export interface CloudflareConnection {
 export interface CloudflareProblem {
   /** The API's error code, or an empty string when it did not send one. */
   code: string;
-  /** The API's English text. ProblemNotice shows it for a few codes only. */
-  message?: string;
+  /** Copies of the database, with CLOUDFLARE_DATABASE_UNCLEAR. */
+  databaseCopies?: DatabaseCopy[];
   /** Set when Wazoo can't tell that its access ended. AccessNotice says it. */
   accessNotice?: string;
 }
@@ -90,7 +90,7 @@ async function request<T>(
     return {
       error: errorWithStatus(result.error, result.response?.status),
       code: body?.error?.code ?? "",
-      message: body?.error?.message,
+      databaseCopies: body?.error?.databaseCopies,
       accounts: body?.error?.accounts,
       accessNotice: body?.error?.accessNotice,
     };

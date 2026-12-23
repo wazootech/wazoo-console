@@ -32,8 +32,9 @@ export function stateLabel(
 /** stateText says what the state means for the person's worlds. */
 export function stateText(
   gt: Translate,
-  { state, worldCount }: CloudflareConnection,
+  connection: CloudflareConnection,
 ): string {
+  const { state, worldCount } = connection;
   switch (state) {
     case "NOT_CONNECTED":
       return gt(
@@ -50,6 +51,9 @@ export function stateText(
     case "UNREACHABLE":
       return gt("Wazoo can't reach your worlds in Cloudflare now.");
     case "DATABASE_LOST":
+      if (hasCopy(connection)) {
+        return gt("Wazoo can't reach your worlds in Cloudflare now.");
+      }
       return gt(
         "The Wazoo database was deleted or emptied in Cloudflare. Restore it there, under any name, then connect Cloudflare again. A deleted one can be restored within 7 days after it was deleted. If you start empty instead, you give up its worlds for good.",
       );
@@ -60,7 +64,7 @@ export function stateText(
     case "DISCONNECTED":
       return worldCount > 0
         ? gt(
-            "Wazoo deleted nothing in Cloudflare. Connect the same account again to use the worlds stored there. If the Wazoo database was deleted, restore it in Cloudflare first, within 7 days after it was deleted.",
+            "Wazoo deleted nothing in Cloudflare. Connect the same account again to use the worlds stored there. If the Wazoo database was deleted or emptied, restore it in Cloudflare first. A deleted database can be restored within 7 days after it was deleted.",
           )
         : gt("No worlds are stored there. You can connect any account.");
   }
@@ -68,6 +72,13 @@ export function stateText(
 
 /** UNFINISHED is not a fault: Wazoo ends a "start empty" by itself. */
 export const UNFINISHED = "CLOUDFLARE_START_EMPTY_UNFINISHED";
+
+/**
+ * hasCopy is true when a copy of the lost database is still in the account. It
+ * can hold the only worlds that are left, so nobody may start empty then.
+ */
+export const hasCopy = ({ problem }: Pick<CloudflareConnection, "problem">) =>
+  problem?.code === "CLOUDFLARE_DATABASE_UNCLEAR";
 
 /** faultOf is the problem that the person has to know or act on, if any. */
 export const faultOf = ({ problem }: Pick<CloudflareConnection, "problem">) =>

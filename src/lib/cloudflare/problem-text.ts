@@ -1,4 +1,5 @@
 import type { GTTranslationOptions } from "gt-next";
+import { databaseProblemText } from "./database-problem-text";
 
 /**
  * problemText says what went wrong and what to do, in the person's language.
@@ -45,14 +46,6 @@ export function problemText(
       return gt(
         "The Wazoo Worker in your Cloudflare account is too old. Sign in to Cloudflare again to update it.",
       );
-    case "CLOUDFLARE_DATABASE_MISMATCH":
-      return gt(
-        "The database in Cloudflare is an old copy, or belongs to another Wazoo connection. Restore its newest state in Cloudflare, then check again.",
-      );
-    case "CLOUDFLARE_DATABASE_LOST":
-      return gt(
-        "The Wazoo database was deleted or emptied in Cloudflare. Restore it there, under any name, then connect Cloudflare again. A deleted one can be restored within 7 days after it was deleted. If you start empty instead, you give up its worlds for good.",
-      );
     case "CLOUDFLARE_SIGN_IN_INVALID":
       return gt("This sign-in expired or was already used. Start again.");
     case "CLOUDFLARE_SIGN_IN_FAILED":
@@ -95,20 +88,8 @@ export function problemText(
       );
     case "CLOUDFLARE_SETUP_RUNNING":
       return gt("A setup is still running. Wait until it has finished.");
-    case "CLOUDFLARE_DATABASE_CHANGED":
-      return gt(
-        "Someone changed the Wazoo database in your Cloudflare account, so Wazoo has stopped using it.",
-      );
     case "CLOUDFLARE_SIGN_IN_NEEDED":
       return gt("Wazoo needs a new sign-in to Cloudflare for this.");
-    case "CLOUDFLARE_LOOK_NEEDED":
-      return gt(
-        "Connect Cloudflare again first, so that Wazoo can look for the old database once more. Then start empty within 15 minutes.",
-      );
-    case "CLOUDFLARE_LOST_WORLDS_CHANGED":
-      return gt("The number of lost worlds has changed. Check it again.");
-    case "CLOUDFLARE_DATABASE_NOT_LOST":
-      return gt("The database is there again. No world was given up.");
     case "CLOUDFLARE_NOT_AVAILABLE":
       return gt("Connecting a Cloudflare account is not available yet.");
     case "WORLDS_UNAVAILABLE":
@@ -120,6 +101,6 @@ export function problemText(
         "Your Wazoo session is older than this feature. Sign in to Wazoo again to change your Cloudflare connection.",
       );
     default:
-      return gt("Something went wrong. Try again in a minute.");
+      return databaseProblemText(gt, code);
   }
 }

@@ -4,7 +4,7 @@ import { useGT, useLocale } from "gt-next";
 import type { CloudflareConnection } from "@/lib/cloudflare/connection";
 import { signInHelps } from "@/lib/cloudflare/sign-in-helps";
 import { AccessNotice } from "./access-notice";
-import { RestoreCommand } from "./restore-command";
+import { RestoreHelp } from "./restore-help";
 import { faultOf, UNFINISHED } from "./state-text";
 
 /** ConnectionNotices lists what is left to do, in Cloudflare or by Wazoo. */
@@ -15,15 +15,13 @@ export function ConnectionNotices({
 }) {
   const { accessUnconfirmedTime, databaseObjects, oldWorkers, problem } =
     connection;
-  const lostId =
-    connection.state === "DATABASE_LOST" && connection.resources?.databaseId;
   const unused = connection.resources?.unusedDatabaseNames;
   const gt = useGT();
   const locale = useLocale();
   const fault = faultOf({ problem });
   return (
     <>
-      {lostId ? <RestoreCommand databaseId={lostId} /> : null}
+      <RestoreHelp connection={connection} />
       {accessUnconfirmedTime ? (
         <div className="space-y-2 text-sm">
           <p className="text-yellow-500">

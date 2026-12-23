@@ -60,7 +60,12 @@ test("disconnecting says how to get lost worlds back", async ({ page }) => {
   await page.goto("/settings");
   await cardOf(page).getByRole("button", { name: "Disconnect" }).click();
   const dialog = page.getByRole("dialog", { name: "Disconnect Cloudflare?" });
-  await expect(dialog).toContainText("restore the deleted database");
+  await expect(dialog).toContainText(
+    "restore the database in Cloudflare first",
+  );
+  // The lost database may be gone, so it doesn't "stay in Cloudflare".
+  await expect(dialog).toContainText("Worker: wazoo-gateway");
+  await expect(dialog).not.toContainText("D1 database: wazoo-worlds");
   await expectAccessible(page, "dialog[open]");
 });
 

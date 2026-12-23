@@ -35,7 +35,7 @@ test("a lost database can be restored before starting empty", async ({
   const card = cardOf(page);
   await expect(card).toContainText("deleted or emptied in Cloudflare");
   await expect(card.getByText(COMMAND)).toBeVisible();
-  await expect(card).toContainText("Restore it with Time Travel");
+  await expect(card).toContainText("a database with this ID is still");
   await expectAccessible(page, CARD);
   await card.getByRole("button", { name: "Copy the command" }).click();
   await expect(card.getByText("Copied to clipboard")).toBeAttached();
@@ -52,7 +52,7 @@ test("a lost database can be restored before starting empty", async ({
 
   await card.getByRole("button", { name: "Start empty" }).click();
   const dialog = page.getByRole("dialog", { name: "Give up the lost" });
-  await expect(dialog).toContainText("restore a deleted database");
+  await expect(dialog).toContainText("still restore the database");
   await expect(dialog).toContainText("for good, also if you restore");
   await dialog.getByRole("button", { name: "Cancel" }).click();
 
@@ -127,33 +127,6 @@ for (const databaseRestored of [true, false]) {
   });
 }
 
-for (const code of [
-  "CLOUDFLARE_DATABASE_UNCLEAR",
-  "CLOUDFLARE_TOO_MANY_DATABASES",
-]) {
-  test(`${code} shows the names from the API`, async ({ page }) => {
-    const message = "Delete the copies (wazoo-a, wazoo-b).";
-    const found = { code, message };
-    await serve(page, "GET", "", answerWith({ ...lost, problem: found }));
-    await serve(page, "POST", "/finish", {
-      status: 409,
-      json: { error: found },
-    });
-    await page.goto("/cloudflare/callback?state=e2e-state&code=e2e-code");
-    const main = page.getByRole("main");
-    await expect(main.getByRole("alert")).toHaveText(message);
-    await expect(
-      main.getByRole("button", { name: "Sign in to Cloudflare again" }),
-    ).toBeVisible();
-
-    await page.goto("/settings");
-    await expect(cardOf(page).getByRole("alert")).toHaveText(message);
-    await expect(
-      cardOf(page).getByRole("button", { name: "Connect Cloudflare again" }),
-    ).toBeVisible();
-  });
-}
-
 test("databases that Wazoo doesn't use are named", async ({ page }) => {
   const { resources } = connection();
   if (!resources) throw new Error("the stand-in has no resources");
@@ -181,6 +154,7 @@ test("without an ID there is no command", async ({ page }) => {
   await page.goto("/settings");
   await expect(cardOf(page)).toContainText("within 7 days");
   await expect(cardOf(page).getByText("undelete")).toHaveCount(0);
+  await expect(cardOf(page)).toContainText("was only emptied");
   await expect(cardOf(page).getByText("D1 database ID")).toHaveCount(0);
 });
 
