@@ -45,7 +45,7 @@ export interface CloudflareConnection {
 export interface CloudflareProblem {
   /** The API's error code, or an empty string when it did not send one. */
   code: string;
-  /** How to remove Wazoo's access, when Wazoo can't tell that it ended. */
+  /** Set when Wazoo can't tell that its access ended. AccessNotice says it. */
   accessNotice?: string;
 }
 
