@@ -6,12 +6,13 @@ import { getTokenCookieName } from "@/lib/session-cookie";
 const routes = {
   GET: [
     /^\/health$/,
-    /^\/v1\/users\/me\/plan$/,
+    /^\/v1\/users\/me\/(?:plan|cloudflare)$/,
     /^\/v1\/auth\/api-tokens$/,
     /^\/v1\/worlds(?:\/[^/]+(?:\/(?:usage|billing|auth\/tokens))?)?$/,
   ],
   POST: [
     /^\/v1\/users\/me\/billing\/(?:checkout|portal)$/,
+    /^\/v1\/users\/me\/cloudflare\/(?:sign-in|recheck)$/,
     /^\/v1\/auth\/api-tokens$/,
     /^\/v1\/worlds(?:\/[^/]+\/auth\/tokens)?$/,
   ],

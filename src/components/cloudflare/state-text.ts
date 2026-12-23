@@ -1,0 +1,97 @@
+import type { GTTranslationOptions } from "gt-next";
+import type { CloudflareConnection } from "@/lib/cloudflare/connection";
+
+type Translate = (s: string, o?: GTTranslationOptions) => string;
+
+/** stateLabel is the short name of the state, for the badge. */
+export function stateLabel(
+  gt: Translate,
+  { state }: CloudflareConnection,
+): string {
+  switch (state) {
+    case "NOT_CONNECTED":
+      return gt("Not connected");
+    case "SETTING_UP":
+      return gt("Setting up");
+    case "SETUP_FAILED":
+      return gt("Setup not finished");
+    case "CONNECTED":
+      return gt("Connected");
+    case "UNREACHABLE":
+      return gt("Not working");
+    case "DATABASE_LOST":
+      return gt("Database deleted");
+    case "DATABASE_CHANGED":
+      return gt("Database changed");
+    case "DISCONNECTED":
+      return gt("Disconnected");
+  }
+}
+
+/** stateText says what the state means for the person's worlds. */
+export function stateText(
+  gt: Translate,
+  { state, worldCount }: CloudflareConnection,
+): string {
+  switch (state) {
+    case "NOT_CONNECTED":
+      return gt(
+        "Store your new worlds in your own Cloudflare account. The Console stays the same.",
+      );
+    case "SETTING_UP":
+      return gt(
+        "Wazoo is setting up your Cloudflare account. This can take over a minute. You can leave this page and come back.",
+      );
+    case "SETUP_FAILED":
+      return gt("The setup of your Cloudflare account is not finished.");
+    case "CONNECTED":
+      return gt("Your new worlds are stored in your Cloudflare account.");
+    case "UNREACHABLE":
+      return gt("Wazoo can't reach your worlds in Cloudflare now.");
+    case "DATABASE_LOST":
+      return gt(
+        "The Wazoo database was deleted in your Cloudflare account, and the worlds in it are lost. Wazoo has no copy.",
+      );
+    case "DATABASE_CHANGED":
+      return gt(
+        "Someone changed the Wazoo database in your Cloudflare account, so Wazoo has stopped using it. Remove what was added, or restore the database in Cloudflare. Then check again.",
+      );
+    case "DISCONNECTED":
+      return worldCount > 0
+        ? gt(
+            "Wazoo deleted nothing in Cloudflare. Connect the same account again to use the worlds stored there.",
+          )
+        : gt("No worlds are stored there. You can connect any account.");
+  }
+}
+
+/**
+ * signInLabel says what a new sign-in to Cloudflare does now. It is null when
+ * a sign-in does not help. `needed` is true when the API asked for one.
+ */
+export function signInLabel(
+  gt: Translate,
+  connection: CloudflareConnection,
+  needed: boolean,
+): string | null {
+  const { state, problem, oldWorkers } = connection;
+  if (needed || oldWorkers?.length) return gt("Sign in to Cloudflare again");
+  switch (state) {
+    case "NOT_CONNECTED":
+      return gt("Connect Cloudflare");
+    case "SETUP_FAILED":
+      return gt("Continue the setup");
+    case "DISCONNECTED":
+      return gt("Connect again");
+    case "UNREACHABLE":
+      // A new sign-in does not raise the limits of the Cloudflare plan.
+      return problem?.code === "CLOUDFLARE_DAILY_LIMIT"
+        ? null
+        : gt("Sign in to Cloudflare again");
+    case "CONNECTED":
+      if (connection.updateAvailable || problem) return gt("Update");
+      return connection.searchByMeaning ? null : gt("Allow search by meaning");
+    default:
+      return null;
+  }
+}
