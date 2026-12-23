@@ -4,19 +4,24 @@ import { useGT, useLocale } from "gt-next";
 import type { CloudflareConnection } from "@/lib/cloudflare/connection";
 import { signInHelps } from "@/lib/cloudflare/sign-in-helps";
 import { AccessNotice } from "./access-notice";
+import { RestoreHelp } from "./restore-help";
 import { faultOf, UNFINISHED } from "./state-text";
 
 /** ConnectionNotices lists what is left to do, in Cloudflare or by Wazoo. */
 export function ConnectionNotices({
-  connection: { accessUnconfirmedTime, databaseObjects, oldWorkers, problem },
+  connection,
 }: {
   connection: CloudflareConnection;
 }) {
+  const { accessUnconfirmedTime, databaseObjects, oldWorkers, problem } =
+    connection;
+  const unused = connection.resources?.unusedDatabaseNames;
   const gt = useGT();
   const locale = useLocale();
   const fault = faultOf({ problem });
   return (
     <>
+      <RestoreHelp connection={connection} />
       {accessUnconfirmedTime ? (
         <div className="space-y-2 text-sm">
           <p className="text-yellow-500">
@@ -39,6 +44,14 @@ export function ConnectionNotices({
             "Some of the lost worlds may still be in your list. Wazoo removes them by itself within a few hours.",
           )}
         </p>
+      ) : null}
+      {unused?.length ? (
+        <Notice
+          text={gt(
+            "Wazoo made these empty databases and doesn't use them. You can delete them in Cloudflare:",
+          )}
+          names={unused}
+        />
       ) : null}
       {databaseObjects?.length ? (
         <Notice

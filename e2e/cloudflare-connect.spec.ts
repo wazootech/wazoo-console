@@ -158,8 +158,8 @@ for (const [name, changes, text, buttons] of [
   [
     "a deleted database",
     { state: "DATABASE_LOST", problem: problem("CLOUDFLARE_DATABASE_LOST") },
-    "Wazoo has no copy",
-    [],
+    "within 7 days",
+    ["Check again", "Connect Cloudflare again", "Start empty"],
   ],
 ] as const) {
   test(`${name} says what to do`, async ({ page }) => {

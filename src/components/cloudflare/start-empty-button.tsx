@@ -10,6 +10,8 @@ import {
 import { useApiQuery } from "@/lib/use-api-query";
 import { listWorldIdentities } from "@/lib/world-identity";
 import { ConfirmDialog } from "./confirm-dialog";
+import { ProblemNotice } from "./problem-notice";
+import { useCloudflareSignIn } from "./use-cloudflare-sign-in";
 
 /** StartEmptyButton gives up the lost worlds, after a confirmation. */
 export function StartEmptyButton({
@@ -45,10 +47,16 @@ export function StartEmptyButton({
           worlds.reload();
           reload();
         }}
+        remedy={{ CLOUDFLARE_LOOK_NEEDED: <ConnectAgain /> }}
       >
         <p className="text-sm">
           {gt(
-            "Wazoo removes these worlds from your account and uses a new, empty database. You can't undo this. Worlds to give up: {count}",
+            "You can still restore the database in Cloudflare, a deleted one within 7 days after it was deleted. If you start empty instead, you give up these worlds for good, also if you restore the database later.",
+          )}
+        </p>
+        <p className="text-sm">
+          {gt(
+            "Wazoo removes these worlds from your account and uses an empty database. Worlds to give up: {count}",
             { count: worldCount },
           )}
         </p>
@@ -69,6 +77,19 @@ export function StartEmptyButton({
           </p>
         ) : null}
       </ConfirmDialog>
+    </>
+  );
+}
+
+function ConnectAgain() {
+  const gt = useGT();
+  const { leave, leaving, problem } = useCloudflareSignIn();
+  return (
+    <>
+      {problem ? <ProblemNotice problem={problem} /> : null}
+      <Button onClick={() => leave({})} disabled={leaving}>
+        {gt("Connect Cloudflare again")}
+      </Button>
     </>
   );
 }

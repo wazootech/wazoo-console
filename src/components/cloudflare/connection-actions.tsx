@@ -8,7 +8,7 @@ import { ConnectDialog } from "./connect-dialog";
 import { DisconnectButton } from "./disconnect-button";
 import { ProblemNotice } from "./problem-notice";
 import { StartEmptyButton } from "./start-empty-button";
-import { signInLabel } from "./state-text";
+import { hasCopy, signInLabel } from "./state-text";
 import { canRecheck, useRecheck } from "./use-recheck";
 
 /** After "Check again", the texts of these advise a sign-in. */
@@ -68,11 +68,11 @@ export function ConnectionActions({
             {gt("Check again")}
           </Button>
         ) : null}
-        {state === "DATABASE_LOST" ? (
-          <StartEmptyButton connection={connection} reload={reload} />
-        ) : null}
         {state !== "NOT_CONNECTED" && state !== "DISCONNECTED" ? (
           <DisconnectButton connection={connection} reload={reload} />
+        ) : null}
+        {state === "DATABASE_LOST" && !hasCopy(connection) ? (
+          <StartEmptyButton connection={connection} reload={reload} />
         ) : null}
       </div>
       <ConnectDialog

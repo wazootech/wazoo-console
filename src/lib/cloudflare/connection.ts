@@ -1,5 +1,6 @@
 import type { Client } from "@wazootech/client";
 import { errorWithStatus } from "@/lib/world-identity-parse";
+import type { CloudflareResources, DatabaseCopy } from "./resources";
 
 // Hand-written until a client release has these endpoints (wazoo-api#250).
 
@@ -13,16 +14,10 @@ export type CloudflareState =
   | "DATABASE_CHANGED"
   | "DISCONNECTED";
 
-export interface CloudflareResources {
-  databaseName: string | null;
-  workerNames: string[];
-  indexName: string | null;
-}
-
 export interface CloudflareConnection {
   state: CloudflareState;
   /** Why the connection doesn't work, or why the last update failed. */
-  problem: { code: string; message: string } | null;
+  problem: (CloudflareProblem & { message: string }) | null;
   accountId: string | null;
   accountName: string | null;
   /** What Wazoo created in the account. Null means not created. */
@@ -47,6 +42,8 @@ export interface CloudflareConnection {
 export interface CloudflareProblem {
   /** The API's error code, or an empty string when it did not send one. */
   code: string;
+  /** Copies of the database, with CLOUDFLARE_DATABASE_UNCLEAR. */
+  databaseCopies?: DatabaseCopy[];
   /** Set when Wazoo can't tell that its access ended. AccessNotice says it. */
   accessNotice?: string;
 }
@@ -93,6 +90,7 @@ async function request<T>(
     return {
       error: errorWithStatus(result.error, result.response?.status),
       code: body?.error?.code ?? "",
+      databaseCopies: body?.error?.databaseCopies,
       accounts: body?.error?.accounts,
       accessNotice: body?.error?.accessNotice,
     };
@@ -137,8 +135,12 @@ export const finishCloudflareSignIn = (
 ) =>
   request(client, { method: "post", path: "/finish", body }, (answer) => {
     const connection = readConnection(answer);
-    const { accessNotice } = (answer ?? {}) as Partial<CloudflareProblem>;
-    return connection && { connection, accessNotice };
+    const { accessNotice, databaseRestored } = (answer ?? {}) as {
+      accessNotice?: string;
+      /** Wazoo found the deleted database again, with its worlds. */
+      databaseRestored?: boolean;
+    };
+    return connection && { connection, accessNotice, databaseRestored };
   });
 
 /** disconnectCloudflare deletes Wazoo's key, and nothing in Cloudflare. */

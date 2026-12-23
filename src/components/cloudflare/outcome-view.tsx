@@ -34,6 +34,13 @@ export function OutcomeView({ outcome }: { outcome: KnownOutcome }) {
               "Your Cloudflare account is connected. Your new worlds are stored there.",
             )}
           </p>
+          {outcome.databaseRestored ? (
+            <p className="text-sm">
+              {gt(
+                "Wazoo found your old database again and uses it, with its worlds.",
+              )}
+            </p>
+          ) : null}
           {outcome.accessNotice ? <AccessNotice /> : null}
           <SettingsLink />
         </div>

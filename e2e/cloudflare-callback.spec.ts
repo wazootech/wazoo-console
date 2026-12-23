@@ -204,7 +204,7 @@ for (const [status, code, text, next] of [
   [409, "CLOUDFLARE_PERMISSION_MISSING", "allow access to Workers", "button"],
   [409, "CLOUDFLARE_ACCOUNT_MISMATCH", "holds your worlds", "button"],
   [409, "CLOUDFLARE_DISCONNECT_FIRST", "Disconnect it before", "link"],
-  [409, "CLOUDFLARE_DATABASE_LOST", "was deleted", "link"],
+  [409, "CLOUDFLARE_DATABASE_LOST", "within 7 days", "link"],
   [502, "CLOUDFLARE_DAILY_LIMIT", "Wait until 00:00 UTC", "link"],
   [502, "CLOUDFLARE_ROWS_READ_LIMIT", "read no more rows today", "link"],
   [502, "CLOUDFLARE_ROWS_WRITTEN_LIMIT", "write no more rows today", "link"],

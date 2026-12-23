@@ -22,7 +22,12 @@ function outcomeOf(
   if (state === "CONNECTED" && !problem) {
     return { kind: "unsure", accessNotice };
   }
-  return { kind: "failed", code: problem?.code ?? code, accessNotice };
+  return {
+    kind: "failed",
+    code: problem?.code ?? code,
+    databaseCopies: problem?.databaseCopies,
+    accessNotice,
+  };
 }
 
 /**

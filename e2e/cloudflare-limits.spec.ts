@@ -138,7 +138,7 @@ test("starting empty at a limit shows the limit, then the lost database again", 
 
   check.answer = lost;
   await card.getByRole("button", { name: "Check again" }).click();
-  await expect(card).toContainText("Wazoo has no copy");
+  await expect(card).toContainText("within 7 days");
   await expect(card.getByRole("button", { name: "Start empty" })).toBeVisible();
 });
 
