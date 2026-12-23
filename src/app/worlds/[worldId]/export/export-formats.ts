@@ -49,8 +49,7 @@ export const EXPORT_FORMATS: ExportFormat[] = [
     name: "Plain Text",
     mime: "text/plain",
     ext: ".txt",
-    description:
-      "Raw text chunk lines imported or inferred for full-text search.",
+    description: "Imported text only. Other facts are left out.",
     example: "Document content text line for search and indexing.",
   },
 ];
