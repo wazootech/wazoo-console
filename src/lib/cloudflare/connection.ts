@@ -1,5 +1,6 @@
 import type { Client } from "@wazootech/client";
 import { errorWithStatus } from "@/lib/world-identity-parse";
+import type { CloudflareResources } from "./resources";
 
 // Hand-written until a client release has these endpoints (wazoo-api#250).
 
@@ -12,16 +13,6 @@ export type CloudflareState =
   | "DATABASE_LOST"
   | "DATABASE_CHANGED"
   | "DISCONNECTED";
-
-export interface CloudflareResources {
-  databaseName: string | null;
-  /** What restoring a deleted database needs. Missing in older answers. */
-  databaseId?: string | null;
-  /** Empty databases that Wazoo made while the real one was gone. */
-  unusedDatabaseNames?: string[];
-  workerNames: string[];
-  indexName: string | null;
-}
 
 export interface CloudflareConnection {
   state: CloudflareState;
