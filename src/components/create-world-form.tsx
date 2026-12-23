@@ -8,7 +8,12 @@ import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { CreatedWorldView } from "./created-world-view";
 import { QuotaErrorBanner } from "@/components/quota-error-banner";
-import { isUnauthorizedError, quotaErrorInfo } from "@/lib/quota-error";
+import {
+  isUnauthorizedError,
+  quotaErrorInfo,
+  type QuotaError,
+} from "@/lib/quota-error";
+import { worldLimitMessage } from "@/lib/world-limit-message";
 import {
   createWorldByDisplayName,
   worldIdentityErrorMessage,
@@ -32,9 +37,8 @@ export function CreateWorldForm({
   const [createdWorldId, setCreatedWorldId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [limitInfo, setLimitInfo] = useState<{ usagePercent?: number } | null>(
-    null,
-  );
+  const [limitInfo, setLimitInfo] = useState<QuotaError | null>(null);
+  const worldLimit = worldLimitMessage(gt, limitInfo);
 
   const canSubmit = !loading && displayName.trim().length > 0;
 
@@ -89,7 +93,8 @@ export function CreateWorldForm({
               )}
             </p>
           </div>
-          {error && (
+          {worldLimit && <QuotaErrorBanner message={worldLimit} />}
+          {error && !worldLimit && (
             <QuotaErrorBanner
               message={error}
               usagePercent={limitInfo?.usagePercent}
