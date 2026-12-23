@@ -39,6 +39,20 @@ export function WorldInfoCards({ world }: { world: WorldIdentity }) {
           <p className="text-sm">{world.backend}</p>
         </CardContent>
       </Card>
+      {world.storageLocation ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">{gt("Stored in")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm">
+              {world.storageLocation === "CLOUDFLARE"
+                ? gt("Your Cloudflare account")
+                : "Wazoo"}
+            </p>
+          </CardContent>
+        </Card>
+      ) : null}
       <Card>
         <CardHeader>
           <CardTitle className="text-sm">{gt("Created")}</CardTitle>
