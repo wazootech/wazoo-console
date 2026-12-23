@@ -48,6 +48,10 @@
   "2672fa92c2174fa0": "Copiar vista previa",
   "27dcae60ba950bd2": "Origen",
   "28aebf408721e361": "Reduce el uso o aumenta el límite del plan para continuar.",
+  "c8f1e1f7280f6ae5": "Tu cuenta no puede tener más mundos. Elimina uno para hacer sitio a otro.",
+  "2caf03c6ff2fb2ff": "Tu cuenta puede tener 1 mundo. Elimínalo para hacer sitio a otro. Puedes restaurar un mundo eliminado durante 30 días, cuando tengas sitio.",
+  "d9fb8a492d262b74": "Tu cuenta puede tener {limit} mundos. Elimina uno para hacer sitio a otro.",
+  "3f655bcbb67b42e9": "Mundos activos",
   "2943252e2c391967": "Elimina los mundos que no uses o aumenta el límite de bases de datos para crear más.",
   "295710b90c07d60a": "Detalles del sujeto",
   "2aef624bcb702bf8": "Añadir forma SHACL de ejemplo",
@@ -181,6 +185,12 @@
   "9d2fc1003e82feb1": "Uso",
   "9e2b80d5721fc87e": "Sujeto",
   "9e8deb9d51d98087": "Crea tu primer mundo",
+  "b8f4f810eafd4eab": "Wazoo no pudo confirmar que su acceso a tu cuenta de Cloudflare haya terminado. Durante la configuración, Wazoo tiene permiso para todos los Workers y todas las bases de datos D1 de la cuenta que elegiste. Renuncia a este permiso cuando termina la configuración. Para mayor seguridad, revoca Wazoo en Cloudflare.",
+  "80eca14d88d0e888": "Si usas una cuenta de Cloudflare aparte para Wazoo, el permiso solo abarca lo que hay en esa cuenta.",
+  "a52c84200252f7e6": "Revocar Wazoo en Cloudflare (pestaña nueva)",
+  "9914c6d5ede30c02": "Diste acceso a más de una cuenta de Cloudflare. Elige una y vuelve a iniciar sesión en Cloudflare.",
+  "4f62bdb00ca6fa68": "¿Dónde debe guardar Wazoo tus mundos?",
+  "c8dd28003d24dc6a": "Continuar a Cloudflare",
   "60434ab831897ee0": "Sin conectar",
   "e7c18f33bc1326f7": "Configurando",
   "e24d6eb1417d3ce6": "Configuración sin terminar",
@@ -198,14 +208,112 @@
   "19ff205afa215ae2": "Wazoo no eliminó nada en Cloudflare. Vuelve a conectar la misma cuenta para usar los mundos guardados allí.",
   "0c2d00ad2207937f": "No hay mundos guardados allí. Puedes conectar cualquier cuenta.",
   "805fe7f0b74a8bb7": "Comprobar de nuevo",
+  "7be4af026f087204": "Antes de ir a Cloudflare",
+  "81e440556862f98d": {
+    "t": "dl",
+    "i": 1,
+    "c": [
+      {
+        "t": "div",
+        "i": 2,
+        "c": [
+          {
+            "t": "dt",
+            "i": 3,
+            "c": "Qué crea Wazoo"
+          },
+          {
+            "t": "dd",
+            "i": 4,
+            "c": "Una base de datos D1 para tus mundos, un pequeño Worker que lee y escribe en ella y un índice de Vectorize para la búsqueda por significado, si lo permites."
+          }
+        ]
+      },
+      {
+        "t": "div",
+        "i": 5,
+        "c": [
+          {
+            "t": "dt",
+            "i": 6,
+            "c": "Qué permites"
+          },
+          {
+            "t": "dd",
+            "i": 7,
+            "c": {
+              "t": "ul",
+              "i": 8,
+              "c": [
+                {
+                  "t": "li",
+                  "i": 9,
+                  "c": "Cloudflare te pedirá que des a Wazoo acceso a todos los Workers y todas las bases de datos D1 de la cuenta que elijas. Los índices de búsqueda son opcionales."
+                },
+                {
+                  "t": "li",
+                  "i": 10,
+                  "c": "Wazoo solo instala, actualiza o elimina su propio Worker, y crea su propia base de datos y su propio índice de búsqueda. No toca nada más."
+                },
+                {
+                  "t": "li",
+                  "i": 11,
+                  "c": "Wazoo renuncia a este acceso justo después de la configuración. Si no se puede confirmar, te decimos dónde retirarlo."
+                },
+                {
+                  "t": "li",
+                  "i": 12,
+                  "c": "Después, Wazoo solo conserva la clave de su propio Worker para usar tus mundos."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "t": "div",
+        "i": 13,
+        "c": [
+          {
+            "t": "dt",
+            "i": 14,
+            "c": "Cuánto puede costar"
+          },
+          {
+            "t": "dd",
+            "i": 15,
+            "c": "Cloudflare puede cobrarte por el uso que supere su plan gratuito. Wazoo no paga esa factura."
+          }
+        ]
+      }
+    ]
+  },
+  "2e4c188affa52360": "Volver a iniciar sesión en Cloudflare",
+  "ae8023b70f879954": "Conectar Cloudflare",
+  "83172c930a534e88": "Continuar la configuración",
+  "4755fb2ecd6e1724": "Volver a conectar",
+  "08f54865b364957d": "Actualizar",
+  "de1fdca9db3387c0": "Permitir la búsqueda por significado",
+  "0671cf5c735c5e05": "La búsqueda por significado también necesita tu propia clave de embeddings.",
+  "4f37716c03a47425": "Cómo añadir una clave de embeddings (pestaña nueva)",
   "017f3e7c0ebdb9c6": "Cuenta de Cloudflare",
   "dcba2c321bc2bba6": "Mundos guardados allí",
   "c53156247f9fc275": "Base de datos D1",
   "b6531e0dc82e9943": "Tamaño de la base de datos",
   "cbfab84097a2d2dc": "Worker",
   "4d2d094eb317e00c": "Índice de Vectorize",
+  "a4c392d1d38aa8be": "Es posible que algunos de los mundos perdidos sigan en tu lista. Wazoo los elimina por sí solo en unas horas.",
   "d198de74c749495d": "Añadido a la base de datos, y no por Wazoo:",
   "2d29c7cf19a7b74c": "La clave de Wazoo no se ha sustituido del todo: la clave antigua quizá aún funcione en los Workers siguientes. Vuelve a iniciar sesión en Cloudflare para terminar.",
+  "c291bdeadbb22b96": "Desconectar",
+  "81062ec9412c5ea3": "¿Desconectar Cloudflare?",
+  "8d6cace41442a5c0": "Los mundos de la base de datos eliminada se han perdido. Volver a conectar no los recupera. Wazoo elimina su clave de tu cuenta de Cloudflare.",
+  "8e745732b1890c97": "Wazoo elimina su clave y ya no puede abrir tus mundos en Cloudflare. Para volver a usarlos, conecta la misma cuenta.",
+  "6433d629cd3886ce": "Wazoo elimina su clave de tu cuenta de Cloudflare.",
+  "0516fd78c27c32df": "Configurando tu cuenta de Cloudflare. Puede tardar más de un minuto. Mantén esta página abierta. Si se cierra, abre Configuración para ver cómo va.",
+  "50239a5ed083c34e": "Tu cuenta de Cloudflare está conectada. Tus mundos nuevos se guardan allí.",
+  "ba08c912945c697a": "Tu cuenta de Wazoo tiene una conexión con Cloudflare que funciona, pero Wazoo no puede saber si este inicio de sesión la cambió. Mira en Configuración qué cuenta de Cloudflare está conectada.",
+  "7d41f3da3e587700": "No diste acceso a Wazoo. No se cambió nada en Cloudflare.",
   "b29fa05b764eac5a": "Se ha agotado el límite de hoy de tu plan de Cloudflare. Espera hasta las 00:00 UTC o cambia a un plan de pago de Cloudflare.",
   "634885e7ab37c47b": "El Worker de Wazoo en tu cuenta de Cloudflare no responde. Un Worker nuevo puede tardar unos minutos. Si sigue así, vuelve a iniciar sesión en Cloudflare para repararlo.",
   "590d8799a4a9892d": "El Worker de Wazoo en tu cuenta de Cloudflare rechaza la clave de Wazoo. Vuelve a iniciar sesión en Cloudflare para sustituirla.",
@@ -226,11 +334,23 @@
   "0e7cffe880f2695e": "Todavía hay una configuración en curso. Espera a que termine.",
   "c628ff7c073395e4": "Alguien cambió la base de datos de Wazoo en tu cuenta de Cloudflare, así que Wazoo ha dejado de usarla.",
   "75178d9cb2b80120": "Para esto, Wazoo necesita que vuelvas a iniciar sesión en Cloudflare.",
+  "6dc316048133b4ea": "El número de mundos perdidos ha cambiado. Compruébalo de nuevo.",
+  "ddd8ddbe4767af1a": "La base de datos vuelve a estar disponible. No se renunció a ningún mundo.",
   "c0fe145479745ba1": "Wazoo no puede comprobar tus mundos ahora. Inténtalo de nuevo en un minuto.",
   "3b4d2ac3d02e8f5b": "Demasiados inicios de sesión. Vuelve a intentarlo dentro de una hora.",
   "f3aaff45f0e39668": "Tu sesión de Wazoo es anterior a esta función. Vuelve a iniciar sesión en Wazoo para cambiar tu conexión con Cloudflare.",
   "ca00a3204e18af28": "Algo salió mal. Inténtalo de nuevo en un minuto.",
+  "149c2bc187a2f39e": "Volver a iniciar sesión en Wazoo",
   "c53b82eac5b658d9": "Abrir Workers & Pages (pestaña nueva)",
+  "07bc7ab7d6f5f4ef": "Esto permanece en Cloudflare, donde puede seguir generándote costes:",
+  "1fd70aeab1da3254": "Puedes eliminarlo en el panel de Cloudflare. Si eliminas la base de datos, se pierden los mundos que contiene.",
+  "0863fbd16d40cb63": "Configuración de Cloudflare",
+  "92e5c9c36e046033": "Empezar de cero",
+  "ee4a3a49a0fdcade": "¿Renunciar a los mundos perdidos?",
+  "b3ae3d3468b846fd": "Renunciar a los mundos y empezar de cero",
+  "f1e15d0639bebe0b": "Wazoo quita estos mundos de tu cuenta y usa una base de datos nueva y vacía. No se puede deshacer. Mundos a los que renuncias: {count}",
+  "9ecb506de95a671b": "Wazoo no puede mostrar ahora los nombres de todos estos mundos.",
+  "f004733fdf5c5a69": "No están en tu lista de mundos, por ejemplo porque los eliminaste: {count}",
   "9f10af371c530121": "página de tokens",
   "9f577c9f65ec7f52": "Pasar a Pro",
   "9f9497c4f2ab8e3c": {

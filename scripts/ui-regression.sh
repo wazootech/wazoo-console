@@ -32,6 +32,9 @@ done
 BASE_URL=http://localhost:3100 pnpm exec playwright test \
   e2e/a11y.spec.ts \
   e2e/callback-error.spec.ts \
+  e2e/cloudflare-callback.spec.ts \
+  e2e/cloudflare-changes.spec.ts \
+  e2e/cloudflare-connect.spec.ts \
   e2e/cloudflare-settings.spec.ts \
   e2e/console-security.spec.ts \
   e2e/create-world.spec.ts \
@@ -52,5 +55,6 @@ BASE_URL=http://localhost:3100 pnpm exec playwright test \
   e2e/world-canonical-identity.spec.ts \
   e2e/world-copy.spec.ts \
   e2e/world-data-plane-id.spec.ts \
+  e2e/world-limit.spec.ts \
   e2e/world-token-revoke.spec.ts \
   e2e/workos-verified-email.spec.ts

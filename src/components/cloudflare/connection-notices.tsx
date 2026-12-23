@@ -2,16 +2,24 @@
 
 import { useGT } from "gt-next";
 import type { CloudflareConnection } from "@/lib/cloudflare/connection";
+import { UNFINISHED } from "./state-text";
 
-/** ConnectionNotices lists what the person has to change in Cloudflare. */
+/** ConnectionNotices lists what is left to do, in Cloudflare or by Wazoo. */
 export function ConnectionNotices({
-  connection: { databaseObjects, oldWorkers },
+  connection: { databaseObjects, oldWorkers, problem },
 }: {
   connection: CloudflareConnection;
 }) {
   const gt = useGT();
   return (
     <>
+      {problem?.code === UNFINISHED ? (
+        <p className="text-sm">
+          {gt(
+            "Some of the lost worlds may still be in your list. Wazoo removes them by itself within a few hours.",
+          )}
+        </p>
+      ) : null}
       {databaseObjects?.length ? (
         <Notice
           text={gt("Added to the database, and not by Wazoo:")}

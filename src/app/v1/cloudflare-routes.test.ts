@@ -12,22 +12,27 @@ afterEach(() => {
 
 const BASE = "/v1/users/me/cloudflare";
 
-it.each([["GET", BASE]] as const)(
-  "passes %s %s on to the API",
-  async (method, path) => {
-    vi.stubEnv("WAZOO_API_URL", "https://api.test");
-    const api = vi.fn().mockResolvedValue(Response.json({}, { status: 503 }));
-    vi.stubGlobal("fetch", api);
-    const response = await proxy[method](
-      new Request(`https://console.test${path}/`, { method }),
-    );
-    expect(response.status).toBe(503);
-    expect(api).toHaveBeenCalledWith(
-      `https://api.test${path}`,
-      expect.objectContaining({ method }),
-    );
-  },
-);
+it.each([
+  ["GET", BASE],
+  ["DELETE", BASE],
+  ["POST", `${BASE}/sign-in`],
+  ["POST", `${BASE}/recheck`],
+  ["POST", `${BASE}/finish`],
+  ["POST", `${BASE}/start-empty`],
+] as const)("passes %s %s on to the API", async (method, path) => {
+  vi.stubEnv("WAZOO_API_URL", "https://api.test");
+  const api = vi.fn().mockResolvedValue(Response.json({}, { status: 503 }));
+  vi.stubGlobal("fetch", api);
+  const body = method === "POST" ? "{}" : undefined;
+  const response = await proxy[method](
+    new Request(`https://console.test${path}/`, { method, body }),
+  );
+  expect(response.status).toBe(503);
+  expect(api).toHaveBeenCalledWith(
+    `https://api.test${path}`,
+    expect.objectContaining({ method, body }),
+  );
+});
 
 it("does not pass on other Cloudflare paths", async () => {
   const api = vi.fn();

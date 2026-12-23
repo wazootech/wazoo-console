@@ -16,6 +16,8 @@ export function translateMetricName(
       return gt("Quads imported");
     case "QUADS_EXPORTED":
       return gt("Quads exported");
+    case "MAX_WORLDS":
+      return gt("Active worlds");
     default:
       return metric;
   }

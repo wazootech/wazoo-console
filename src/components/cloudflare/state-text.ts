@@ -64,3 +64,42 @@ export function stateText(
         : gt("No worlds are stored there. You can connect any account.");
   }
 }
+
+/** UNFINISHED is not a fault: Wazoo ends a "start empty" by itself. */
+export const UNFINISHED = "CLOUDFLARE_START_EMPTY_UNFINISHED";
+
+/** faultOf is the problem that the person has to know or act on, if any. */
+export const faultOf = ({ problem }: CloudflareConnection) =>
+  problem?.code === UNFINISHED ? null : problem;
+
+/**
+ * signInLabel says what a new sign-in to Cloudflare does now. It is null when
+ * a sign-in does not help. `needed` is true when the API asked for one.
+ */
+export function signInLabel(
+  gt: Translate,
+  connection: CloudflareConnection,
+  needed: boolean,
+): string | null {
+  const { state, oldWorkers } = connection;
+  const problem = faultOf(connection);
+  if (needed || oldWorkers?.length) return gt("Sign in to Cloudflare again");
+  switch (state) {
+    case "NOT_CONNECTED":
+      return gt("Connect Cloudflare");
+    case "SETUP_FAILED":
+      return gt("Continue the setup");
+    case "DISCONNECTED":
+      return gt("Connect again");
+    case "UNREACHABLE":
+      // A new sign-in does not raise the limits of the Cloudflare plan.
+      return problem?.code === "CLOUDFLARE_DAILY_LIMIT"
+        ? null
+        : gt("Sign in to Cloudflare again");
+    case "CONNECTED":
+      if (connection.updateAvailable || problem) return gt("Update");
+      return connection.searchByMeaning ? null : gt("Allow search by meaning");
+    default:
+      return null;
+  }
+}

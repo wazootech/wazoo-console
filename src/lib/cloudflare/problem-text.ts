@@ -81,6 +81,10 @@ export function problemText(
       );
     case "CLOUDFLARE_SIGN_IN_NEEDED":
       return gt("Wazoo needs a new sign-in to Cloudflare for this.");
+    case "CLOUDFLARE_LOST_WORLDS_CHANGED":
+      return gt("The number of lost worlds has changed. Check it again.");
+    case "CLOUDFLARE_DATABASE_NOT_LOST":
+      return gt("The database is there again. No world was given up.");
     case "WORLDS_UNAVAILABLE":
       return gt("Wazoo can't check your worlds now. Try again in a minute.");
     case "RESOURCE_EXHAUSTED":
