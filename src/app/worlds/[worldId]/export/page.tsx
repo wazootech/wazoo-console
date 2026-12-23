@@ -32,7 +32,7 @@ export default function ExportPage({
         <PageHeader
           title={gt("Export World")}
           description={gt(
-            "Export graph triples, quads, and text data into standard RDF formats",
+            "Export the stated facts of this world in a standard RDF format. Inferred facts are left out. After an import, Wazoo infers them again if inference is on.",
           )}
         />
         <NavTabs tabs={tabs} />
