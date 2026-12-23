@@ -16,6 +16,7 @@ it.each([
   ["GET", BASE],
   ["POST", `${BASE}/sign-in`],
   ["POST", `${BASE}/recheck`],
+  ["POST", `${BASE}/finish`],
 ] as const)("passes %s %s on to the API", async (method, path) => {
   vi.stubEnv("WAZOO_API_URL", "https://api.test");
   const api = vi.fn().mockResolvedValue(Response.json({}, { status: 503 }));

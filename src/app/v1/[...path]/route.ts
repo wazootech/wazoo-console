@@ -12,7 +12,7 @@ const routes = {
   ],
   POST: [
     /^\/v1\/users\/me\/billing\/(?:checkout|portal)$/,
-    /^\/v1\/users\/me\/cloudflare\/(?:sign-in|recheck)$/,
+    /^\/v1\/users\/me\/cloudflare\/(?:sign-in|recheck|finish)$/,
     /^\/v1\/auth\/api-tokens$/,
     /^\/v1\/worlds(?:\/[^/]+\/auth\/tokens)?$/,
   ],
