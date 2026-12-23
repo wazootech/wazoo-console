@@ -6,6 +6,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { RemainingResources } from "@/components/cloudflare/remaining-resources";
 import { Loader2, AlertTriangle } from "lucide-react";
 import type { DeletionInitiated } from "./use-account-data";
 import { useGT } from "gt-next";
@@ -92,6 +93,12 @@ export function DeleteAccountDialogs({
                 {deleteError}
               </p>
             )}
+            {pending?.cloudflareConnection ? (
+              <RemainingResources
+                connection={pending.cloudflareConnection}
+                everywhere
+              />
+            ) : null}
             <p className="text-xs text-muted-foreground">
               {gt(
                 "This step must be completed within 15 minutes. Once confirmed, you will be signed out.",
