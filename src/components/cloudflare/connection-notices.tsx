@@ -2,8 +2,9 @@
 
 import { useGT, useLocale } from "gt-next";
 import type { CloudflareConnection } from "@/lib/cloudflare/connection";
+import { signInHelps } from "@/lib/cloudflare/sign-in-helps";
 import { AccessNotice } from "./access-notice";
-import { UNFINISHED } from "./state-text";
+import { faultOf, UNFINISHED } from "./state-text";
 
 /** ConnectionNotices lists what is left to do, in Cloudflare or by Wazoo. */
 export function ConnectionNotices({
@@ -13,6 +14,7 @@ export function ConnectionNotices({
 }) {
   const gt = useGT();
   const locale = useLocale();
+  const fault = faultOf({ problem });
   return (
     <>
       {accessUnconfirmedTime ? (
@@ -46,9 +48,15 @@ export function ConnectionNotices({
       ) : null}
       {oldWorkers?.length ? (
         <Notice
-          text={gt(
-            "Wazoo's key is not fully replaced: the old key may still work in the Workers below. Sign in to Cloudflare again to finish.",
-          )}
+          text={
+            fault && !signInHelps(fault.code)
+              ? gt(
+                  "Wazoo's key is not fully replaced: the old key may still work in the Workers below.",
+                )
+              : gt(
+                  "Wazoo's key is not fully replaced: the old key may still work in the Workers below. Sign in to Cloudflare again to finish.",
+                )
+          }
           names={oldWorkers}
         />
       ) : null}

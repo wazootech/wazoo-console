@@ -205,6 +205,14 @@ for (const [status, code, text, next] of [
   [409, "CLOUDFLARE_ACCOUNT_MISMATCH", "holds your worlds", "button"],
   [409, "CLOUDFLARE_DISCONNECT_FIRST", "Disconnect it before", "link"],
   [409, "CLOUDFLARE_DATABASE_LOST", "was deleted", "link"],
+  [502, "CLOUDFLARE_DAILY_LIMIT", "Wait until 00:00 UTC", "link"],
+  [502, "CLOUDFLARE_ROWS_READ_LIMIT", "read no more rows today", "link"],
+  [502, "CLOUDFLARE_ROWS_WRITTEN_LIMIT", "write no more rows today", "link"],
+  [502, "CLOUDFLARE_DATABASE_FULL", "reached its size limit", "link"],
+  [502, "CLOUDFLARE_STORAGE_FULL", "no D1 storage left", "link"],
+  [502, "CLOUDFLARE_DATABASE_MISMATCH", "is an old copy", "link"],
+  [502, "CLOUDFLARE_SOMETHING_NEW", "Something went wrong", "link"],
+  [500, "INTERNAL", "Something went wrong", "button"],
   [403, "CLOUDFLARE_SESSION_REQUIRED", "Sign in to Wazoo again", "link"],
 ] as const) {
   test(`${code} says what to do`, async ({ page }) => {

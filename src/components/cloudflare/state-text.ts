@@ -1,5 +1,6 @@
 import type { GTTranslationOptions } from "gt-next";
 import type { CloudflareConnection } from "@/lib/cloudflare/connection";
+import { signInHelps } from "@/lib/cloudflare/sign-in-helps";
 
 type Translate = (s: string, o?: GTTranslationOptions) => string;
 
@@ -69,7 +70,7 @@ export function stateText(
 export const UNFINISHED = "CLOUDFLARE_START_EMPTY_UNFINISHED";
 
 /** faultOf is the problem that the person has to know or act on, if any. */
-export const faultOf = ({ problem }: CloudflareConnection) =>
+export const faultOf = ({ problem }: Pick<CloudflareConnection, "problem">) =>
   problem?.code === UNFINISHED ? null : problem;
 
 /**
@@ -83,20 +84,21 @@ export function signInLabel(
 ): string | null {
   const { state, oldWorkers } = connection;
   const problem = faultOf(connection);
-  if (needed || oldWorkers?.length) return gt("Sign in to Cloudflare again");
+  const useless = problem && !signInHelps(problem.code);
+  if (needed || (oldWorkers?.length && !useless)) {
+    return gt("Sign in to Cloudflare again");
+  }
   switch (state) {
     case "NOT_CONNECTED":
       return gt("Connect Cloudflare");
     case "SETUP_FAILED":
-      return gt("Continue the setup");
+      return useless ? null : gt("Continue the setup");
     case "DISCONNECTED":
       return gt("Connect again");
     case "UNREACHABLE":
-      // A new sign-in does not raise the limits of the Cloudflare plan.
-      return problem?.code === "CLOUDFLARE_DAILY_LIMIT"
-        ? null
-        : gt("Sign in to Cloudflare again");
+      return useless ? null : gt("Sign in to Cloudflare again");
     case "CONNECTED":
+      if (useless) return null;
       if (connection.updateAvailable || problem) return gt("Update");
       return connection.searchByMeaning ? null : gt("Allow search by meaning");
     default:
