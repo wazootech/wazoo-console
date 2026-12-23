@@ -26,7 +26,7 @@ export function StartEmptyButton({
   const lost = (listed ?? []).filter(
     (world) => world.storageLocation === "CLOUDFLARE",
   );
-  // The count can have worlds that the list leaves out, such as deleted ones.
+  // The count and the list come from two services, so they can differ.
   const unlisted = worldCount - lost.length;
   const namesMissing =
     !listed || listed.some(({ storageLocation }) => !storageLocation);
@@ -63,12 +63,9 @@ export function StartEmptyButton({
           <p className="text-sm">
             {namesMissing
               ? gt("Wazoo can't show the names of all these worlds now.")
-              : gt(
-                  "Not in your list of worlds, for example because you deleted them: {count}",
-                  {
-                    count: unlisted,
-                  },
-                )}
+              : gt("Not in your list of worlds: {count}", {
+                  count: unlisted,
+                })}
           </p>
         ) : null}
       </ConfirmDialog>
