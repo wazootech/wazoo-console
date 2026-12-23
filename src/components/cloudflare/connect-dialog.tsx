@@ -53,11 +53,28 @@ export function ConnectDialog({
                 </dd>
               </div>
               <div>
-                <dt className="font-medium">What Wazoo can access</dt>
+                <dt className="font-medium">What you allow</dt>
                 <dd className="text-muted-foreground">
-                  During the setup, what you allow on Cloudflare&apos;s page.
-                  That access ends with the setup. After that, Wazoo keeps only
-                  the key of the small Worker, to use your worlds.
+                  <ul className="list-disc space-y-1 pl-5">
+                    <li>
+                      Cloudflare will ask you to give Wazoo access to every
+                      Worker and every D1 database in the account you choose.
+                      Search indexes are optional.
+                    </li>
+                    <li>
+                      Wazoo only installs, updates or removes its own Worker,
+                      and creates its own database and search index. It
+                      doesn&apos;t touch anything else.
+                    </li>
+                    <li>
+                      Wazoo gives up this access right after the setup. If that
+                      can&apos;t be confirmed, we tell you where to remove it.
+                    </li>
+                    <li>
+                      After that, Wazoo keeps only the key of its own Worker, to
+                      use your worlds.
+                    </li>
+                  </ul>
                 </dd>
               </div>
               <div>

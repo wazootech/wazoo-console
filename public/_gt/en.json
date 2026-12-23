@@ -260,7 +260,7 @@
   "805fe7f0b74a8bb7": "Check again",
   "7be4af026f087204": "Before you go to Cloudflare",
   "c8dd28003d24dc6a": "Continue to Cloudflare",
-  "0430765f7aaf342e": {
+  "81e440556862f98d": {
     "t": "dl",
     "i": 1,
     "c": [
@@ -287,27 +287,52 @@
           {
             "t": "dt",
             "i": 6,
-            "c": "What Wazoo can access"
+            "c": "What you allow"
           },
           {
             "t": "dd",
             "i": 7,
-            "c": "During the setup, what you allow on Cloudflare's page. That access ends with the setup. After that, Wazoo keeps only the key of the small Worker, to use your worlds."
+            "c": {
+              "t": "ul",
+              "i": 8,
+              "c": [
+                {
+                  "t": "li",
+                  "i": 9,
+                  "c": "Cloudflare will ask you to give Wazoo access to every Worker and every D1 database in the account you choose. Search indexes are optional."
+                },
+                {
+                  "t": "li",
+                  "i": 10,
+                  "c": "Wazoo only installs, updates or removes its own Worker, and creates its own database and search index. It doesn't touch anything else."
+                },
+                {
+                  "t": "li",
+                  "i": 11,
+                  "c": "Wazoo gives up this access right after the setup. If that can't be confirmed, we tell you where to remove it."
+                },
+                {
+                  "t": "li",
+                  "i": 12,
+                  "c": "After that, Wazoo keeps only the key of its own Worker, to use your worlds."
+                }
+              ]
+            }
           }
         ]
       },
       {
         "t": "div",
-        "i": 8,
+        "i": 13,
         "c": [
           {
             "t": "dt",
-            "i": 9,
+            "i": 14,
             "c": "What it can cost"
           },
           {
             "t": "dd",
-            "i": 10,
+            "i": 15,
             "c": "Cloudflare may charge you for use beyond its free plan. Wazoo doesn't pay that bill."
           }
         ]

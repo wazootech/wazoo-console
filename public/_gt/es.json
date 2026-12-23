@@ -200,7 +200,7 @@
   "805fe7f0b74a8bb7": "Comprobar de nuevo",
   "7be4af026f087204": "Antes de ir a Cloudflare",
   "c8dd28003d24dc6a": "Continuar a Cloudflare",
-  "0430765f7aaf342e": {
+  "81e440556862f98d": {
     "t": "dl",
     "i": 1,
     "c": [
@@ -227,27 +227,52 @@
           {
             "t": "dt",
             "i": 6,
-            "c": "A qué puede acceder Wazoo"
+            "c": "Qué permites"
           },
           {
             "t": "dd",
             "i": 7,
-            "c": "Durante la configuración, a lo que permitas en la página de Cloudflare. Ese acceso termina con la configuración. Después, Wazoo solo conserva la clave del pequeño Worker para usar tus mundos."
+            "c": {
+              "t": "ul",
+              "i": 8,
+              "c": [
+                {
+                  "t": "li",
+                  "i": 9,
+                  "c": "Cloudflare te pedirá que des a Wazoo acceso a todos los Workers y todas las bases de datos D1 de la cuenta que elijas. Los índices de búsqueda son opcionales."
+                },
+                {
+                  "t": "li",
+                  "i": 10,
+                  "c": "Wazoo solo instala, actualiza o elimina su propio Worker, y crea su propia base de datos y su propio índice de búsqueda. No toca nada más."
+                },
+                {
+                  "t": "li",
+                  "i": 11,
+                  "c": "Wazoo renuncia a este acceso justo después de la configuración. Si no se puede confirmar, te decimos dónde retirarlo."
+                },
+                {
+                  "t": "li",
+                  "i": 12,
+                  "c": "Después, Wazoo solo conserva la clave de su propio Worker para usar tus mundos."
+                }
+              ]
+            }
           }
         ]
       },
       {
         "t": "div",
-        "i": 8,
+        "i": 13,
         "c": [
           {
             "t": "dt",
-            "i": 9,
+            "i": 14,
             "c": "Cuánto puede costar"
           },
           {
             "t": "dd",
-            "i": 10,
+            "i": 15,
             "c": "Cloudflare puede cobrarte por el uso que supere su plan gratuito. Wazoo no paga esa factura."
           }
         ]

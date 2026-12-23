@@ -28,6 +28,7 @@ test("connecting explains itself, then leaves for Cloudflare", async ({
     name: "Before you go to Cloudflare",
   });
   await expect(dialog).toContainText("A D1 database for your worlds");
+  await expect(dialog).toContainText("access to every Worker");
   await expect(dialog).toContainText("Cloudflare may charge you");
   await expectAccessible(page, "dialog[open]");
   await page.keyboard.press("Escape");
