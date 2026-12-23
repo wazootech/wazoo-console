@@ -133,8 +133,8 @@ export const finishCloudflareSignIn = (
   client: Client,
   body: { state: string; code: string },
 ) =>
-  request(client, { method: "post", path: "/finish", body }, (answer) =>
-    readConnection(answer)
-      ? { accessNotice: (answer as CloudflareProblem).accessNotice }
-      : undefined,
-  );
+  request(client, { method: "post", path: "/finish", body }, (answer) => {
+    const connection = readConnection(answer);
+    const { accessNotice } = (answer ?? {}) as Partial<CloudflareProblem>;
+    return connection && { connection, accessNotice };
+  });

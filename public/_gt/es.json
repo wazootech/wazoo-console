@@ -302,6 +302,7 @@
   "2d29c7cf19a7b74c": "La clave de Wazoo no se ha sustituido del todo: la clave antigua quizá aún funcione en los Workers siguientes. Vuelve a iniciar sesión en Cloudflare para terminar.",
   "0516fd78c27c32df": "Configurando tu cuenta de Cloudflare. Puede tardar más de un minuto. Mantén esta página abierta. Si se cierra, abre Configuración para ver cómo va.",
   "50239a5ed083c34e": "Tu cuenta de Cloudflare está conectada. Tus mundos nuevos se guardan allí.",
+  "ba08c912945c697a": "Tu cuenta de Wazoo tiene una conexión con Cloudflare que funciona, pero Wazoo no puede saber si este inicio de sesión la cambió. Mira en Configuración qué cuenta de Cloudflare está conectada.",
   "7d41f3da3e587700": "No diste acceso a Wazoo. No se cambió nada en Cloudflare.",
   "b29fa05b764eac5a": "Se ha agotado el límite de hoy de tu plan de Cloudflare. Espera hasta las 00:00 UTC o cambia a un plan de pago de Cloudflare.",
   "634885e7ab37c47b": "El Worker de Wazoo en tu cuenta de Cloudflare no responde. Un Worker nuevo puede tardar unos minutos. Si sigue así, vuelve a iniciar sesión en Cloudflare para repararlo.",

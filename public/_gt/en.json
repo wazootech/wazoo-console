@@ -362,6 +362,7 @@
   "2d29c7cf19a7b74c": "Wazoo's key is not fully replaced: the old key may still work in the Workers below. Sign in to Cloudflare again to finish.",
   "0516fd78c27c32df": "Setting up your Cloudflare account. This can take over a minute. Keep this page open. If it closes, open Settings to see how far the setup is.",
   "50239a5ed083c34e": "Your Cloudflare account is connected. Your new worlds are stored there.",
+  "ba08c912945c697a": "Your Wazoo account has a working Cloudflare connection, but Wazoo can't tell whether this sign-in changed it. Look in Settings to see which Cloudflare account is connected.",
   "7d41f3da3e587700": "You did not give Wazoo access. Nothing was changed in Cloudflare.",
   "b29fa05b764eac5a": "Your Cloudflare plan's limit for today is used up. Wait until 00:00 UTC, or move to a paid Cloudflare plan.",
   "634885e7ab37c47b": "The Wazoo Worker in your Cloudflare account doesn't answer. A new Worker can take a few minutes. If this goes on, sign in to Cloudflare again to repair it.",

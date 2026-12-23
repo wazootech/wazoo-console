@@ -44,14 +44,76 @@ test("Cloudflare access that may still exist is mentioned", async ({
   await page.goto(RETURN);
   await expect(page.getByText("account is connected")).toBeVisible();
   await expect(notice).toBeVisible();
-
   await expect(page.getByText(accessNotice)).toHaveCount(0);
   await expectAccessible(page, "main");
 
   finish.answer = failure(409, "CLOUDFLARE_NO_ACCOUNT", { accessNotice });
-  await page.reload();
+  await page.goto(RETURN);
   await expect(notice).toBeVisible();
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+});
+
+test("the code leaves the address before anything is sent", async ({
+  page,
+}) => {
+  const seen: string[] = [];
+  page.on("request", (request) => {
+    if (/\/(v1|api)\//.test(request.url())) seen.push(page.url());
+    expect(request.headers().referer ?? "").not.toContain("e2e-code");
+  });
+  const finish = await serve(page, "POST", "/finish", answerWith());
+  const response = await page.goto(RETURN);
+  expect(response?.headers()["referrer-policy"]).toBe("no-referrer");
+  await expect(page.getByText("account is connected")).toBeVisible();
+  expect(finish.sent).toHaveLength(1);
+  expect(seen.length).toBeGreaterThan(1);
+  expect(seen.filter((url) => url.includes("?"))).toEqual([]);
+  const state = await page.evaluate(() => JSON.stringify(history.state));
+  expect(state).not.toContain("e2e-code");
+
+  await page.getByRole("link", { name: "Cloudflare settings" }).click();
+  await expect(page).toHaveURL(/\/settings\//);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/cloudflare\/callback\/?$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Connect Cloudflare",
+  );
+  expect(finish.sent).toHaveLength(1);
+});
+
+test("a finished setup that does not work is not called connected", async ({
+  page,
+}) => {
+  const code = "CLOUDFLARE_DATABASE_CHANGED";
+  await serve(
+    page,
+    "POST",
+    "/finish",
+    answerWith({ state: "DATABASE_CHANGED", problem: problem(code) }),
+  );
+  await page.goto(RETURN);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("alert")).toContainText("has stopped using it");
+  await expect(main.getByText("account is connected")).toHaveCount(0);
+  await expect(
+    main.getByRole("link", { name: "Cloudflare settings" }),
+  ).toBeVisible();
+});
+
+test("an old sign-in does not claim a connection that works", async ({
+  page,
+}) => {
+  await serve(
+    page,
+    "POST",
+    "/finish",
+    failure(400, "CLOUDFLARE_SIGN_IN_INVALID"),
+  );
+  await serve(page, "GET", "", answerWith());
+  await page.goto(RETURN);
+  const status = page.getByRole("main").getByRole("status");
+  await expect(status).toContainText("can't tell whether this sign-in");
+  await expectAccessible(page, "main");
 });
 
 test("a page that was loaded again follows the running setup", async ({
@@ -77,7 +139,7 @@ test("a page that was loaded again follows the running setup", async ({
   await expect.poll(() => check.sent.length).toBeGreaterThan(0);
   check.answer = answerWith();
   await page.clock.runFor(5000);
-  await expect(status).toContainText("account is connected");
+  await expect(status).toContainText("a working Cloudflare connection");
 });
 
 test("a setup that failed after a lost answer can be continued", async ({

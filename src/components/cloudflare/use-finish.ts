@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import {
   finishCloudflareSignIn,
   type CloudflareAccount,
+  type CloudflareConnection,
   type CloudflareProblem,
 } from "@/lib/cloudflare/connection";
 import { isUnauthorizedError } from "@/lib/quota-error";
@@ -15,6 +16,8 @@ export type Outcome =
   /** The answer is unknown, so the connection itself has to tell. */
   | (CloudflareProblem & { kind: "check" })
   | { kind: "connected"; accessNotice?: string }
+  /** A connection works, but maybe not because of this sign-in. */
+  | { kind: "unsure"; accessNotice?: string }
   | { kind: "declined" }
   | (CloudflareProblem & { kind: "failed"; accounts?: CloudflareAccount[] });
 
@@ -38,6 +41,20 @@ function before({ state, code, error }: CallbackParams): Outcome {
   return { kind: "check", code: "CLOUDFLARE_SIGN_IN_INVALID" };
 }
 
+/** ended reads a setup that ran to its end. It can still not work. */
+function ended(
+  { state, problem }: CloudflareConnection,
+  accessNotice?: string,
+): Outcome {
+  if (state === "CONNECTED") return { kind: "connected", accessNotice };
+  const code = problem?.code ?? "";
+  return {
+    kind: state === "SETTING_UP" ? "check" : "failed",
+    code,
+    accessNotice,
+  };
+}
+
 /** useFinish sends the code from Cloudflare to the API, once per page load. */
 export function useFinish(params: CallbackParams): Outcome {
   const { client, logout } = useAuth();
@@ -51,7 +68,7 @@ export function useFinish(params: CallbackParams): Outcome {
     sent.current = true;
     void finishCloudflareSignIn(client, { state, code }).then((result) => {
       if (result.data) {
-        setOutcome({ kind: "connected", ...result.data });
+        setOutcome(ended(result.data.connection, result.data.accessNotice));
       } else if (isUnauthorizedError(result.error)) {
         logout();
       } else {

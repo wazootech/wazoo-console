@@ -1,4 +1,5 @@
 import { AppShell } from "@/components/app-shell";
+import { CleanAddress } from "@/components/cloudflare/clean-address";
 import { FinishConnection } from "@/components/cloudflare/finish-connection";
 
 type Param = string | string[] | undefined;
@@ -12,12 +13,15 @@ export default async function CloudflareCallbackPage({
 }) {
   const { state, code, error } = await searchParams;
   return (
-    <AppShell>
-      <FinishConnection
-        state={one(state)}
-        code={one(code)}
-        error={one(error)}
-      />
-    </AppShell>
+    <>
+      <CleanAddress />
+      <AppShell>
+        <FinishConnection
+          state={one(state)}
+          code={one(code)}
+          error={one(error)}
+        />
+      </AppShell>
+    </>
   );
 }

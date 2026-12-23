@@ -7,14 +7,17 @@ import type {
 import { OutcomeView, type KnownOutcome } from "./outcome-view";
 import { useCloudflare } from "./use-cloudflare";
 
-/** outcomeOf reads the end of a setup from the connection. */
+/**
+ * outcomeOf reads the end of a setup from the connection. One that works can
+ * be older than this sign-in, which may have expired or be another user's.
+ */
 function outcomeOf(
   { state, problem }: CloudflareConnection,
   { code, accessNotice }: CloudflareProblem,
 ): KnownOutcome {
   if (state === "SETTING_UP") return { kind: "finishing" };
   if (state === "CONNECTED" && !problem) {
-    return { kind: "connected", accessNotice };
+    return { kind: "unsure", accessNotice };
   }
   return { kind: "failed", code: problem?.code ?? code, accessNotice };
 }

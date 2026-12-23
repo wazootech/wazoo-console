@@ -46,6 +46,18 @@ export function OutcomeView({ outcome }: { outcome: KnownOutcome }) {
           <SettingsLink />
         </div>
       );
+    case "unsure":
+      return (
+        <div className="space-y-4">
+          <p role="status" className="text-sm">
+            {gt(
+              "Your Wazoo account has a working Cloudflare connection, but Wazoo can't tell whether this sign-in changed it. Look in Settings to see which Cloudflare account is connected.",
+            )}
+          </p>
+          {outcome.accessNotice ? <AccessNotice /> : null}
+          <SettingsLink />
+        </div>
+      );
     case "declined":
       return (
         <div className="space-y-4">
