@@ -34,5 +34,11 @@ export const people = Array.from(
   (_, index) => `person-${index}@journeys.test`,
 );
 
+/**
+ * Accounts from before this time can have 10 worlds, and later ones 1. It is in
+ * the future, so that journeys can use several worlds.
+ */
+export const WORLD_LIMIT_SINCE = "2100-01-01T00:00:00.000Z";
+
 /** The free plan's daily row budget here, so a test can reach it quickly. */
 export const FREE_DAILY_ROWS = 2_000;

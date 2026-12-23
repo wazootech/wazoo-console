@@ -1,13 +1,16 @@
 /**
  * Shared helpers for surfacing platform API errors consistently. The platform
  * API returns quota/limit errors (429) shaped as
- * `{ error: { code, message }, quota: { state, reason?, usagePercent? } }`;
+ * `{ error: { code, message }, quota: { state, reason?, usagePercent?, limitQuantity? } }`;
  * every surface that can hit one renders a QuotaErrorBanner, and non-quota
  * errors degrade to the generic message.
  */
 
 export interface QuotaError {
   usagePercent?: number;
+  reason?: string;
+  /** How many worlds the account can have; older APIs leave it out. */
+  limitQuantity?: number;
 }
 
 /**
@@ -63,9 +66,10 @@ export function isUnauthorizedError(err: unknown): boolean {
 /** Returns quota usage info when the error carries a quota payload, else null. */
 export function quotaErrorInfo(err: unknown): QuotaError | null {
   if (typeof err === "object" && err !== null && "error" in err) {
-    const body = err as { quota?: { usagePercent?: number } };
-    if (body.quota) {
-      return { usagePercent: body.quota.usagePercent };
+    const { quota } = err as { quota?: QuotaError };
+    if (quota) {
+      const { usagePercent, reason, limitQuantity } = quota;
+      return { usagePercent, reason, limitQuantity };
     }
   }
   return null;
