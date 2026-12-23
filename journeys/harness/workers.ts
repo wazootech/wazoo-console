@@ -72,6 +72,8 @@ export function serveWorldsApi(): Promise<Miniflare> {
       CORS_ORIGINS: urls.console,
       // Every test shares one address, which the per-client limit counts.
       RATE_LIMIT_RPM: "0",
+      // One for each of Playwright's workers, which share this one isolate.
+      SPARQL_MAX_CONCURRENT: "2",
     },
   };
   return serve("worlds-api", config, "index.js", urls.data, overrides, [
