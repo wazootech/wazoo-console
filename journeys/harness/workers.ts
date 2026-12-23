@@ -7,6 +7,7 @@ import {
 } from "wrangler";
 import {
   FREE_DAILY_ROWS,
+  WORLD_LIMIT_SINCE,
   portOf,
   root,
   urls,
@@ -96,6 +97,8 @@ export async function serveWazooApi(): Promise<Miniflare> {
       STRIPE_WEBHOOK_SECRET: secrets.stripeWebhookSecret,
       STRIPE_PRICE_ID: "price_journeys",
       PLAN_FREE_DAILY_ROW_WRITES: String(FREE_DAILY_ROWS),
+      NEW_ACCOUNT_MAX_WORLDS: "1",
+      WORLD_LIMIT_SINCE,
     },
   });
   const db = await mf.getD1Database("DB");
