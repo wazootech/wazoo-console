@@ -418,6 +418,8 @@
   "cb72a9c657b2d362": "Copies, which Wazoo doesn't use:",
   "149c2bc187a2f39e": "Sign in to Wazoo again",
   "c53b82eac5b658d9": "Open Workers & Pages (new tab)",
+  "e8eb08b991dd6bc8": "D1 database: {name}, if it was not deleted",
+  "2f611473c25753a1": "An empty D1 database whose name starts with wazoo-, if Wazoo made one after the loss",
   "07bc7ab7d6f5f4ef": "These stay in Cloudflare, where they can still cost you money:",
   "1fd70aeab1da3254": "You can delete them in the Cloudflare dashboard. If you delete the database, the worlds in it are lost.",
   "39eea5d5fe5cbb4e": "If you deleted the Wazoo database, you can restore it in Cloudflare within 7 days after it was deleted. Then check again.",

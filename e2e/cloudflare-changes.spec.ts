@@ -63,9 +63,12 @@ test("disconnecting says how to get lost worlds back", async ({ page }) => {
   await expect(dialog).toContainText(
     "restore the database in Cloudflare first",
   );
-  // The lost database may be gone, so it doesn't "stay in Cloudflare".
-  await expect(dialog).toContainText("Worker: wazoo-gateway");
-  await expect(dialog).not.toContainText("D1 database: wazoo-worlds");
+  await expect(dialog.getByRole("listitem")).toHaveText([
+    "D1 database: wazoo-worlds, if it was not deleted",
+    /^An empty D1 database whose name starts with wazoo-/,
+    "Worker: wazoo-gateway",
+    "Vectorize index: wazoo-vectors",
+  ]);
   await expectAccessible(page, "dialog[open]");
 });
 
@@ -164,6 +167,7 @@ test("deleting the account says what stays in Cloudflare", async ({ page }) => {
         confirmationToken: "e2e",
         message: "Confirm the deletion.",
         cloudflareConnection: connection({
+          ...lost,
           earlierAccounts: [
             {
               accountId: "b".repeat(32),
@@ -183,6 +187,10 @@ test("deleting the account says what stays in Cloudflare", async ({ page }) => {
   await page.getByRole("button", { name: "Delete account" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Worker: wazoo-gateway")).toBeVisible();
+  await expect(
+    page.getByText("wazoo-worlds, if it was not deleted (Ada's account)"),
+  ).toBeVisible();
+  await expect(page.getByText("starts with wazoo-, if Wazoo")).toBeVisible();
   await expect(
     page.getByText("D1 database: wazoo-worlds (Old account)"),
   ).toBeVisible();

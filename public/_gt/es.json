@@ -358,6 +358,8 @@
   "cb72a9c657b2d362": "Copias que Wazoo no usa:",
   "149c2bc187a2f39e": "Volver a iniciar sesión en Wazoo",
   "c53b82eac5b658d9": "Abrir Workers & Pages (pestaña nueva)",
+  "e8eb08b991dd6bc8": "Base de datos D1: {name}, si no se eliminó",
+  "2f611473c25753a1": "Una base de datos D1 vacía cuyo nombre empieza por wazoo-, si Wazoo creó una después de la pérdida",
   "07bc7ab7d6f5f4ef": "Esto permanece en Cloudflare, donde puede seguir generándote costes:",
   "1fd70aeab1da3254": "Puedes eliminarlo en el panel de Cloudflare. Si eliminas la base de datos, se pierden los mundos que contiene.",
   "39eea5d5fe5cbb4e": "Si eliminaste la base de datos de Wazoo, puedes restaurarla en Cloudflare en un plazo de 7 días desde su eliminación. Después, comprueba de nuevo.",
