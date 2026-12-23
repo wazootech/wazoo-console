@@ -8,9 +8,16 @@ interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
+  /** labelledBy is the id of the title, which screen readers say on opening. */
+  labelledBy?: string;
 }
 
-export function Dialog({ open, onOpenChange, children }: DialogProps) {
+export function Dialog({
+  open,
+  onOpenChange,
+  children,
+  labelledBy,
+}: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -26,6 +33,7 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
   return (
     <dialog
       ref={ref}
+      aria-labelledby={labelledBy}
       onClose={() => onOpenChange(false)}
       onClick={(e) => {
         if (e.target === ref.current) onOpenChange(false);

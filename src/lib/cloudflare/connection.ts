@@ -45,7 +45,7 @@ export interface CloudflareConnection {
 export interface CloudflareProblem {
   /** The API's error code, or an empty string when it did not send one. */
   code: string;
-  /** How to remove Wazoo's access, when Wazoo can't tell that it ended. */
+  /** Set when Wazoo can't tell that its access ended. AccessNotice says it. */
   accessNotice?: string;
 }
 
@@ -105,3 +105,25 @@ const readConnection = (body: unknown) =>
 /** getConnection reads the connection; the API checks it each time. */
 export const getConnection = (client: Client) =>
   request(client, { method: "get" }, readConnection);
+
+/** startCloudflareSignIn returns the page at Cloudflare to send the person to. */
+export const startCloudflareSignIn = (
+  client: Client,
+  options: { accountId?: string; replaceKey?: boolean },
+) =>
+  request(
+    client,
+    { method: "post", path: "/sign-in", body: options },
+    (body) => {
+      const url = (body as { url?: string } | undefined)?.url;
+      return url?.startsWith("https://") ? url : undefined;
+    },
+  );
+
+/** recheckCloudflare looks at the person's Cloudflare without a sign-in. */
+export const recheckCloudflare = (client: Client) =>
+  request(
+    client,
+    { method: "post", path: "/recheck", body: {} },
+    readConnection,
+  );
