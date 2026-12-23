@@ -7,7 +7,9 @@ import { sessionCookies } from "./session-cookies";
 async function createAtLimit(page: Page, limitQuantity?: number) {
   const baseURL = test.info().project.use.baseURL;
   if (!baseURL) throw new Error("baseURL is required for this spec");
-  await page.context().addCookies(sessionCookies(baseURL, "e2e-token"));
+  await page
+    .context()
+    .addCookies(sessionCookies(baseURL, "e2e-platform-token"));
   await page.route("**/api/auth/session", (route) =>
     route.fulfill({
       json: {
@@ -38,7 +40,11 @@ async function createAtLimit(page: Page, limitQuantity?: number) {
         }),
   );
   await page.goto("/worlds");
-  await page.getByRole("main").getByRole("button").last().click();
+  await page
+    .getByRole("button", {
+      name: /Create your first World|Crea tu primer mundo/,
+    })
+    .click();
   const dialog = page.getByRole("dialog");
   await dialog.locator("#displayName").fill("One more");
   await dialog.locator("button[type=submit]").click();
