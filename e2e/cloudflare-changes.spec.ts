@@ -45,6 +45,8 @@ test("disconnecting says what stays, and asks first", async ({ page }) => {
   await expect(
     cardOf(page).getByRole("button", { name: "Connect again" }),
   ).toBeVisible();
+  // The API does not say whether the database was lost before.
+  await expect(cardOf(page)).toContainText("was deleted, they are gone");
   expect(removal.sent).toHaveLength(1);
 });
 
@@ -63,10 +65,14 @@ test("disconnecting does not promise lost worlds back", async ({ page }) => {
   await expectAccessible(page, "dialog[open]");
 });
 
-// The API's list leaves deleted worlds out, but `worldCount` has them until
-// they are purged, and `lostWorlds` must be the same number.
+// `worldCount` and the list come from two services, so they can differ. The
+// API needs `worldCount` back as `lostWorlds`.
 for (const [name, other, text] of [
-  ["counts deleted worlds apart", world("mine", "WAZOO"), "deleted them: 2"],
+  [
+    "counts unlisted worlds apart",
+    world("mine", "WAZOO"),
+    "Not in your list of worlds: 2",
+  ],
   ["says when names are missing", world("old"), "can't show the names"],
 ] as const) {
   test(`starting empty ${name}`, async ({ page }) => {
@@ -81,7 +87,9 @@ for (const [name, other, text] of [
     await expect(dialog).toContainText("Worlds to give up: 3");
     await expect(dialog.getByRole("listitem")).toHaveText(["World one"]);
     await expect(dialog).toContainText(text);
-    await expect(dialog.getByText(/deleted them: 2|can't show/)).toHaveCount(1);
+    await expect(dialog.getByText(/list of worlds: 2|can't show/)).toHaveCount(
+      1,
+    );
     await dialog.getByRole("button", { name: "Give up the worlds" }).click();
     await expect.poll(() => start.sent).toEqual([{ lostWorlds: 3 }]);
   });

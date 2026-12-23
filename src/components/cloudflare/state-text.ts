@@ -59,7 +59,7 @@ export function stateText(
     case "DISCONNECTED":
       return worldCount > 0
         ? gt(
-            "Wazoo deleted nothing in Cloudflare. Connect the same account again to use the worlds stored there.",
+            "Wazoo deleted nothing in Cloudflare. Connect the same account again to use the worlds stored there. If the Wazoo database was deleted, they are gone.",
           )
         : gt("No worlds are stored there. You can connect any account.");
   }

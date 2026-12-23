@@ -202,7 +202,7 @@
   "4e49e9649704f745": "Wazoo no puede acceder ahora a tus mundos en Cloudflare.",
   "9367cbfbbe2922aa": "La base de datos de Wazoo se eliminó en tu cuenta de Cloudflare y los mundos que contenía se han perdido. Wazoo no tiene ninguna copia.",
   "8f645ee0293763d1": "Alguien cambió la base de datos de Wazoo en tu cuenta de Cloudflare, así que Wazoo ha dejado de usarla. Quita lo que se añadió o restaura la base de datos en Cloudflare. Después, vuelve a comprobarlo.",
-  "19ff205afa215ae2": "Wazoo no eliminó nada en Cloudflare. Vuelve a conectar la misma cuenta para usar los mundos guardados allí.",
+  "ce2f089d23141e79": "Wazoo no eliminó nada en Cloudflare. Vuelve a conectar la misma cuenta para usar los mundos guardados allí. Si se eliminó la base de datos de Wazoo, esos mundos se han perdido.",
   "0c2d00ad2207937f": "No hay mundos guardados allí. Puedes conectar cualquier cuenta.",
   "805fe7f0b74a8bb7": "Comprobar de nuevo",
   "7be4af026f087204": "Antes de ir a Cloudflare",
@@ -350,7 +350,7 @@
   "b3ae3d3468b846fd": "Renunciar a los mundos y empezar de cero",
   "f1e15d0639bebe0b": "Wazoo quita estos mundos de tu cuenta y usa una base de datos nueva y vacía. No se puede deshacer. Mundos a los que renuncias: {count}",
   "9ecb506de95a671b": "Wazoo no puede mostrar ahora los nombres de todos estos mundos.",
-  "f004733fdf5c5a69": "No están en tu lista de mundos, por ejemplo porque los eliminaste: {count}",
+  "ac1a3166ff656cf3": "No están en tu lista de mundos: {count}",
   "9f10af371c530121": "página de tokens",
   "9f577c9f65ec7f52": "Pasar a Pro",
   "9f9497c4f2ab8e3c": {
