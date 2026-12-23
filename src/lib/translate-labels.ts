@@ -95,9 +95,7 @@ export function translateExportFormatDescription(
     case "n-triples":
       return gt("Simple line-based triples format without graph qualifiers.");
     case "text":
-      return gt(
-        "Raw text chunk lines imported or inferred for full-text search.",
-      );
+      return gt("Imported text only. Other facts are left out.");
     default:
       return fmt.description;
   }
