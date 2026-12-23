@@ -138,3 +138,18 @@ export const finishCloudflareSignIn = (
     const { accessNotice } = (answer ?? {}) as Partial<CloudflareProblem>;
     return connection && { connection, accessNotice };
   });
+
+/** disconnectCloudflare deletes Wazoo's key, and nothing in Cloudflare. */
+export const disconnectCloudflare = (client: Client) =>
+  request(client, { method: "delete" }, readConnection);
+
+/**
+ * startCloudflareEmpty gives up the lost worlds. The API refuses when their
+ * number is not `lostWorlds`, the one that the person saw.
+ */
+export const startCloudflareEmpty = (client: Client, lostWorlds: number) =>
+  request(
+    client,
+    { method: "post", path: "/start-empty", body: { lostWorlds } },
+    readConnection,
+  );

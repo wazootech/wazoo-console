@@ -5,6 +5,7 @@ import type {
   CloudflareProblem,
 } from "@/lib/cloudflare/connection";
 import { OutcomeView, type KnownOutcome } from "./outcome-view";
+import { faultOf } from "./state-text";
 import { useCloudflare } from "./use-cloudflare";
 
 /**
@@ -12,9 +13,11 @@ import { useCloudflare } from "./use-cloudflare";
  * be older than this sign-in, which may have expired or be another user's.
  */
 function outcomeOf(
-  { state, problem }: CloudflareConnection,
+  connection: CloudflareConnection,
   { code, accessNotice }: CloudflareProblem,
 ): KnownOutcome {
+  const { state } = connection;
+  const problem = faultOf(connection);
   if (state === "SETTING_UP") return { kind: "finishing" };
   if (state === "CONNECTED" && !problem) {
     return { kind: "unsure", accessNotice };
