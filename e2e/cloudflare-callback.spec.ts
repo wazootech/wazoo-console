@@ -36,17 +36,21 @@ test("coming back finishes the setup once", async ({ page }) => {
 test("Cloudflare access that may still exist is mentioned", async ({
   page,
 }) => {
-  const accessNotice = "Remove Wazoo's access in your Cloudflare profile.";
+  const accessNotice = "The API's English text";
+  const notice = page.getByText("permission for every Worker and every D1");
   const finish = await serve(page, "POST", "/finish", {
     json: { ...answerWith().json, accessNotice },
   });
   await page.goto(RETURN);
   await expect(page.getByText("account is connected")).toBeVisible();
-  await expect(page.getByText(accessNotice)).toBeVisible();
+  await expect(notice).toBeVisible();
+
+  await expect(page.getByText(accessNotice)).toHaveCount(0);
+  await expectAccessible(page, "main");
 
   finish.answer = failure(409, "CLOUDFLARE_NO_ACCOUNT", { accessNotice });
   await page.reload();
-  await expect(page.getByText(accessNotice)).toBeVisible();
+  await expect(notice).toBeVisible();
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
 });
 
@@ -159,8 +163,11 @@ for (const [status, code, text, next] of [
 test.describe("in Spanish", () => {
   test.use({ locale: "es" });
   test("the page is translated", async ({ page }) => {
-    await serve(page, "POST", "/finish", answerWith());
+    await serve(page, "POST", "/finish", {
+      json: { ...answerWith().json, accessNotice: "The API's English text" },
+    });
     await page.goto(RETURN);
+    await expect(page.getByText("revoca Wazoo en Cloudflare")).toBeVisible();
     await expect(page.getByRole("main").getByRole("status")).toContainText(
       "Tu cuenta de Cloudflare está conectada",
     );

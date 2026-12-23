@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useGT } from "gt-next";
 import { Button } from "@/components/ui/button";
 import type { CloudflareAccount } from "@/lib/cloudflare/connection";
+import { AccessNotice } from "./access-notice";
 import { ProblemNotice } from "./problem-notice";
 import { useCloudflareSignIn } from "./use-cloudflare-sign-in";
 
@@ -34,7 +35,7 @@ export function AccountChoice({
           "You gave access to more than one Cloudflare account. Choose one, then sign in to Cloudflare once more.",
         )}
       </p>
-      {accessNotice ? <p className="text-sm">{accessNotice}</p> : null}
+      {accessNotice ? <AccessNotice /> : null}
       <fieldset className="space-y-2">
         <legend className="mb-2 text-sm font-medium">
           {gt("Where should Wazoo store your worlds?")}

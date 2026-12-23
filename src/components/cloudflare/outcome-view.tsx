@@ -3,6 +3,7 @@
 import { Loader2 } from "lucide-react";
 import { useGT } from "gt-next";
 import { Button } from "@/components/ui/button";
+import { AccessNotice } from "./access-notice";
 import { AccountChoice } from "./account-choice";
 import { ProblemNotice } from "./problem-notice";
 import { SettingsLink } from "./settings-link";
@@ -41,9 +42,7 @@ export function OutcomeView({ outcome }: { outcome: KnownOutcome }) {
               "Your Cloudflare account is connected. Your new worlds are stored there.",
             )}
           </p>
-          {outcome.accessNotice ? (
-            <p className="text-sm">{outcome.accessNotice}</p>
-          ) : null}
+          {outcome.accessNotice ? <AccessNotice /> : null}
           <SettingsLink />
         </div>
       );
