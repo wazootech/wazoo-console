@@ -51,6 +51,8 @@ export const GET = handleAuth({
     if (code && accountAnswerCodes.has(code)) {
       return seeOther("/sign-in/?error=unfinished");
     }
+    // The platform has no place left for a new account.
+    if (code === "ALPHA_FULL") return seeOther("/sign-in/?error=full");
 
     console.error("[AuthKit callback error]", error);
     // Anyone who follows the link sees the page, so the URL carries nothing

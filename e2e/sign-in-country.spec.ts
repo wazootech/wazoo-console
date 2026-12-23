@@ -66,8 +66,21 @@ test.describe("country for a new account", () => {
   });
 });
 
+test("a new person hears that the alpha is full", async ({ page }) => {
+  await page.goto("/sign-in/?error=full");
+  await expect(page.getByText(/^The alpha is full for now/)).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Use another account" }),
+  ).toBeVisible();
+});
+
 test.describe("in Spanish", () => {
   test.use({ locale: "es" });
+  test("says that the alpha is full", async ({ page }) => {
+    await page.goto("/sign-in/?error=full");
+    await expect(page.getByText(/^La alfa está completa/)).toBeVisible();
+  });
+
   test("names and sorts the countries", async ({ page }) => {
     await page.goto("/sign-in/?error=unfinished");
     await expect(page.locator("#country option")).toHaveText([

@@ -85,6 +85,16 @@ it.each(["AGE_GATE_REQUIRED", "COUNTRY_REQUIRED", "COUNTRY_NOT_AVAILABLE"])(
   },
 );
 
+it("says that the alpha is full, and starts no session", async () => {
+  platform.mockResolvedValue(
+    Response.json({ error: { code: "ALPHA_FULL" } }, { status: 400 }),
+  );
+  const res = await chooseThenReturn("US");
+  expect(res.status).toBe(303);
+  expect(res.headers.get("location")).toBe("/sign-in/?error=full");
+  expect(harness.cookies.has(getTokenCookieName())).toBe(false);
+});
+
 it("leaves the field out when the list cannot be read", async () => {
   platform.mockResolvedValue(new Response(null, { status: 404 }));
   expect(await getSignupCountries("en")).toBeNull();
