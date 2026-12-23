@@ -198,6 +198,70 @@
   "19ff205afa215ae2": "Wazoo no eliminó nada en Cloudflare. Vuelve a conectar la misma cuenta para usar los mundos guardados allí.",
   "0c2d00ad2207937f": "No hay mundos guardados allí. Puedes conectar cualquier cuenta.",
   "805fe7f0b74a8bb7": "Comprobar de nuevo",
+  "7be4af026f087204": "Antes de ir a Cloudflare",
+  "c8dd28003d24dc6a": "Continuar a Cloudflare",
+  "0430765f7aaf342e": {
+    "t": "dl",
+    "i": 1,
+    "c": [
+      {
+        "t": "div",
+        "i": 2,
+        "c": [
+          {
+            "t": "dt",
+            "i": 3,
+            "c": "Qué crea Wazoo"
+          },
+          {
+            "t": "dd",
+            "i": 4,
+            "c": "Una base de datos D1 para tus mundos, un pequeño Worker que lee y escribe en ella y un índice de Vectorize para la búsqueda por significado, si lo permites."
+          }
+        ]
+      },
+      {
+        "t": "div",
+        "i": 5,
+        "c": [
+          {
+            "t": "dt",
+            "i": 6,
+            "c": "A qué puede acceder Wazoo"
+          },
+          {
+            "t": "dd",
+            "i": 7,
+            "c": "Durante la configuración, a lo que permitas en la página de Cloudflare. Ese acceso termina con la configuración. Después, Wazoo solo conserva la clave del pequeño Worker para usar tus mundos."
+          }
+        ]
+      },
+      {
+        "t": "div",
+        "i": 8,
+        "c": [
+          {
+            "t": "dt",
+            "i": 9,
+            "c": "Cuánto puede costar"
+          },
+          {
+            "t": "dd",
+            "i": 10,
+            "c": "Cloudflare puede cobrarte por el uso que supere su plan gratuito. Wazoo no paga esa factura."
+          }
+        ]
+      }
+    ]
+  },
+  "2e4c188affa52360": "Volver a iniciar sesión en Cloudflare",
+  "ae8023b70f879954": "Conectar Cloudflare",
+  "83172c930a534e88": "Continuar la configuración",
+  "4755fb2ecd6e1724": "Volver a conectar",
+  "08f54865b364957d": "Actualizar",
+  "de1fdca9db3387c0": "Permitir la búsqueda por significado",
+  "0671cf5c735c5e05": "La búsqueda por significado también necesita tu propia clave de embeddings.",
+  "4f37716c03a47425": "Cómo añadir una clave de embeddings (pestaña nueva)",
   "017f3e7c0ebdb9c6": "Cuenta de Cloudflare",
   "dcba2c321bc2bba6": "Mundos guardados allí",
   "c53156247f9fc275": "Base de datos D1",
@@ -230,6 +294,7 @@
   "3b4d2ac3d02e8f5b": "Demasiados inicios de sesión. Vuelve a intentarlo dentro de una hora.",
   "f3aaff45f0e39668": "Tu sesión de Wazoo es anterior a esta función. Vuelve a iniciar sesión en Wazoo para cambiar tu conexión con Cloudflare.",
   "ca00a3204e18af28": "Algo salió mal. Inténtalo de nuevo en un minuto.",
+  "149c2bc187a2f39e": "Volver a iniciar sesión en Wazoo",
   "c53b82eac5b658d9": "Abrir Workers & Pages (pestaña nueva)",
   "9f10af371c530121": "página de tokens",
   "9f577c9f65ec7f52": "Pasar a Pro",

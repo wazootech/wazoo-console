@@ -258,6 +258,70 @@
   "19ff205afa215ae2": "Wazoo deleted nothing in Cloudflare. Connect the same account again to use the worlds stored there.",
   "0c2d00ad2207937f": "No worlds are stored there. You can connect any account.",
   "805fe7f0b74a8bb7": "Check again",
+  "7be4af026f087204": "Before you go to Cloudflare",
+  "c8dd28003d24dc6a": "Continue to Cloudflare",
+  "0430765f7aaf342e": {
+    "t": "dl",
+    "i": 1,
+    "c": [
+      {
+        "t": "div",
+        "i": 2,
+        "c": [
+          {
+            "t": "dt",
+            "i": 3,
+            "c": "What Wazoo creates"
+          },
+          {
+            "t": "dd",
+            "i": 4,
+            "c": "A D1 database for your worlds, a small Worker that passes data to and from it, and a Vectorize index for search by meaning, if you allow it."
+          }
+        ]
+      },
+      {
+        "t": "div",
+        "i": 5,
+        "c": [
+          {
+            "t": "dt",
+            "i": 6,
+            "c": "What Wazoo can access"
+          },
+          {
+            "t": "dd",
+            "i": 7,
+            "c": "During the setup, what you allow on Cloudflare's page. That access ends with the setup. After that, Wazoo keeps only the key of the small Worker, to use your worlds."
+          }
+        ]
+      },
+      {
+        "t": "div",
+        "i": 8,
+        "c": [
+          {
+            "t": "dt",
+            "i": 9,
+            "c": "What it can cost"
+          },
+          {
+            "t": "dd",
+            "i": 10,
+            "c": "Cloudflare may charge you for use beyond its free plan. Wazoo doesn't pay that bill."
+          }
+        ]
+      }
+    ]
+  },
+  "2e4c188affa52360": "Sign in to Cloudflare again",
+  "ae8023b70f879954": "Connect Cloudflare",
+  "83172c930a534e88": "Continue the setup",
+  "4755fb2ecd6e1724": "Connect again",
+  "08f54865b364957d": "Update",
+  "de1fdca9db3387c0": "Allow search by meaning",
+  "0671cf5c735c5e05": "Search by meaning also needs your own embedding key.",
+  "4f37716c03a47425": "How to add an embedding key (new tab)",
   "017f3e7c0ebdb9c6": "Cloudflare account",
   "dcba2c321bc2bba6": "Worlds stored there",
   "c53156247f9fc275": "D1 database",
@@ -290,6 +354,7 @@
   "3b4d2ac3d02e8f5b": "Too many sign-ins. Try again in an hour.",
   "f3aaff45f0e39668": "Your Wazoo session is older than this feature. Sign in to Wazoo again to change your Cloudflare connection.",
   "ca00a3204e18af28": "Something went wrong. Try again in a minute.",
+  "149c2bc187a2f39e": "Sign in to Wazoo again",
   "c53b82eac5b658d9": "Open Workers & Pages (new tab)",
   "c83fb5e64f34fb1a": "Overview",
   "a4d74c9df46c0cce": "SPARQL",

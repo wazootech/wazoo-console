@@ -32,6 +32,7 @@ done
 BASE_URL=http://localhost:3100 pnpm exec playwright test \
   e2e/a11y.spec.ts \
   e2e/callback-error.spec.ts \
+  e2e/cloudflare-connect.spec.ts \
   e2e/cloudflare-settings.spec.ts \
   e2e/console-security.spec.ts \
   e2e/create-world.spec.ts \

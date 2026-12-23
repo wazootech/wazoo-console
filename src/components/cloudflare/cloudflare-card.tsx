@@ -5,6 +5,7 @@ import { useGT } from "gt-next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConnectionActions } from "./connection-actions";
 import { ConnectionDetails } from "./connection-details";
 import { ConnectionNotices } from "./connection-notices";
 import { ProblemNotice } from "./problem-notice";
@@ -58,6 +59,11 @@ export function CloudflareCard() {
             {connection.state === "NOT_CONNECTED" ? null : (
               <ConnectionDetails connection={connection} />
             )}
+            <ConnectionActions
+              connection={connection}
+              checking={checking}
+              reload={reload}
+            />
           </>
         ) : (
           <>
