@@ -66,7 +66,7 @@ test("disconnecting does not promise lost worlds back", async ({ page }) => {
 // The API's list leaves deleted worlds out, but `worldCount` has them until
 // they are purged, and `lostWorlds` must be the same number.
 for (const [name, other, text] of [
-  ["counts deleted worlds apart", world("mine", "WAZOO"), "deleted: 2"],
+  ["counts deleted worlds apart", world("mine", "WAZOO"), "deleted them: 2"],
   ["says when names are missing", world("old"), "can't show the names"],
 ] as const) {
   test(`starting empty ${name}`, async ({ page }) => {
@@ -81,7 +81,7 @@ for (const [name, other, text] of [
     await expect(dialog).toContainText("Worlds to give up: 3");
     await expect(dialog.getByRole("listitem")).toHaveText(["World one"]);
     await expect(dialog).toContainText(text);
-    await expect(dialog.getByText(/deleted: 2|can't show/)).toHaveCount(1);
+    await expect(dialog.getByText(/deleted them: 2|can't show/)).toHaveCount(1);
     await dialog.getByRole("button", { name: "Give up the worlds" }).click();
     await expect.poll(() => start.sent).toEqual([{ lostWorlds: 3 }]);
   });
@@ -124,6 +124,24 @@ test("starting empty names the worlds, and asks again when they change", async (
   await confirm.click();
   await expect(cardOf(page)).toContainText("Your new worlds are stored");
   expect(start.sent).toEqual([{ lostWorlds: 1 }, { lostWorlds: 2 }]);
+});
+
+test("lost worlds that Wazoo still removes are only a note", async ({
+  page,
+}) => {
+  const code = "CLOUDFLARE_START_EMPTY_UNFINISHED";
+  await serve(page, "GET", "", answerWith({ problem: problem(code) }));
+  await page.goto("/settings");
+  await expect(cardOf(page)).toContainText("Wazoo removes them by itself");
+  await expect(cardOf(page).getByRole("alert")).toHaveCount(0);
+  await expect(
+    cardOf(page).getByRole("button", { name: "Update" }),
+  ).toHaveCount(0);
+
+  await page.goto("/cloudflare/callback");
+  const main = page.getByRole("main");
+  await expect(main).toContainText("a working Cloudflare connection");
+  await expect(main.getByRole("alert")).toHaveCount(0);
 });
 
 test("deleting the account says what stays in Cloudflare", async ({ page }) => {

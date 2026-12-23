@@ -26,8 +26,8 @@ export function StartEmptyButton({
   const lost = (listed ?? []).filter(
     (world) => world.storageLocation === "CLOUDFLARE",
   );
-  // The count has deleted worlds too, until they are purged. The list doesn't.
-  const deleted = worldCount - lost.length;
+  // The count can have worlds that the list leaves out, such as deleted ones.
+  const unlisted = worldCount - lost.length;
   const namesMissing =
     !listed || listed.some(({ storageLocation }) => !storageLocation);
   return (
@@ -59,13 +59,16 @@ export function StartEmptyButton({
             </li>
           ))}
         </ul>
-        {!worlds.loading && deleted > 0 ? (
+        {!worlds.loading && unlisted > 0 ? (
           <p className="text-sm">
             {namesMissing
               ? gt("Wazoo can't show the names of all these worlds now.")
-              : gt("Of these, worlds that you had already deleted: {count}", {
-                  count: deleted,
-                })}
+              : gt(
+                  "Not in your list of worlds, for example because you deleted them: {count}",
+                  {
+                    count: unlisted,
+                  },
+                )}
           </p>
         ) : null}
       </ConfirmDialog>
