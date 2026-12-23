@@ -95,6 +95,11 @@ export default function WorldsPage() {
                       <Badge variant={stateVariant[w.state] ?? "secondary"}>
                         {w.state}
                       </Badge>
+                      {w.storageLocation === "CLOUDFLARE" ? (
+                        <Badge variant="outline">
+                          {gt("Your Cloudflare account")}
+                        </Badge>
+                      ) : null}
                     </div>
                     <p className="text-sm text-muted-foreground truncate">
                       {w.id}
