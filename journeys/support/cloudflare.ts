@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { Database } from "../harness/cloudflare-account";
-import { call, sql } from "./control";
+import { call } from "./control";
 import { expect } from "./test";
 
 /** The Cloudflare account that a person signs in to. No other test uses it. */
@@ -47,11 +47,12 @@ export async function connect(
 
 /** inCloudflare returns what is in the person's Cloudflare account. */
 export const inCloudflare = (email: string) =>
-  call<{ databases: Database[]; openSignIns: number; workers: string[] }>(
-    "POST",
-    "/cloudflare-account",
-    { account: accountOf(email) },
-  );
+  call<{
+    databases: Database[];
+    openSignIns: number;
+    workers: string[];
+    calls: number;
+  }>("POST", "/cloudflare-account", { account: accountOf(email) });
 
 /** setDeleted deletes a database in Cloudflare, or restores it. */
 export const setDeleted = (email: string, uuid: string, deleted: boolean) =>
@@ -61,33 +62,25 @@ export const setDeleted = (email: string, uuid: string, deleted: boolean) =>
     deleted,
   });
 
-const COUNT = `SELECT (SELECT count(*) FROM quads WHERE world_id = ?1) AS facts,
-  (SELECT count(*) FROM chunks WHERE world_id = ?1) AS texts`;
-
-type Stored = { facts: number; texts: number };
-
-/** storedByWazoo counts what our own database has of a world. */
-export async function storedByWazoo(world: string) {
-  // The tables are made with the first world that needs them.
-  const tables = await sql(
-    "worlds-api",
-    "SELECT 1 FROM sqlite_master WHERE name IN ('quads', 'chunks')",
-  );
-  if (tables.length < 2) return { facts: 0, texts: 0 };
-  return (await sql<Stored>("worlds-api", COUNT, world))[0];
+/** disconnect ends the connection in the settings, and returns their card. */
+export async function disconnect(page: Page) {
+  const settings = await openCard(page);
+  await settings.getByRole("button", { name: "Disconnect" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Disconnect" })
+    .click();
+  await expect(
+    settings.getByText("Disconnected", { exact: true }),
+  ).toBeVisible();
+  return settings;
 }
 
-/** storedInCloudflare counts what the person's database has of a world. */
-export async function storedInCloudflare(
-  email: string,
-  uuid: string,
-  world: string,
-) {
-  const [counts] = await call<Stored[]>("POST", "/cloudflare-sql", {
-    account: accountOf(email),
-    uuid,
-    sql: COUNT,
-    params: [world],
-  });
-  return counts;
+/** decline signs in to Cloudflare, but doesn't let Wazoo in. */
+export async function decline(page: Page, email: string) {
+  await page.getByLabel("Account").fill(accountOf(email));
+  await page.getByRole("button", { name: "Decline" }).click();
+  await expect(
+    page.getByText("Nothing was changed in Cloudflare."),
+  ).toBeVisible();
 }

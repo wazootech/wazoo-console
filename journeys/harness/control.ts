@@ -3,7 +3,8 @@ import type { Miniflare } from "miniflare";
 import { dashboard, leaveCloudflare } from "./cloudflare.ts";
 import { signInPage } from "./cloudflare-sign-in.ts";
 import { people, portOf, urls, type ApiRepo } from "./config.ts";
-import { mocked, refused } from "./outbound.ts";
+import { mocked } from "./outbound.ts";
+import { refused } from "./refused.ts";
 import { secrets } from "./secrets.ts";
 import { cancelUrl, payCheckout, sendStripeEvent } from "./stripe.ts";
 

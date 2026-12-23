@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { Miniflare, type WorkerOptions } from "miniflare";
-import { fakeVectorize } from "./vectorize.ts";
+import { refuse } from "./refused.ts";
+import { VectorIndex } from "./vectorize.ts";
 
 export interface Database {
   uuid: string;
@@ -33,8 +34,11 @@ export class Account {
   readonly databases: Database[] = [];
   readonly scripts = new Map<string, Script>();
   readonly indexes = new Map<string, { description: string; on: string[] }>();
+  readonly vectors = new VectorIndex();
   /** The sign-ins that still work. Wazoo has to give each one up. */
   readonly tokens = new Set<string>();
+  /** How often Wazoo called the API for this account. */
+  calls = 0;
   private mf?: Miniflare;
   private shape = "";
   private last: Promise<unknown> = Promise.resolve();
@@ -85,7 +89,7 @@ export class Account {
   }
 
   private async start(): Promise<Miniflare> {
-    const workers = [this.peek(), fakeVectorize, ...this.uploaded()];
+    const workers = [this.peek(), this.vectors.binding(), ...this.uploaded()];
     const shape = JSON.stringify(workers);
     if (this.mf && shape === this.shape) return this.mf;
     if (this.mf) await this.mf.setOptions({ workers });
@@ -117,6 +121,8 @@ export class Account {
       return {
         name,
         compatibilityDate,
+        // It only has to answer Wazoo.
+        outboundService: refuse,
         modules: [{ type: "ESModule", path: main, contents: code }],
         bindings: Object.fromEntries(
           of("plain_text").map((b) => [b.name, b.text]),

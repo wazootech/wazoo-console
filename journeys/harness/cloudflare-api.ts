@@ -47,22 +47,31 @@ async function d1({ account, request, url, path }: Call): Answer {
 }
 
 async function vectorize({ account, request, path }: Call): Answer {
-  const [, , name, part, action] = path;
-  const body = (
-    request.method === "POST" ? await request.json() : {}
-  ) as Record<string, string>;
-  if (request.method === "POST" && !name) {
-    const { name: created, description } = body;
-    account.indexes.set(created, { description, on: [] });
-    return ok({ name: created });
+  const [version, kind, name, ...rest] = path;
+  if (version !== "v2" || kind !== "indexes") return null;
+  const call = [request.method, ...rest].join(" ");
+  if (!name) {
+    if (call !== "POST") return null;
+    const made = (await request.json()) as Record<string, string>;
+    account.indexes.set(made.name, { description: made.description, on: [] });
+    return ok({ name: made.name });
   }
   const index = account.indexes.get(name);
   if (!index) return no(404, 3000, "The index was not found");
-  if (!part) return ok({ name, description: index.description });
-  if (action === "create") index.on.push(body.propertyName);
-  return ok({
-    metadataIndexes: index.on.map((propertyName) => ({ propertyName })),
-  });
+  switch (call) {
+    case "GET":
+      return ok({ name, description: index.description });
+    case "GET metadata_index list": {
+      const metadataIndexes = index.on.map((one) => ({ propertyName: one }));
+      return ok({ metadataIndexes });
+    }
+    case "POST metadata_index create": {
+      const body = (await request.json()) as { propertyName: string };
+      index.on.push(body.propertyName);
+      return ok({ mutationId: "journeys" });
+    }
+  }
+  return null;
 }
 
 async function upload({ account, request }: Call, name: string): Answer {
@@ -82,26 +91,30 @@ async function upload({ account, request }: Call, name: string): Answer {
 
 async function workers(call: Call): Answer {
   const { account, request, path } = call;
-  const [kind, name, part] = path;
-  if (kind === "subdomain") return ok({ subdomain: account.subdomain });
-  if (request.method === "PUT") return upload(call, name);
+  const [kind, name, ...rest] = path;
+  const asked = [request.method, ...rest].join(" ");
+  if (kind === "subdomain") {
+    return asked === "GET" ? ok({ subdomain: account.subdomain }) : null;
+  }
+  if (kind !== "scripts") return null;
+  if (asked === "PUT") return upload(call, name);
   const script = account.scripts.get(name);
   if (!script) return no(404, 10007, "This Worker does not exist");
-  if (request.method === "DELETE") {
-    account.scripts.delete(name);
-    return ok(null);
+  switch (asked) {
+    case "DELETE":
+      account.scripts.delete(name);
+      return ok(null);
+    case "GET settings":
+      return ok({ tags: script.tags });
+    case "POST subdomain":
+      script.enabled = ((await request.json()) as { enabled: boolean }).enabled;
+      return ok({ enabled: script.enabled });
   }
-  if (part === "settings") return ok({ tags: script.tags });
-  if (part !== "subdomain") return null;
-  script.enabled = ((await request.json()) as { enabled: boolean }).enabled;
-  return ok({ enabled: script.enabled });
+  return null;
 }
 
-const PRODUCTS: Record<string, (call: Call) => Answer> = {
-  d1,
-  vectorize,
-  workers,
-};
+type Product = (call: Call) => Answer;
+const PRODUCTS: Record<string, Product> = { d1, vectorize, workers };
 
 /**
  * cloudflareApi answers the calls that wazoo-api makes with a person's sign-in.
@@ -113,6 +126,7 @@ export async function cloudflareApi(
   account: Account | undefined,
 ): Answer {
   if (!account) return no(403, 10000, "Authentication error");
+  account.calls++;
   const [, , , accounts, id, product, ...path] = url.pathname.split("/");
   if (accounts !== "accounts") return null;
   if (!id) return ok([{ id: account.id, name: account.name }], 1);

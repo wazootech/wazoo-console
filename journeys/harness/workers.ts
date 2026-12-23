@@ -16,7 +16,7 @@ import {
 } from "./config.ts";
 import { outbound } from "./outbound.ts";
 import { secrets } from "./secrets.ts";
-import { fakeVectorize } from "./vectorize.ts";
+import { ourVectors } from "./vectorize.ts";
 
 /** repoDir is where setup.ts put an API repository. */
 const repoDir = (repo: ApiRepo) => {
@@ -75,7 +75,7 @@ export function serveWorldsApi(): Promise<Miniflare> {
     },
   };
   return serve("worlds-api", config, "index.js", urls.data, overrides, [
-    fakeVectorize,
+    ourVectors.binding(),
   ]);
 }
 
