@@ -31,7 +31,8 @@ export async function submitWorkosLogin(page: Page, email: string) {
  */
 export async function openWorkosLogin(page: Page, country = "US") {
   const response = await page.request.post("/api/auth/sign-in/", {
-    headers: { Origin: urls.console },
+    // A kept connection can close just when the next test sends on it.
+    headers: { Origin: urls.console, Connection: "close" },
     data: { ageConfirmed: true, country },
   });
   const { url } = (await response.json()) as { url: string };

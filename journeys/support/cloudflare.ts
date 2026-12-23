@@ -16,7 +16,7 @@ export async function openCard(page: Page) {
 }
 
 /** goToCloudflare leaves the settings for Cloudflare's sign-in page. */
-export async function goToCloudflare(page: Page, button: string) {
+export async function goToCloudflare(page: Page, button: string | RegExp) {
   const settings = await openCard(page);
   await settings.getByRole("button", { name: button, exact: true }).click();
   await page.getByRole("button", { name: "Continue to Cloudflare" }).click();
@@ -36,7 +36,7 @@ export async function authorize(page: Page, email: string) {
 export async function connect(
   page: Page,
   email: string,
-  button = "Connect Cloudflare",
+  button: string | RegExp = "Connect Cloudflare",
 ) {
   await goToCloudflare(page, button);
   await authorize(page, email);
