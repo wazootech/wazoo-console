@@ -1,4 +1,6 @@
 {
+  "f10eece4d0c964a2": "Wazoo no longer uses these Workers. If they are still in Cloudflare, you can delete them there. Your worlds are in the database, not in the Workers.",
+  "ac0078d801528bae": "To have up to 10 worlds, connect your own Cloudflare account. New worlds are then stored there.",
   "55c30bdda0f880f7": "Worlds",
   "d050cc022a91e763": "Tokens",
   "4db1d1a896fd4779": "Docs",

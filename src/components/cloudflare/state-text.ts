@@ -95,6 +95,17 @@ export const unreplacedIn = ({
   state === "DISCONNECTED" ? [] : (oldWorkers ?? []);
 
 /**
+ * canDisconnect is also true after an attempt to connect again failed: it can
+ * have left a new key, which only disconnecting deletes.
+ */
+export const canDisconnect = (
+  connection: Pick<CloudflareConnection, "state" | "problem">,
+) =>
+  connection.state === "DISCONNECTED"
+    ? faultOf(connection) !== null
+    : connection.state !== "NOT_CONNECTED";
+
+/**
  * signInLabel says what a new sign-in to Cloudflare does now. It is null when
  * a sign-in does not help. `needed` is true when the API asked for one.
  */

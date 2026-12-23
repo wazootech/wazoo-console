@@ -156,6 +156,21 @@ for (const [name, changes, text, buttons] of [
     ["Connect again"],
   ],
   [
+    "a disconnected account with two Workers left",
+    { state: "DISCONNECTED", oldWorkers: ["wazoo-old", "wazoo-new"] },
+    "you can delete them there",
+    ["Connect again"],
+  ],
+  [
+    "a failed attempt to connect again",
+    {
+      state: "DISCONNECTED",
+      problem: problem("CLOUDFLARE_SETUP_INTERRUPTED"),
+    },
+    "Connect the same account again",
+    ["Connect again", "Disconnect"],
+  ],
+  [
     "a deleted database",
     { state: "DATABASE_LOST", problem: problem("CLOUDFLARE_DATABASE_LOST") },
     "within 7 days",
@@ -175,6 +190,15 @@ for (const [name, changes, text, buttons] of [
     }
     if (name === "a disconnected account") {
       await expect(card).not.toContainText("not fully replaced");
+      await expect(
+        card.getByRole("button", { name: "Disconnect" }),
+      ).toHaveCount(0);
+    }
+    if (name === "a disconnected account with two Workers left") {
+      await expect(card.getByRole("listitem")).toHaveText([
+        "wazoo-old",
+        "wazoo-new",
+      ]);
     }
     if (name === "a used up free plan") {
       await expect(card.getByRole("button", { name: "Sign in" })).toHaveCount(
@@ -194,5 +218,17 @@ test.describe("in Spanish", () => {
     await expect(page.getByRole("dialog")).toContainText(
       "Cloudflare puede cobrarte",
     );
+  });
+
+  test("the Workers left after disconnecting are translated", async ({
+    page,
+  }) => {
+    const changes = {
+      state: "DISCONNECTED",
+      oldWorkers: ["wazoo-old"],
+    } as const;
+    await serve(page, "GET", "", answerWith(changes));
+    await page.goto("/settings");
+    await expect(cardOf(page)).toContainText("Wazoo ya no usa estos Workers.");
   });
 });

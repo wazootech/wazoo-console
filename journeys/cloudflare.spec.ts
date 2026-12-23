@@ -236,6 +236,9 @@ test("a new account has one world from us, and more in its own Cloudflare", asyn
   await page.getByLabel("Display name").fill("One too many");
   await page.getByRole("button", { name: "Create", exact: true }).click();
   await expect(page.getByText(/Your account can have 1 world\./)).toBeVisible();
+  await expect(
+    page.getByText("To have up to 10 worlds, connect your own Cloudflare"),
+  ).toBeVisible();
 
   await connect(page, email);
   const [{ uuid }] = (await inCloudflare(email)).databases;
