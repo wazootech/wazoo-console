@@ -18,6 +18,10 @@ export function RemainingResources({
   const names = accounts.flatMap(({ accountId, accountName, resources }) =>
     [
       [gt("D1 database"), resources?.databaseName],
+      ...(resources?.unusedDatabaseNames ?? []).map((name) => [
+        gt("D1 database"),
+        name,
+      ]),
       ...(resources?.workerNames ?? []).map((name) => [gt("Worker"), name]),
       [gt("Vectorize index"), resources?.indexName],
     ]

@@ -15,7 +15,7 @@ export type Outcome =
   | { kind: "finishing" }
   /** The answer is unknown, so the connection itself has to tell. */
   | (CloudflareProblem & { kind: "check" })
-  | { kind: "connected"; accessNotice?: string }
+  | { kind: "connected"; accessNotice?: string; databaseRestored?: boolean }
   /** A connection works, but maybe not because of this sign-in. */
   | { kind: "unsure"; accessNotice?: string }
   | { kind: "declined" }
@@ -45,8 +45,10 @@ function before({ state, code, error }: CallbackParams): Outcome {
 function ended(
   { state, problem }: CloudflareConnection,
   accessNotice?: string,
+  databaseRestored?: boolean,
 ): Outcome {
-  if (state === "CONNECTED") return { kind: "connected", accessNotice };
+  if (state === "CONNECTED")
+    return { kind: "connected", accessNotice, databaseRestored };
   const code = problem?.code ?? "";
   return {
     kind: state === "SETTING_UP" ? "check" : "failed",
@@ -68,7 +70,8 @@ export function useFinish(params: CallbackParams): Outcome {
     sent.current = true;
     void finishCloudflareSignIn(client, { state, code }).then((result) => {
       if (result.data) {
-        setOutcome(ended(result.data.connection, result.data.accessNotice));
+        const { connection, accessNotice, databaseRestored } = result.data;
+        setOutcome(ended(connection, accessNotice, databaseRestored));
       } else if (isUnauthorizedError(result.error)) {
         logout();
       } else {

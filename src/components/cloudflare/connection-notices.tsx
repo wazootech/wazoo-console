@@ -17,6 +17,7 @@ export function ConnectionNotices({
     connection;
   const lostId =
     connection.state === "DATABASE_LOST" && connection.resources?.databaseId;
+  const unused = connection.resources?.unusedDatabaseNames;
   const gt = useGT();
   const locale = useLocale();
   const fault = faultOf({ problem });
@@ -45,6 +46,14 @@ export function ConnectionNotices({
             "Some of the lost worlds may still be in your list. Wazoo removes them by itself within a few hours.",
           )}
         </p>
+      ) : null}
+      {unused?.length ? (
+        <Notice
+          text={gt(
+            "Wazoo made these empty databases and doesn't use them. You can delete them in Cloudflare:",
+          )}
+          names={unused}
+        />
       ) : null}
       {databaseObjects?.length ? (
         <Notice

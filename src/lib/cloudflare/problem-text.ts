@@ -51,7 +51,7 @@ export function problemText(
       );
     case "CLOUDFLARE_DATABASE_LOST":
       return gt(
-        "The Wazoo database was deleted or emptied in Cloudflare. A deleted one can be restored there within 7 days after it was deleted. Restore it, then connect Cloudflare again. If you start empty instead, you give up its worlds for good.",
+        "The Wazoo database was deleted or emptied in Cloudflare. Restore it there, under any name, then connect Cloudflare again. A deleted one can be restored within 7 days after it was deleted. If you start empty instead, you give up its worlds for good.",
       );
     case "CLOUDFLARE_SIGN_IN_INVALID":
       return gt("This sign-in expired or was already used. Start again.");
@@ -101,6 +101,10 @@ export function problemText(
       );
     case "CLOUDFLARE_SIGN_IN_NEEDED":
       return gt("Wazoo needs a new sign-in to Cloudflare for this.");
+    case "CLOUDFLARE_LOOK_NEEDED":
+      return gt(
+        "Connect Cloudflare again first, so that Wazoo can look for the old database once more. Then start empty within 15 minutes.",
+      );
     case "CLOUDFLARE_LOST_WORLDS_CHANGED":
       return gt("The number of lost worlds has changed. Check it again.");
     case "CLOUDFLARE_DATABASE_NOT_LOST":

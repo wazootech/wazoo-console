@@ -51,7 +51,7 @@ export function stateText(
       return gt("Wazoo can't reach your worlds in Cloudflare now.");
     case "DATABASE_LOST":
       return gt(
-        "The Wazoo database was deleted or emptied in Cloudflare. A deleted one can be restored there within 7 days after it was deleted. Restore it, then connect Cloudflare again. If you start empty instead, you give up its worlds for good.",
+        "The Wazoo database was deleted or emptied in Cloudflare. Restore it there, under any name, then connect Cloudflare again. A deleted one can be restored within 7 days after it was deleted. If you start empty instead, you give up its worlds for good.",
       );
     case "DATABASE_CHANGED":
       return gt(

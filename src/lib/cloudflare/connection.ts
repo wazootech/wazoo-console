@@ -17,6 +17,8 @@ export interface CloudflareResources {
   databaseName: string | null;
   /** What restoring a deleted database needs. Missing in older answers. */
   databaseId?: string | null;
+  /** Empty databases that Wazoo made while the real one was gone. */
+  unusedDatabaseNames?: string[];
   workerNames: string[];
   indexName: string | null;
 }
@@ -139,8 +141,12 @@ export const finishCloudflareSignIn = (
 ) =>
   request(client, { method: "post", path: "/finish", body }, (answer) => {
     const connection = readConnection(answer);
-    const { accessNotice } = (answer ?? {}) as Partial<CloudflareProblem>;
-    return connection && { connection, accessNotice };
+    const { accessNotice, databaseRestored } = (answer ?? {}) as {
+      accessNotice?: string;
+      /** Wazoo found the deleted database again, with its worlds. */
+      databaseRestored?: boolean;
+    };
+    return connection && { connection, accessNotice, databaseRestored };
   });
 
 /** disconnectCloudflare deletes Wazoo's key, and nothing in Cloudflare. */

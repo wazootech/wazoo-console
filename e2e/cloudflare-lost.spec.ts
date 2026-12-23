@@ -6,6 +6,7 @@ import {
   connection,
   DATABASE_ID,
   expectAccessible,
+  failure,
   problem,
   serve,
   SIGN_IN_URL,
@@ -88,6 +89,57 @@ for (const state of ["CONNECTED", "DISCONNECTED"] as const) {
     await expectAccessible(page, CARD);
   });
 }
+
+test("starting empty asks for a new look first", async ({ page }) => {
+  await serve(page, "GET", "", answerWith(lost));
+  const old = failure(409, "CLOUDFLARE_LOOK_NEEDED");
+  await serve(page, "POST", "/start-empty", old);
+  const leave = await serve(page, "POST", "/sign-in", {
+    json: { url: SIGN_IN_URL },
+  });
+  await page.goto("/settings");
+  await cardOf(page).getByRole("button", { name: "Start empty" }).click();
+  const dialog = page.getByRole("dialog", { name: "Give up the lost" });
+  await dialog.getByRole("button", { name: "Give up the worlds" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("within 15 minutes");
+  await expectAccessible(page, "dialog[open]");
+  await dialog
+    .getByRole("button", { name: "Connect Cloudflare again" })
+    .click();
+  await expect.poll(() => leave.sent).toHaveLength(1);
+});
+
+for (const databaseRestored of [true, false]) {
+  test(`a sign-in says whether the old database is back: ${databaseRestored}`, async ({
+    page,
+  }) => {
+    await serve(page, "GET", "", answerWith());
+    await serve(page, "POST", "/finish", {
+      json: { ...answerWith().json, databaseRestored },
+    });
+    await page.goto("/cloudflare/callback?state=e2e-state&code=e2e-code");
+    const main = page.getByRole("main");
+    await expect(main).toContainText("Your Cloudflare account is connected");
+    await expect(main.getByText("found your old database")).toHaveCount(
+      databaseRestored ? 1 : 0,
+    );
+  });
+}
+
+test("databases that Wazoo doesn't use are named", async ({ page }) => {
+  const { resources } = connection();
+  if (!resources) throw new Error("the stand-in has no resources");
+  const unusedDatabaseNames = ["wazoo-unused"];
+  const changes = { resources: { ...resources, unusedDatabaseNames } };
+  await serve(page, "GET", "", answerWith(changes));
+  await page.goto("/settings");
+  await expect(cardOf(page)).toContainText("You can delete them in Cloudflare");
+  await expect(cardOf(page).getByText("wazoo-unused").first()).toBeVisible();
+  await cardOf(page).getByRole("button", { name: "Disconnect" }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "D1 database: wazoo-unused",
+  );
+});
 
 test("without an ID there is no command", async ({ page }) => {
   const { resources } = connection();

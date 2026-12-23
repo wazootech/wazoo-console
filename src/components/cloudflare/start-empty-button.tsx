@@ -10,6 +10,8 @@ import {
 import { useApiQuery } from "@/lib/use-api-query";
 import { listWorldIdentities } from "@/lib/world-identity";
 import { ConfirmDialog } from "./confirm-dialog";
+import { ProblemNotice } from "./problem-notice";
+import { useCloudflareSignIn } from "./use-cloudflare-sign-in";
 
 /** StartEmptyButton gives up the lost worlds, after a confirmation. */
 export function StartEmptyButton({
@@ -45,6 +47,7 @@ export function StartEmptyButton({
           worlds.reload();
           reload();
         }}
+        remedy={{ CLOUDFLARE_LOOK_NEEDED: <ConnectAgain /> }}
       >
         <p className="text-sm">
           {gt(
@@ -74,6 +77,19 @@ export function StartEmptyButton({
           </p>
         ) : null}
       </ConfirmDialog>
+    </>
+  );
+}
+
+function ConnectAgain() {
+  const gt = useGT();
+  const { leave, leaving, problem } = useCloudflareSignIn();
+  return (
+    <>
+      {problem ? <ProblemNotice problem={problem} /> : null}
+      <Button onClick={() => leave({})} disabled={leaving}>
+        {gt("Connect Cloudflare again")}
+      </Button>
     </>
   );
 }
