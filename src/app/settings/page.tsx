@@ -1,6 +1,7 @@
 "use client";
 
 import { AppShell } from "@/components/app-shell";
+import { CloudflareCard } from "@/components/cloudflare/cloudflare-card";
 import { PlanCard } from "@/components/plan-card";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -52,6 +53,7 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
         <PlanCard />
+        <CloudflareCard />
         <Card>
           <CardHeader>
             <CardTitle className="text-sm">{gt("API Status")}</CardTitle>
