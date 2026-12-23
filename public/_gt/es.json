@@ -359,6 +359,7 @@
   "1fd70aeab1da3254": "Puedes eliminarlo en el panel de Cloudflare. Si eliminas la base de datos, se pierden los mundos que contiene.",
   "fa26c1f141b330a9": "Para restaurar una base de datos eliminada, ejecuta esto en tu terminal:",
   "5c95431f4ff068ad": "Copiar el comando",
+  "3470126c7a5e94d0": "Si la base de datos sigue en tu cuenta de Cloudflare, se vació, no se eliminó, y este comando no cambia nada. Restáurala con Time Travel en Cloudflare y no la elimines.",
   "0863fbd16d40cb63": "Configuración de Cloudflare",
   "92e5c9c36e046033": "Empezar de cero",
   "ee4a3a49a0fdcade": "¿Renunciar a los mundos perdidos?",

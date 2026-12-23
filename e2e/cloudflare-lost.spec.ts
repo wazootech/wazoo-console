@@ -35,6 +35,7 @@ test("a lost database can be restored before starting empty", async ({
   const card = cardOf(page);
   await expect(card).toContainText("deleted or emptied in Cloudflare");
   await expect(card.getByText(COMMAND)).toBeVisible();
+  await expect(card).toContainText("Restore it with Time Travel");
   await expectAccessible(page, CARD);
   await card.getByRole("button", { name: "Copy the command" }).click();
   await expect(card.getByText("Copied to clipboard")).toBeAttached();
@@ -164,6 +165,7 @@ test.describe("in Spanish", () => {
     const card = cardOf(page);
     await expect(card).toContainText("en un plazo de 7 días");
     await expect(card.getByText(COMMAND)).toBeVisible();
+    await expect(card).toContainText("Restáurala con Time Travel");
     await expect(
       card.getByRole("button", { name: "Volver a conectar Cloudflare" }),
     ).toBeVisible();

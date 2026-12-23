@@ -16,6 +16,11 @@ export function RestoreCommand({ databaseId }: { databaseId: string }) {
         </code>
         <CopyButton text={command} label={gt("Copy the command")} />
       </div>
+      <p className="text-muted-foreground">
+        {gt(
+          "If the database is still in your Cloudflare account, it was emptied, not deleted, and this command changes nothing. Restore it with Time Travel in Cloudflare instead, and don't delete it.",
+        )}
+      </p>
     </div>
   );
 }

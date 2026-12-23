@@ -419,6 +419,7 @@
   "1fd70aeab1da3254": "You can delete them in the Cloudflare dashboard. If you delete the database, the worlds in it are lost.",
   "fa26c1f141b330a9": "To restore a deleted database, run this in your terminal:",
   "5c95431f4ff068ad": "Copy the command",
+  "3470126c7a5e94d0": "If the database is still in your Cloudflare account, it was emptied, not deleted, and this command changes nothing. Restore it with Time Travel in Cloudflare instead, and don't delete it.",
   "0863fbd16d40cb63": "Cloudflare settings",
   "92e5c9c36e046033": "Start empty",
   "ee4a3a49a0fdcade": "Give up the lost worlds?",
