@@ -12,11 +12,12 @@ const routes = {
   ],
   POST: [
     /^\/v1\/users\/me\/billing\/(?:checkout|portal)$/,
-    /^\/v1\/users\/me\/cloudflare\/(?:sign-in|recheck|finish)$/,
+    /^\/v1\/users\/me\/cloudflare\/(?:sign-in|recheck|finish|start-empty)$/,
     /^\/v1\/auth\/api-tokens$/,
     /^\/v1\/worlds(?:\/[^/]+\/auth\/tokens)?$/,
   ],
   DELETE: [
+    /^\/v1\/users\/me\/cloudflare$/,
     /^\/v1\/auth\/api-tokens\/[^/]+$/,
     /^\/v1\/worlds\/[^/]+(?:\/auth\/tokens\/[^/]+)?$/,
   ],

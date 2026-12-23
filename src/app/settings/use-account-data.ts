@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
+import type { CloudflareConnection } from "@/lib/cloudflare/connection";
 
 export interface DeletionInitiated {
   deletion: { uid: string; expiresAt: string };
   confirmationToken: string;
   message: string;
+  /** The person's own Cloudflare. Older APIs do not send it. */
+  cloudflareConnection?: CloudflareConnection | null;
 }
 
 export function useAccountData() {

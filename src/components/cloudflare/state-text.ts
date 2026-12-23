@@ -65,6 +65,13 @@ export function stateText(
   }
 }
 
+/** UNFINISHED is not a fault: Wazoo ends a "start empty" by itself. */
+export const UNFINISHED = "CLOUDFLARE_START_EMPTY_UNFINISHED";
+
+/** faultOf is the problem that the person has to know or act on, if any. */
+export const faultOf = ({ problem }: CloudflareConnection) =>
+  problem?.code === UNFINISHED ? null : problem;
+
 /**
  * signInLabel says what a new sign-in to Cloudflare does now. It is null when
  * a sign-in does not help. `needed` is true when the API asked for one.
@@ -74,7 +81,8 @@ export function signInLabel(
   connection: CloudflareConnection,
   needed: boolean,
 ): string | null {
-  const { state, problem, oldWorkers } = connection;
+  const { state, oldWorkers } = connection;
+  const problem = faultOf(connection);
   if (needed || oldWorkers?.length) return gt("Sign in to Cloudflare again");
   switch (state) {
     case "NOT_CONNECTED":

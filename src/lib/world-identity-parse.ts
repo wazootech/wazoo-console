@@ -6,6 +6,8 @@ export interface WorldIdentity {
   region: string;
   state: WorldState;
   backend: string;
+  /** Whose Cloudflare account holds the world. Older APIs do not say. */
+  storageLocation?: "WAZOO" | "CLOUDFLARE";
   createTime?: string;
   updateTime?: string;
 }
@@ -60,6 +62,10 @@ function readWorld(value: unknown): WorldIdentity | null {
     state: value.state,
     backend: typeof value.backend === "string" ? value.backend : "—",
   };
+  const { storageLocation } = value;
+  if (storageLocation === "WAZOO" || storageLocation === "CLOUDFLARE") {
+    world.storageLocation = storageLocation;
+  }
   if (typeof value.createTime === "string") world.createTime = value.createTime;
   if (typeof value.updateTime === "string") world.updateTime = value.updateTime;
   return world;

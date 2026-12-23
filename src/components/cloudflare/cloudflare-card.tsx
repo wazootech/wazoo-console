@@ -9,7 +9,7 @@ import { ConnectionActions } from "./connection-actions";
 import { ConnectionDetails } from "./connection-details";
 import { ConnectionNotices } from "./connection-notices";
 import { ProblemNotice } from "./problem-notice";
-import { stateLabel, stateText } from "./state-text";
+import { faultOf, stateLabel, stateText } from "./state-text";
 import { useCloudflare } from "./use-cloudflare";
 
 /** The text of these states already says what the problem is. */
@@ -22,6 +22,7 @@ const explained = ["DATABASE_LOST", "DATABASE_CHANGED"];
 export function CloudflareCard() {
   const gt = useGT();
   const { connection, cannotCheck, checking, reload } = useCloudflare();
+  const fault = connection && faultOf(connection);
   if (!connection && !cannotCheck) return null;
 
   return (
@@ -52,8 +53,8 @@ export function CloudflareCard() {
               ) : null}
               {stateText(gt, connection)}
             </p>
-            {connection.problem && !explained.includes(connection.state) ? (
-              <ProblemNotice problem={{ code: connection.problem.code }} />
+            {fault && !explained.includes(connection.state) ? (
+              <ProblemNotice problem={{ code: fault.code }} />
             ) : null}
             <ConnectionNotices connection={connection} />
             {connection.state === "NOT_CONNECTED" ? null : (

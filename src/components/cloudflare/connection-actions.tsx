@@ -5,7 +5,9 @@ import { useGT } from "gt-next";
 import { Button } from "@/components/ui/button";
 import type { CloudflareConnection } from "@/lib/cloudflare/connection";
 import { ConnectDialog } from "./connect-dialog";
+import { DisconnectButton } from "./disconnect-button";
 import { ProblemNotice } from "./problem-notice";
+import { StartEmptyButton } from "./start-empty-button";
 import { signInLabel } from "./state-text";
 import { canRecheck, useRecheck } from "./use-recheck";
 
@@ -57,6 +59,12 @@ export function ConnectionActions({
           >
             {gt("Check again")}
           </Button>
+        ) : null}
+        {state === "DATABASE_LOST" ? (
+          <StartEmptyButton connection={connection} reload={reload} />
+        ) : null}
+        {state !== "NOT_CONNECTED" && state !== "DISCONNECTED" ? (
+          <DisconnectButton connection={connection} reload={reload} />
         ) : null}
       </div>
       <ConnectDialog
