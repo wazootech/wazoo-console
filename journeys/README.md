@@ -58,11 +58,9 @@ Databases are local D1, empty at each start. All credentials are made up at
 startup. A Worker that calls any other host is refused, and the test fails, so
 nothing here can reach production.
 
-Five settings differ from production:
+Four settings differ from production:
 
 - worlds-api's per-client rate limit is off, because all tests share one address.
-- worlds-api runs two SPARQL requests at once instead of one, because two tests
-  run at once and share one instance.
 - The free plan's daily budget is 2,000 rows, so that a test can use it up.
 - Anyone can connect a Cloudflare account.
 - Only accounts made from 2100 on have the limit of one world. A journey about
