@@ -63,8 +63,8 @@ Four settings differ from production:
 - worlds-api's per-client rate limit is off, because all tests share one address.
 - The free plan's daily budget is 2,000 rows, so that a test can use it up.
 - Anyone can connect a Cloudflare account.
-- Only accounts made from 2100 on have the limit of one world. A journey about
-  that limit changes when its account was made.
+- Accounts can have 10 worlds, unless a test moves the account's start past
+  `WORLD_LIMIT_SINCE`.
 
 ## Known bugs
 

@@ -7,7 +7,7 @@ import {
 } from "wrangler";
 import {
   FREE_DAILY_ROWS,
-  NEW_ACCOUNTS_SINCE,
+  WORLD_LIMIT_SINCE,
   portOf,
   root,
   urls,
@@ -99,8 +99,9 @@ export async function serveWazooApi(): Promise<Miniflare> {
       CLOUDFLARE_CONNECT_ENABLED: "true",
       CLOUDFLARE_OAUTH_CLIENT_ID: secrets.cloudflareClientId,
       CLOUDFLARE_OAUTH_CLIENT_SECRET: secrets.cloudflareClientSecret,
-      WORLD_LIMIT_SINCE: NEW_ACCOUNTS_SINCE,
       PLAN_FREE_DAILY_ROW_WRITES: String(FREE_DAILY_ROWS),
+      NEW_ACCOUNT_MAX_WORLDS: "1",
+      WORLD_LIMIT_SINCE,
     },
   });
   const db = await mf.getD1Database("DB");
