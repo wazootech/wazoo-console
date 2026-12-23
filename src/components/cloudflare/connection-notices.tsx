@@ -21,7 +21,7 @@ export function ConnectionNotices({
       {oldWorkers?.length ? (
         <Notice
           text={gt(
-            "Wazoo's key is not fully replaced: the old key still works in the Workers below. Sign in to Cloudflare again to finish, or delete them in the Cloudflare dashboard and check again.",
+            "Wazoo's key is not fully replaced: the old key may still work in the Workers below. Sign in to Cloudflare again to finish.",
           )}
           names={oldWorkers}
         />

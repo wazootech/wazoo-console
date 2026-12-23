@@ -265,7 +265,7 @@
   "cbfab84097a2d2dc": "Worker",
   "4d2d094eb317e00c": "Vectorize index",
   "d198de74c749495d": "Added to the database, and not by Wazoo:",
-  "61f58cddf26aecd3": "Wazoo's key is not fully replaced: the old key still works in the Workers below. Sign in to Cloudflare again to finish, or delete them in the Cloudflare dashboard and check again.",
+  "2d29c7cf19a7b74c": "Wazoo's key is not fully replaced: the old key may still work in the Workers below. Sign in to Cloudflare again to finish.",
   "b29fa05b764eac5a": "Your Cloudflare plan's limit for today is used up. Wait until 00:00 UTC, or move to a paid Cloudflare plan.",
   "634885e7ab37c47b": "The Wazoo Worker in your Cloudflare account doesn't answer. A new Worker can take a few minutes. If this goes on, sign in to Cloudflare again to repair it.",
   "590d8799a4a9892d": "The Wazoo Worker in your Cloudflare account refuses Wazoo's key. Sign in to Cloudflare again to replace the key.",

@@ -205,7 +205,7 @@
   "cbfab84097a2d2dc": "Worker",
   "4d2d094eb317e00c": "Índice de Vectorize",
   "d198de74c749495d": "Añadido a la base de datos, y no por Wazoo:",
-  "61f58cddf26aecd3": "La clave de Wazoo no se ha sustituido del todo: la clave antigua aún funciona en los Workers siguientes. Vuelve a iniciar sesión en Cloudflare para terminar, o elimínalos en el panel de Cloudflare y vuelve a comprobarlo.",
+  "2d29c7cf19a7b74c": "La clave de Wazoo no se ha sustituido del todo: la clave antigua quizá aún funcione en los Workers siguientes. Vuelve a iniciar sesión en Cloudflare para terminar.",
   "b29fa05b764eac5a": "Se ha agotado el límite de hoy de tu plan de Cloudflare. Espera hasta las 00:00 UTC o cambia a un plan de pago de Cloudflare.",
   "634885e7ab37c47b": "El Worker de Wazoo en tu cuenta de Cloudflare no responde. Un Worker nuevo puede tardar unos minutos. Si sigue así, vuelve a iniciar sesión en Cloudflare para repararlo.",
   "590d8799a4a9892d": "El Worker de Wazoo en tu cuenta de Cloudflare rechaza la clave de Wazoo. Vuelve a iniciar sesión en Cloudflare para sustituirla.",
