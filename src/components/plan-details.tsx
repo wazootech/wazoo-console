@@ -4,8 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useGT } from "gt-next";
 
-/** A stored triple costs about 9 database rows (the table plus its 8 indexes). */
-const ROWS_PER_TRIPLE = 9;
+/** A stored triple costs about 13 database rows (the table plus its 12 indexes). */
+const ROWS_PER_TRIPLE = 13;
 
 interface PlanDetailsProps {
   plan: UserPlan;
