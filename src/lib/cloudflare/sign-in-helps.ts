@@ -4,6 +4,8 @@ const HELPS = [
   "",
   "INTERNAL",
   "CLOUDFLARE_WORKER_UNREACHABLE",
+  // For when it can't be restored: only a sign-in leads to "start empty".
+  "CLOUDFLARE_DATABASE_UNREACHABLE",
   "CLOUDFLARE_WORKER_REFUSED",
   "CLOUDFLARE_WORKER_OUTDATED",
   "CLOUDFLARE_SIGN_IN_INVALID",

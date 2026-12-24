@@ -8,7 +8,7 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /**
  * RestoreHelp says how to get the database back in Cloudflare. When the Worker
- * doesn't answer, Wazoo can't know whether the database was deleted, but the
+ * or its database doesn't answer, Wazoo can't know whether the database was deleted, but the
  * days to restore it may be running.
  */
 export function RestoreHelp({
@@ -20,7 +20,8 @@ export function RestoreHelp({
   const lost = state === "DATABASE_LOST";
   const silent =
     state === "UNREACHABLE" &&
-    problem?.code === "CLOUDFLARE_WORKER_UNREACHABLE";
+    (problem?.code === "CLOUDFLARE_WORKER_UNREACHABLE" ||
+      problem?.code === "CLOUDFLARE_DATABASE_UNREACHABLE");
   if (!lost && !silent) return null;
 
   const id = resources?.databaseId;

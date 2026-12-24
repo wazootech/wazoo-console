@@ -10,6 +10,10 @@ export function databaseProblemText(
       return gt(
         "The database in Cloudflare is an old copy, or belongs to another Wazoo connection. Restore its newest state in Cloudflare, then check again.",
       );
+    case "CLOUDFLARE_DATABASE_UNREACHABLE":
+      return gt(
+        "The Wazoo database in your Cloudflare account was probably deleted: the Wazoo Worker there answers, but its database doesn't. If nobody deleted it, Cloudflare may have a disruption. Check again in a few minutes.",
+      );
     case "CLOUDFLARE_DATABASE_LOST":
       return gt(
         "The Wazoo database was deleted or emptied in Cloudflare. Restore it there, under any name, then connect Cloudflare again. A deleted one can be restored within 7 days after it was deleted. If you start empty instead, you give up its worlds for good.",
