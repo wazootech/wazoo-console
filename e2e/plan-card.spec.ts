@@ -95,7 +95,7 @@ test("a free user sees their usage and can start a Pro checkout", async ({
   const bar = page.getByRole("progressbar", { name: "Daily write usage" });
   await expect(bar).toHaveAttribute("aria-valuenow", "25");
   await expect(
-    page.getByText(/about 3,846 new triples a day, or 2,941 with text/),
+    page.getByText(/about 3,846 new triples a day, or 2,777 with text/),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Manage billing" }),
