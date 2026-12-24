@@ -17,6 +17,7 @@ const SIGN_IN_AFTER_CHECK = [
   "CLOUDFLARE_WORKER_REFUSED",
   "CLOUDFLARE_WORKER_OUTDATED",
   "CLOUDFLARE_WORKER_UNREACHABLE",
+  "CLOUDFLARE_DATABASE_UNREACHABLE",
 ];
 
 /** ConnectionActions holds the buttons for what the person can do next. */

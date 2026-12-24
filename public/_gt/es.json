@@ -333,6 +333,7 @@
   "bf1bf5fb04f4eee8": "La base de datos de Wazoo en tu cuenta de Cloudflare ha alcanzado su límite de tamaño. Elimina hechos que no necesites o pasa a un plan de pago de Cloudflare Workers. Un mundo eliminado no libera su espacio hasta pasados 30 días.",
   "1ee3a15dc8f3b417": "Tu cuenta de Cloudflare ya no tiene almacenamiento de D1 disponible. Elimina otras bases de datos que no necesites o pasa a un plan de pago de Cloudflare Workers. No elimines la base de datos de Wazoo: contiene tus mundos.",
   "dd76e1b7804d05c7": "Wazoo no pudo comprobar la conexión con Cloudflare. Vuelve a intentarlo más tarde.",
+  "7b44ec83abf67f04": "Es probable que se haya eliminado la base de datos de Wazoo de tu cuenta de Cloudflare: el Worker de Wazoo responde, pero su base de datos no. Si nadie la ha eliminado, puede que Cloudflare tenga una interrupción. Vuelve a comprobarlo en unos minutos.",
   "634885e7ab37c47b": "El Worker de Wazoo en tu cuenta de Cloudflare no responde. Un Worker nuevo puede tardar unos minutos. Si sigue así, vuelve a iniciar sesión en Cloudflare para repararlo.",
   "590d8799a4a9892d": "El Worker de Wazoo en tu cuenta de Cloudflare rechaza la clave de Wazoo. Vuelve a iniciar sesión en Cloudflare para sustituirla.",
   "fbc9df2613f70cf7": "El Worker de Wazoo en tu cuenta de Cloudflare es demasiado antiguo. Vuelve a iniciar sesión en Cloudflare para actualizarlo.",

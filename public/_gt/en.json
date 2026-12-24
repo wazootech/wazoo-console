@@ -393,6 +393,7 @@
   "bf1bf5fb04f4eee8": "The Wazoo database in your Cloudflare account has reached its size limit. Delete facts that you don't need, or move to a paid Cloudflare Workers plan. A deleted world frees its space only after 30 days.",
   "1ee3a15dc8f3b417": "Your Cloudflare account has no D1 storage left. Delete other databases there that you don't need, or move to a paid Cloudflare Workers plan. Don't delete the Wazoo database: it holds your worlds.",
   "dd76e1b7804d05c7": "Wazoo could not check the connection to Cloudflare. Try again later.",
+  "7b44ec83abf67f04": "The Wazoo database in your Cloudflare account was probably deleted: the Wazoo Worker there answers, but its database doesn't. If nobody deleted it, Cloudflare may have a disruption. Check again in a few minutes.",
   "634885e7ab37c47b": "The Wazoo Worker in your Cloudflare account doesn't answer. A new Worker can take a few minutes. If this goes on, sign in to Cloudflare again to repair it.",
   "590d8799a4a9892d": "The Wazoo Worker in your Cloudflare account refuses Wazoo's key. Sign in to Cloudflare again to replace the key.",
   "fbc9df2613f70cf7": "The Wazoo Worker in your Cloudflare account is too old. Sign in to Cloudflare again to update it.",

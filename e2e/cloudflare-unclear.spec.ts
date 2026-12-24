@@ -6,6 +6,7 @@ import {
   connection,
   DATABASE_ID,
   expectAccessible,
+  failure,
   problem,
   serve,
   signIn,
@@ -44,6 +45,39 @@ test("a Worker that doesn't answer may have lost its database", async ({
   await expect(card).toContainText("refuses Wazoo's key");
   await expect(card.getByText("undelete")).toHaveCount(0);
 });
+
+for (const [locale, text, help] of [
+  ["en", "was probably deleted", "To restore a deleted database"],
+  ["es", "Es probable que se haya eliminado", "Para restaurar una base"],
+] as const) {
+  test.describe(`a missing database in ${locale}`, () => {
+    test.use({ locale });
+    test("is named, and not the Worker", async ({ page }) => {
+      const code = "CLOUDFLARE_DATABASE_UNREACHABLE";
+      const state = "UNREACHABLE";
+      const missing = answerWith({ state, problem: problem(code) });
+      await serve(page, "GET", "", missing);
+      const recheck = await serve(page, "POST", "/recheck", failure(502, code));
+      await page.goto("/settings");
+      const card = cardOf(page);
+      await expect(card).toContainText(text);
+      await expect(card).toContainText(help);
+      await expect(card.getByText(`undelete ${DATABASE_ID}`)).toBeVisible();
+      await card
+        .getByRole("button", {
+          name: /Check again|Comprobar de nuevo/,
+        })
+        .click();
+      await expect.poll(() => recheck.sent).toHaveLength(1);
+      await expect(card.getByRole("alert").first()).toContainText(text);
+      // When it can't be restored, a sign-in leads to "start empty".
+      await expect(
+        card.getByRole("button", { name: /Cloudflare/ }).first(),
+      ).toBeVisible();
+      await expectAccessible(page, CARD);
+    });
+  });
+}
 
 test("only an ID gets into the command", async ({ page }) => {
   const { resources } = connection();
