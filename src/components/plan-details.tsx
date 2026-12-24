@@ -6,8 +6,8 @@ import { useGT } from "gt-next";
 
 /** A stored triple costs about 13 database rows (the table plus its 12 indexes). */
 const ROWS_PER_TRIPLE = 13;
-/** With a text value it costs about 5 more, for search. Long text costs more. */
-const ROWS_PER_TEXT_TRIPLE = 18;
+/** With a text value it costs about 4 more, for search. Long text costs more. */
+const ROWS_PER_TEXT_TRIPLE = 17;
 
 interface PlanDetailsProps {
   plan: UserPlan;
