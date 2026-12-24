@@ -86,7 +86,7 @@
   "83275af72af61893": "Daily write usage",
   "7aca192e8e2fa799": "{used} of {limit} rows",
   "08044ef015dc6838": "Unavailable right now",
-  "bad58238fa89c9da": "Each stored triple uses about {rows} rows, so this plan holds about {triples} new triples a day (more with inference on). Reading is never limited. The count resets at 00:00 UTC.",
+  "8411136d992f1eea": "Each stored triple uses about {rows} rows, or {textRows} if its value is text. Long text and inference use more. So this plan holds about {triples} new triples a day, or {textTriples} with text. Reading is never limited. The count resets at 00:00 UTC.",
   "9f577c9f65ec7f52": "Upgrade to Pro",
   "f5fc523ba3d078de": "Manage billing",
   "515981d0ef010d4e": "Paid plans are not available yet. Free is included while Wazoo is in alpha.",

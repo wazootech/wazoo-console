@@ -6,6 +6,8 @@ import { useGT } from "gt-next";
 
 /** A stored triple costs about 13 database rows (the table plus its 12 indexes). */
 const ROWS_PER_TRIPLE = 13;
+/** With a text value it costs about 5 more, for search. Long text costs more. */
+const ROWS_PER_TEXT_TRIPLE = 18;
 
 interface PlanDetailsProps {
   plan: UserPlan;
@@ -66,10 +68,14 @@ export function PlanDetails({ plan, busy, goTo }: PlanDetailsProps) {
             </div>
             <p className="text-xs text-muted-foreground">
               {gt(
-                "Each stored triple uses about {rows} rows, so this plan holds about {triples} new triples a day (more with inference on). Reading is never limited. The count resets at 00:00 UTC.",
+                "Each stored triple uses about {rows} rows, or {textRows} if its value is text. Long text and inference use more. So this plan holds about {triples} new triples a day, or {textTriples} with text. Reading is never limited. The count resets at 00:00 UTC.",
                 {
                   rows: ROWS_PER_TRIPLE,
+                  textRows: ROWS_PER_TEXT_TRIPLE,
                   triples: Math.floor(limit / ROWS_PER_TRIPLE).toLocaleString(),
+                  textTriples: Math.floor(
+                    limit / ROWS_PER_TEXT_TRIPLE,
+                  ).toLocaleString(),
                   $context: "Plan usage explanation for the daily write limit",
                 },
               )}

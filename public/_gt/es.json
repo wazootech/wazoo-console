@@ -465,7 +465,7 @@
   "b8c547ec253cccbc": "Admite JSON (cuádruplas), CSV y TXT (fragmentos)",
   "b949b82e792e349d": "Desactivar",
   "ba66d22c2646c308": "Registro de cambios",
-  "bad58238fa89c9da": "Cada tripleta almacenada ocupa unas {rows} filas, por lo que este plan permite almacenar unas {triples} tripletas nuevas al día (más con la inferencia activada). La lectura no tiene límites. El contador se reinicia a las 00:00 UTC.",
+  "8411136d992f1eea": "Cada tripleta almacenada ocupa unas {rows} filas, o {textRows} si su valor es texto. Los textos largos y la inferencia ocupan más. Por tanto, este plan permite almacenar unas {triples} tripletas nuevas al día, o {textTriples} con texto. La lectura no tiene límites. El contador se reinicia a las 00:00 UTC.",
   "bbecac783d914b1d": "Crear",
   "bc4255603de4b83f": "Gestiona los tokens de API de la plataforma para la autenticación",
   "bde071612135c481": "Cuándo",
