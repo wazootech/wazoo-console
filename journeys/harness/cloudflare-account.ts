@@ -34,7 +34,10 @@ export class Account {
   readonly databases: Database[] = [];
   readonly scripts = new Map<string, Script>();
   readonly indexes = new Map<string, { description: string; on: string[] }>();
-  readonly vectors = new VectorIndex();
+  /** Only what Wazoo's setup prepared can be searched. */
+  readonly vectors = new VectorIndex(() =>
+    [...this.indexes.values()].flatMap(({ on }) => [...on]),
+  );
   /** The sign-ins that still work. Wazoo has to give each one up. */
   readonly tokens = new Set<string>();
   /** How often Wazoo called the API for this account. */
