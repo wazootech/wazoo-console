@@ -6,7 +6,7 @@ As of 2026-09-10, the canonical source for all runtime secrets is the
 [Infisical](https://infisical.com) project `wazoo-n-jx-j`. That project's
 topology — its environments, folder layout, live inventory, the Cloudflare
 Worker syncs, and the rule for where a new secret goes — is recorded in the
-private ops home, `wazootech/memory` (`wiki/Infisical_(vault).md`).
+private ops home, `wazootech/ops` (`wiki/Infisical_(vault).md`).
 
 - There is no `dev` environment in the vault. Local development brings its own
   resources: a gitignored `.env.local` copied from `.env.local.example` (the
@@ -148,7 +148,7 @@ Tokens stored in `~/.local/share/opencode/mcp-auth.json`. These are per-user, no
 4. `wrangler deploy` uploads the Worker
 5. Continuous secrets sync is owned by the Infisical Cloudflare Workers Secret
    Syncs configured in the Infisical dashboard (see the vault record in
-   `wazootech/memory`); deploys no longer set worker secrets by hand
+   `wazootech/ops`); deploys no longer set worker secrets by hand
 6. Runtime vars in `wrangler.jsonc` provide non-build-time config
 
 ## Local emulator (`@workos/emulate`)
