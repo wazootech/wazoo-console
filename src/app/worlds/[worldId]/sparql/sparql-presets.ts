@@ -65,7 +65,7 @@ DELETE DATA {
 PREFIX sh: <http://www.w3.org/ns/shacl#>
 
 INSERT DATA {
-  GRAPH <https://wazoo.dev/ns/worlds#shapes> {
+  GRAPH <https://schema.wazoo.dev/ShapesGraph> {
     ex:AgentShape a sh:NodeShape ;
       sh:targetClass ex:Agent ;
       sh:property ex:AgentNameShape .
@@ -77,8 +77,13 @@ INSERT DATA {
   },
   {
     name: "Select SHACL shapes",
+    // Worlds enforces shapes at both addresses. Older worlds use the first one.
     query: `SELECT ?s ?p ?o WHERE {
-  GRAPH <https://wazoo.dev/ns/worlds#shapes> { ?s ?p ?o }
+  VALUES ?graph {
+    <https://wazoo.dev/ns/worlds#shapes>
+    <https://schema.wazoo.dev/ShapesGraph>
+  }
+  GRAPH ?graph { ?s ?p ?o }
 }`,
   },
   {
@@ -87,6 +92,14 @@ INSERT DATA {
 PREFIX sh: <http://www.w3.org/ns/shacl#>
 
 DELETE DATA {
+  GRAPH <https://schema.wazoo.dev/ShapesGraph> {
+    ex:AgentShape a sh:NodeShape ;
+      sh:targetClass ex:Agent ;
+      sh:property ex:AgentNameShape .
+    ex:AgentNameShape sh:path ex:name ;
+      sh:minCount 1 ;
+      sh:message "An agent needs a name." .
+  }
   GRAPH <https://wazoo.dev/ns/worlds#shapes> {
     ex:AgentShape a sh:NodeShape ;
       sh:targetClass ex:Agent ;
