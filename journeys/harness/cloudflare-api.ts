@@ -79,7 +79,7 @@ async function upload({ account, request }: Call, name: string): Answer {
   const form = await request.formData();
   const text = (part: string) => (form.get(part) as unknown as Blob).text();
   const metadata = JSON.parse(await text("metadata"));
-  account.scripts.set(name, {
+  account.upload(name, {
     main: metadata.main_module,
     code: await text(metadata.main_module),
     compatibilityDate: metadata.compatibility_date,
