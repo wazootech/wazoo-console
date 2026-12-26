@@ -44,22 +44,27 @@ export function EmbeddingKeysCard() {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground">
-          {gt(
-            "Search by meaning needs your own key from OpenAI or OpenRouter, who bill you for its use. Wazoo stores the key encrypted. Each world also needs an embedding model and a reindex.",
-          )}{" "}
-          <a
-            href="https://docs.wazoo.dev/guides/byok-embeddings"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-foreground underline underline-offset-4"
-          >
-            {gt("How to set up search by meaning (new tab)")}
-          </a>
-        </p>
-        <p role="status" className="text-sm empty:hidden">
-          {notice?.text}
-        </p>
+        <div>
+          <p className="text-sm text-muted-foreground">
+            {gt(
+              "Search by meaning needs your own key from OpenAI or OpenRouter, who bill you for its use. Wazoo stores the key encrypted. Each world also needs an embedding model and a reindex.",
+            )}{" "}
+            <a
+              href="https://docs.wazoo.dev/guides/byok-embeddings"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-foreground underline underline-offset-4"
+            >
+              {gt("How to set up search by meaning (new tab)")}
+            </a>
+          </p>
+          {/* Always there, so that screen readers notice a new text in it. */}
+          <div role="status">
+            {notice?.text ? (
+              <p className="mt-4 text-sm">{notice.text}</p>
+            ) : null}
+          </div>
+        </div>
         {failed ? (
           <>
             <KeyProblem
