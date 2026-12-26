@@ -94,6 +94,11 @@ test("a key can be added, and is nowhere in the page afterwards", async ({
     JSON.stringify([{ ...localStorage }, { ...sessionStorage }]),
   );
   expect([stored, page.url(), ...urls, ...logs].join("\n")).not.toContain(KEY);
+  // The badge fades to its new color, which would fail the contrast check.
+  await expect(openai(page).getByText("Key saved")).toHaveCSS(
+    "background-color",
+    "rgb(255, 140, 0)",
+  );
   await expectAccessible(page, CARD);
 });
 
@@ -202,6 +207,15 @@ test("a refused key of one provider leaves the other as it is", async ({
   );
   await expect(openai(page)).toContainText("Key saved");
   await expectAccessible(page, CARD);
+});
+
+test("a 401 for the keys alone does not sign the person out", async ({
+  page,
+}) => {
+  await serveKeys(page, failure(401, "UNAUTHORIZED"));
+  await page.goto("/settings");
+  await expect(cardOf(page).getByRole("alert")).toBeVisible();
+  await expect(page).toHaveURL(/\/settings\/$/);
 });
 
 test("a failed check does not look like a missing key", async ({ page }) => {

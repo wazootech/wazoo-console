@@ -12,9 +12,9 @@ import { ProviderKey } from "./provider-key";
 export function EmbeddingKeysCard() {
   const gt = useGT();
   const title = useRef<HTMLDivElement>(null);
-  const { data, loading, reload } = useApiQuery(listEmbeddingKeys, {
-    signOutOnUnauthorized: true,
-  });
+  // A 401 does not sign the person out here: the plan on this page does that
+  // when the session has ended, and a problem with only this call must not.
+  const { data, loading, reload } = useApiQuery(listEmbeddingKeys);
   // A new object each time, so that the same text is a new notice.
   const [notice, setNotice] = useState<{ text: string | null } | null>(null);
   const failed = !loading && !data?.data;
