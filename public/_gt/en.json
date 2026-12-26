@@ -622,5 +622,6 @@
   "9a738fbd76beb1c7": "Metrics",
   "829f6428b52b5e9d": "Last 30 days (UTC). New activity can take a minute to appear.",
   "bfe5a98809053fc7": "No usage recorded in the last 30 days. Activity from before recording began isn't included.",
-  "c8fa587fc0be1938": "Limits"
+  "c8fa587fc0be1938": "Limits",
+  "418809363565f3b1": "Your worlds work, but the update isn't finished: the old Wazoo Worker in your Cloudflare account still answers. Check again in Settings in a few minutes. If this goes on, sign in to Cloudflare again to repeat the update."
 }

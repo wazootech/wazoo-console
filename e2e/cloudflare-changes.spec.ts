@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   answerWith,
+  CARD,
   cardOf,
   connection,
   expectAccessible,
@@ -226,5 +227,45 @@ test.describe("in Spanish", () => {
     await expect(
       page.getByRole("dialog", { name: "¿Desconectar Cloudflare?" }),
     ).toContainText("Wazoo elimina su clave");
+  });
+});
+
+test.describe("an update that is not finished", () => {
+  const updating = answerWith({
+    updateAvailable: true,
+    problem: problem("CLOUDFLARE_WORKER_UPDATING"),
+  });
+
+  test("is finished with a check, without a sign-in", async ({ page }) => {
+    const card = cardOf(page);
+    const check = await serve(page, "GET", "", updating);
+    const recheck = await serve(page, "POST", "/recheck", updating);
+    await page.goto("/settings");
+    await expect(card.getByRole("alert")).toContainText("Your worlds work");
+    // For when it never finishes by itself.
+    await expect(card.getByRole("button", { name: "Update" })).toBeVisible();
+    await expectAccessible(page, CARD);
+
+    const again = card.getByRole("button", { name: "Check again" });
+    await again.click();
+    await expect.poll(() => recheck.sent).toHaveLength(1);
+    await expect(card.getByRole("alert")).toContainText("Your worlds work");
+
+    recheck.answer = answerWith();
+    check.answer = answerWith();
+    await again.click();
+    await expect(card.getByRole("alert")).toHaveCount(0);
+    await expect(card.getByRole("button", { name: "Update" })).toHaveCount(0);
+  });
+
+  test.describe("in Spanish", () => {
+    test.use({ locale: "es" });
+    test("is translated", async ({ page }) => {
+      await serve(page, "GET", "", updating);
+      await page.goto("/settings");
+      await expect(cardOf(page).getByRole("alert")).toContainText(
+        "Tus mundos funcionan",
+      );
+    });
   });
 });
