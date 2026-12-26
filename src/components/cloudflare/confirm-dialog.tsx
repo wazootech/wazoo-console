@@ -28,6 +28,7 @@ export function ConfirmDialog({
   action,
   reload,
   remedy,
+  problemNotice,
   children,
 }: {
   open: boolean;
@@ -35,10 +36,15 @@ export function ConfirmDialog({
   title: string;
   confirmLabel: string;
   action: (client: Client) => Promise<CloudflareResult<unknown>>;
-  /** reload runs after every answer: a refusal means that something changed. */
-  reload: () => void;
+  /**
+   * reload runs after every answer: a refusal means that something changed.
+   * `done` is false after a refusal.
+   */
+  reload: (done: boolean) => void;
   /** remedy is a way out of a refusal, by its code. */
   remedy?: Record<string, ReactNode>;
+  /** problemNotice replaces the notice about a problem with Cloudflare. */
+  problemNotice?: ReactNode;
   children: ReactNode;
 }) {
   const gt = useGT();
@@ -63,9 +69,10 @@ export function ConfirmDialog({
       logout();
       return;
     }
-    if (result.code === undefined) onOpenChange(false);
+    const done = result.code === undefined;
+    if (done) onOpenChange(false);
     else setProblem(result);
-    reload();
+    reload(done);
   }
 
   return (
@@ -76,7 +83,9 @@ export function ConfirmDialog({
         </DialogHeader>
         <div className="space-y-4">
           {children}
-          {problem ? <ProblemNotice problem={problem} /> : null}
+          {problem
+            ? (problemNotice ?? <ProblemNotice problem={problem} />)
+            : null}
           {problem ? remedy?.[problem.code] : null}
           <div className="flex justify-end gap-2">
             <Button

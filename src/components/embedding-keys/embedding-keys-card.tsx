@@ -1,0 +1,89 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useGT } from "gt-next";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { EMBEDDING_PROVIDERS, listEmbeddingKeys } from "@/lib/embedding-keys";
+import { useApiQuery } from "@/lib/use-api-query";
+import { ProviderKey } from "./provider-key";
+
+/** EmbeddingKeysCard lets a person manage their own embedding keys. */
+export function EmbeddingKeysCard() {
+  const gt = useGT();
+  const title = useRef<HTMLDivElement>(null);
+  const { data, loading, reload } = useApiQuery(listEmbeddingKeys, {
+    signOutOnUnauthorized: true,
+  });
+  // A new object each time, so that the same text is a new notice.
+  const [notice, setNotice] = useState<{ text: string | null } | null>(null);
+  const failed = !loading && !data?.data;
+
+  // The button or field that had the focus is gone after a change.
+  useEffect(() => {
+    if (notice) title.current?.focus();
+  }, [notice]);
+
+  return (
+    <Card
+      id="embedding-keys"
+      className="scroll-mt-20"
+      aria-labelledby="embedding-keys-title"
+    >
+      <CardHeader>
+        <div
+          ref={title}
+          tabIndex={-1}
+          className="scroll-mt-24 focus:outline-none"
+        >
+          <CardTitle id="embedding-keys-title" className="text-sm">
+            {gt("Embedding keys")}
+          </CardTitle>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <p className="text-sm text-muted-foreground">
+          {gt(
+            "Search by meaning needs your own key from OpenAI or OpenRouter, who bill you for its use. Wazoo stores the key encrypted. Each world also needs an embedding model and a reindex.",
+          )}{" "}
+          <a
+            href="https://docs.wazoo.dev/guides/byok-embeddings"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-foreground underline underline-offset-4"
+          >
+            {gt("How to set up search by meaning (new tab)")}
+          </a>
+        </p>
+        <p role="status" className="text-sm empty:hidden">
+          {notice?.text}
+        </p>
+        {failed ? (
+          <>
+            <p role="alert" className="text-sm text-red-400">
+              {gt("Wazoo can't check your keys now. Try again in a minute.")}
+            </p>
+            <Button variant="outline" onClick={reload}>
+              {gt("Check again")}
+            </Button>
+          </>
+        ) : (
+          EMBEDDING_PROVIDERS.map((provider) => (
+            <ProviderKey
+              key={provider.id}
+              provider={provider}
+              credential={data?.data?.find(
+                (one) => one.provider === provider.id,
+              )}
+              checking={loading}
+              onChanged={(text) => {
+                setNotice({ text });
+                if (text) reload();
+              }}
+            />
+          ))
+        )}
+      </CardContent>
+    </Card>
+  );
+}
