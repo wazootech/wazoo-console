@@ -4,7 +4,7 @@
 //   WAZOO_API_REF=main           use another commit, tag or branch
 //   WORLDS_API_DIR=../worlds-api use a local checkout as it is
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import pins from "../pins.json" with { type: "json" };
 import { consoleBuildEnv, root, workDir, type ApiRepo } from "./config.ts";
@@ -66,6 +66,28 @@ function checkout(repo: ApiRepo): string {
     run(dir, "git", [...as, "merge", "--no-edit", one]);
   }
   run(dir, "git", ["log", "--oneline", "-8"]);
+  // TRIAL: break the API, to see which journeys notice.
+  if (repo === "wazoo-api") {
+    for (const [file, from, to] of [
+      ["tokens", "!granted.has(SCOPES.database) || ", ""],
+      [
+        "tokens",
+        "mayCreateIndex: granted.has(SCOPES.index)",
+        "mayCreateIndex: true",
+      ],
+      [
+        "worker",
+        'await place.api("PUT", scriptPath(place), form);',
+        'if ((await findWorker(place)) === "none") await place.api("PUT", scriptPath(place), form);',
+      ],
+    ]) {
+      const path = join(dir, "src/lib/cloudflare", `${file}.ts`);
+      const code = readFileSync(path, "utf8");
+      if (!code.includes(from)) throw new Error(`Nothing to break: ${from}`);
+      writeFileSync(path, code.replace(from, to));
+    }
+    run(dir, "git", ["diff"]);
+  }
   run(dir, "pnpm", ["install", "--frozen-lockfile", "--prefer-offline"]);
   return dir;
 }
