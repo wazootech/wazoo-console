@@ -74,7 +74,9 @@ test("the search index can be left out, and allowed later", async ({
   });
   await expectFact(world);
   const card = await openCard(page);
-  await expect(card.getByText("Vectorize index")).toBeVisible();
+  await expect(
+    card.getByText("Vectorize index", { exact: true }),
+  ).toBeVisible();
   await expect(
     card.getByRole("button", { name: "Allow search by meaning" }),
   ).toHaveCount(0);
