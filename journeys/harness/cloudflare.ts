@@ -3,6 +3,7 @@ import { Account } from "./cloudflare-account.ts";
 import { cloudflareApi } from "./cloudflare-api.ts";
 import { ourVectors } from "./vectorize.ts";
 import { answerSignIn, exchange } from "./cloudflare-sign-in.ts";
+import { makeWorkerOld, workerVersion } from "./cloudflare-worker.ts";
 
 const accounts = new Map<string, Account>();
 
@@ -53,11 +54,10 @@ export async function cloudflare(
     return exchange(request, url, accounts.values());
   }
   if (url.hostname === "api.cloudflare.com") {
-    const token = request.headers.get("authorization")?.slice("Bearer ".length);
-    const account = [...accounts.values()].find((one) =>
-      one.tokens.has(token ?? ""),
-    );
-    return cloudflareApi(request, url, account);
+    const sent = request.headers.get("authorization") ?? "";
+    const token = sent.slice("Bearer ".length);
+    const account = [...accounts.values()].find((one) => one.tokens.has(token));
+    return cloudflareApi(request, url, account, account?.tokens.get(token));
   }
   return url.hostname.endsWith(".workers.dev") ? visit(request, url) : null;
 }
@@ -70,10 +70,20 @@ export const leaveCloudflare = (query: URLSearchParams) =>
 export const dashboard = {
   /** Also says how many sign-ins Wazoo has not given up. */
   "POST /cloudflare-account": async ({ account }: { account: string }) => {
-    const { databases, tokens, scripts, calls } = accountOf(account);
-    const workers = [...scripts.keys()];
-    return { databases, openSignIns: tokens.size, workers, calls };
+    const { databases, tokens, scripts, indexes, calls } = accountOf(account);
+    return {
+      databases,
+      openSignIns: tokens.size,
+      workers: [...scripts.keys()],
+      indexes: [...indexes.keys()],
+      calls,
+    };
   },
+  /** Asks the only Worker in an account which version it is. */
+  "POST /cloudflare-worker-version": ({ account }: { account: string }) =>
+    workerVersion(accountOf(account)),
+  "POST /cloudflare-old-worker": ({ account }: { account: string }) =>
+    makeWorkerOld(accountOf(account)),
   /** Deletes a database, or restores it with the same ID. */
   "POST /cloudflare-delete": async (body: {
     account: string;

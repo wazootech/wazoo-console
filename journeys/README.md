@@ -52,7 +52,10 @@ These can only be shown on a real Cloudflare account:
   Cloudflare didn't, Wazoo would not find the database again.
 - What a Worker answers after its database was deleted, and how long a new
   Worker takes to answer.
-- What Cloudflare's own page shows, and the limits of its plans.
+- What Cloudflare's own page shows, which permissions it lets a person leave out,
+  and the limits of its plans.
+- An update from a Worker that was really built earlier. There is only one version
+  so far, so the journey gives its own code an older version number.
 
 Databases are local D1, empty at each start. All credentials are made up at
 startup. A Worker that calls any other host is refused, and the test fails, so

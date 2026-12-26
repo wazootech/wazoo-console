@@ -38,8 +38,11 @@ export class Account {
   readonly vectors = new VectorIndex(() =>
     [...this.indexes.values()].flatMap(({ on }) => [...on]),
   );
-  /** The sign-ins that still work. Wazoo has to give each one up. */
-  readonly tokens = new Set<string>();
+  /**
+   * The sign-ins that still work, with the permissions that the person gave.
+   * Wazoo has to give each one up.
+   */
+  readonly tokens = new Map<string, string[]>();
   /** How often Wazoo called the API for this account. */
   calls = 0;
   private mf?: Miniflare;
