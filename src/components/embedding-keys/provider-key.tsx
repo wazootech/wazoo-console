@@ -17,24 +17,41 @@ export function ProviderKey({
   provider,
   credential,
   checking,
+  unknown,
   onChanged,
+  onCancelled,
 }: {
   provider: EmbeddingProvider;
   credential: EmbeddingCredential | undefined;
   checking: boolean;
-  /** onChanged gets what to tell the person, or null after "Cancel". */
+  /** unknown is true when the check failed. Only an open form stays then. */
+  unknown: boolean;
+  /** onChanged gets what to tell the person, or null for nothing. */
   onChanged: (notice: string | null) => void;
+  onCancelled: () => void;
 }) {
   const gt = useGT();
   const locale = useLocale();
   const titleId = useId();
-  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState<"add" | "replace" | null>(null);
   const { name } = provider;
   const stored = !!credential && credential.status !== "revoked";
 
-  function close(notice: string | null) {
-    setEditing(false);
-    onChanged(notice);
+  if (unknown && !form) return null;
+
+  function saved() {
+    setForm(null);
+    onChanged(
+      form === "replace"
+        ? gt(
+            "Your {provider} key is replaced. Wazoo has not tested the new one. If {provider} keeps refusing it, you will see that here. For up to a minute, searches can still use the old key, so wait a minute before you revoke it at {provider}.",
+            { provider: name },
+          )
+        : gt(
+            "Your {provider} key is saved. Wazoo has not tested it. If {provider} keeps refusing it, you will see that here.",
+            { provider: name },
+          ),
+    );
   }
 
   return (
@@ -43,48 +60,48 @@ export function ProviderKey({
         <h4 id={titleId} className="text-sm font-medium">
           {name}
         </h4>
-        <Badge
-          variant={credential?.status === "active" ? "default" : "outline"}
-        >
-          {checking ? gt("Checking...") : keyLabel(gt, credential)}
-        </Badge>
+        {unknown ? null : (
+          <Badge
+            variant={credential?.status === "active" ? "default" : "outline"}
+          >
+            {checking ? gt("Checking...") : keyLabel(gt, credential)}
+          </Badge>
+        )}
       </div>
-      {checking ? null : (
+      {checking || unknown ? null : (
         <p className="text-sm text-muted-foreground">
           {keyText(gt, name, locale, credential)}
         </p>
       )}
-      {editing ? (
+      {form ? (
         <KeyForm
           provider={provider}
-          onCancel={() => close(null)}
-          onSaved={() =>
-            close(
-              gt(
-                "Your {provider} key is saved. Wazoo has not tested it. If {provider} keeps refusing it, you will see that here.",
-                { provider: name },
-              ),
-            )
-          }
+          onCancel={() => {
+            setForm(null);
+            onCancelled();
+          }}
+          onSaved={saved}
         />
       ) : checking ? null : (
         <div className="flex flex-wrap gap-2">
           <Button
             variant={stored ? "outline" : "default"}
             aria-describedby={titleId}
-            onClick={() => setEditing(true)}
+            onClick={() => setForm(stored ? "replace" : "add")}
           >
             {stored ? gt("Replace key") : gt("Add key")}
           </Button>
           {stored ? (
             <RemoveKeyButton
               provider={provider}
-              onRemoved={() =>
-                close(
-                  gt(
-                    "Your {provider} key is removed. For up to a minute, searches can still use it.",
-                    { provider: name },
-                  ),
+              onRemoved={(removed) =>
+                onChanged(
+                  removed
+                    ? gt(
+                        "Your {provider} key is removed. For up to a minute, searches can still use it.",
+                        { provider: name },
+                      )
+                    : null,
                 )
               }
             />

@@ -650,5 +650,7 @@
   "c8682a1652b8471f": "Remove your {provider} key?",
   "c8acffdde87817c8": "Wazoo could not confirm that the key was removed. Try again in a minute.",
   "941593c2775f5860": "Search by meaning stops in every world that uses a model from {provider}. These worlds go back to keyword search and keep all of their data. To turn search by meaning on again, save a new key and reindex each world.",
-  "b80bb61e8a1ff44b": "Wazoo deletes the stored key. For up to a minute, searches can still use it. To stop its use at once, also revoke the key at {provider}."
+  "b80bb61e8a1ff44b": "Wazoo deletes the stored key. For up to a minute, searches can still use it. To stop its use at once, also revoke the key at {provider}.",
+  "aa55062aa8e3a3a7": "Your sign-in does not allow Wazoo to manage your embedding keys. Sign out, then sign in again.",
+  "be336a293eec7e64": "Your {provider} key is replaced. Wazoo has not tested the new one. If {provider} keeps refusing it, you will see that here. For up to a minute, searches can still use the old key, so wait a minute before you revoke it at {provider}."
 }

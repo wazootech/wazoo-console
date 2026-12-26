@@ -8,6 +8,7 @@ import {
   removeEmbeddingKey,
   type EmbeddingProvider,
 } from "@/lib/embedding-keys";
+import { KeyProblem } from "./key-problem";
 
 /** RemoveKeyButton deletes the stored key, after a confirmation. */
 export function RemoveKeyButton({
@@ -15,7 +16,8 @@ export function RemoveKeyButton({
   onRemoved,
 }: {
   provider: EmbeddingProvider;
-  onRemoved: () => void;
+  /** onRemoved gets false when there was no key to remove. */
+  onRemoved: (removed: boolean) => void;
 }) {
   const gt = useGT();
   const [open, setOpen] = useState(false);
@@ -31,16 +33,17 @@ export function RemoveKeyButton({
         title={gt("Remove your {provider} key?", names)}
         confirmLabel={gt("Remove key")}
         action={(client) => removeEmbeddingKey(client, provider.id)}
-        reload={(done) => {
-          if (done) onRemoved();
+        reload={({ data }) => {
+          if (data !== undefined) onRemoved(data);
         }}
-        problemNotice={
-          <p role="alert" className="text-sm text-red-400">
-            {gt(
+        problemNotice={({ code }) => (
+          <KeyProblem
+            code={code}
+            text={gt(
               "Wazoo could not confirm that the key was removed. Try again in a minute.",
             )}
-          </p>
-        }
+          />
+        )}
       >
         <p className="text-sm">
           {gt(

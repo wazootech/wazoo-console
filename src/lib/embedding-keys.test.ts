@@ -3,6 +3,7 @@ import { expect, it, vi } from "vitest";
 import {
   INVALID_KEY,
   listEmbeddingKeys,
+  NOT_ALLOWED,
   removeEmbeddingKey,
   saveEmbeddingKey,
 } from "./embedding-keys";
@@ -83,4 +84,15 @@ it("takes an empty answer to a removal as success", async () => {
 it("does not take a list without providers as no keys", async () => {
   const { client } = api(async () => Response.json({}));
   expect((await listEmbeddingKeys(client)).data).toBeUndefined();
+});
+
+it.each(["FORBIDDEN", ""])("gives every 403 one code: %s", async (code) => {
+  const { client } = api(refusal(403, code));
+  expect((await listEmbeddingKeys(client)).code).toBe(NOT_ALLOWED);
+});
+
+it("tells a key that was not there from a removed one", async () => {
+  const { client } = api(refusal(404, "NOT_FOUND"));
+  const result = await removeEmbeddingKey(client, "openai");
+  expect(result).toEqual({ data: false });
 });

@@ -645,5 +645,7 @@
   "c8682a1652b8471f": "¿Eliminar tu clave de {provider}?",
   "c8acffdde87817c8": "Wazoo no pudo confirmar que la clave se haya eliminado. Inténtalo de nuevo en un minuto.",
   "941593c2775f5860": "La búsqueda por significado se detiene en todos los mundos que usan un modelo de {provider}. Estos mundos vuelven a la búsqueda por palabras clave y conservan todos sus datos. Para volver a activar la búsqueda por significado, guarda una clave nueva y reindexa cada mundo.",
-  "b80bb61e8a1ff44b": "Wazoo elimina la clave guardada. Durante un minuto como máximo, las búsquedas aún pueden usarla. Para que deje de usarse de inmediato, revoca también la clave en {provider}."
+  "b80bb61e8a1ff44b": "Wazoo elimina la clave guardada. Durante un minuto como máximo, las búsquedas aún pueden usarla. Para que deje de usarse de inmediato, revoca también la clave en {provider}.",
+  "aa55062aa8e3a3a7": "Tu inicio de sesión no permite que Wazoo gestione tus claves de embeddings. Cierra sesión y vuelve a iniciarla.",
+  "be336a293eec7e64": "Tu clave de {provider} está sustituida. Wazoo no ha probado la nueva. Si {provider} la rechaza una y otra vez, lo verás aquí. Durante un minuto como máximo, las búsquedas aún pueden usar la clave antigua, así que espera un minuto antes de revocarla en {provider}."
 }

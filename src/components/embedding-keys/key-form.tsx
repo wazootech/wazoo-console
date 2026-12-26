@@ -13,6 +13,8 @@ import {
   type EmbeddingProvider,
 } from "@/lib/embedding-keys";
 import { isUnauthorizedError } from "@/lib/quota-error";
+import { focusIsFree } from "./focus-is-free";
+import { KeyProblem } from "./key-problem";
 
 /**
  * KeyForm takes a new key. The key is only ever in the field, not in React's
@@ -54,7 +56,7 @@ export function KeyForm({
       onSaved();
     } else {
       setCode(result.code);
-      input.focus();
+      if (focusIsFree(input.form)) input.focus();
     }
   }
 
@@ -82,17 +84,20 @@ export function KeyForm({
         </p>
       </div>
       {code === null ? null : (
-        <p role="alert" className="text-sm text-red-400">
-          {code === INVALID_KEY
-            ? gt(
-                "This is not a complete key. A key has 16 to 512 characters and no spaces.",
-              )
-            : code === "EMBEDDINGS_NOT_CONFIGURED"
-              ? gt("Wazoo can't save embedding keys now. Try again later.")
-              : gt(
-                  "Wazoo could not confirm that the key was saved. Try again in a minute.",
-                )}
-        </p>
+        <KeyProblem
+          code={code}
+          text={
+            code === INVALID_KEY
+              ? gt(
+                  "This is not a complete key. A key has 16 to 512 characters and no spaces.",
+                )
+              : code === "EMBEDDINGS_NOT_CONFIGURED"
+                ? gt("Wazoo can't save embedding keys now. Try again later.")
+                : gt(
+                    "Wazoo could not confirm that the key was saved. Try again in a minute.",
+                  )
+          }
+        />
       )}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={saving}>

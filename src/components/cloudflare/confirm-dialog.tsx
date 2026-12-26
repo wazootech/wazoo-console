@@ -20,7 +20,7 @@ import { isUnauthorizedError } from "@/lib/quota-error";
 import { ProblemNotice } from "./problem-notice";
 
 /** ConfirmDialog asks before a step that can't be undone by a click. */
-export function ConfirmDialog({
+export function ConfirmDialog<T>({
   open,
   onOpenChange,
   title,
@@ -35,16 +35,16 @@ export function ConfirmDialog({
   onOpenChange: (open: boolean) => void;
   title: string;
   confirmLabel: string;
-  action: (client: Client) => Promise<CloudflareResult<unknown>>;
+  action: (client: Client) => Promise<CloudflareResult<T>>;
   /**
    * reload runs after every answer: a refusal means that something changed.
-   * `done` is false after a refusal.
+   * It gets the answer.
    */
-  reload: (done: boolean) => void;
+  reload: (result: CloudflareResult<T>) => void;
   /** remedy is a way out of a refusal, by its code. */
   remedy?: Record<string, ReactNode>;
   /** problemNotice replaces the notice about a problem with Cloudflare. */
-  problemNotice?: ReactNode;
+  problemNotice?: (problem: CloudflareProblem) => ReactNode;
   children: ReactNode;
 }) {
   const gt = useGT();
@@ -69,14 +69,18 @@ export function ConfirmDialog({
       logout();
       return;
     }
-    const done = result.code === undefined;
-    if (done) onOpenChange(false);
+    if (result.code === undefined) onOpenChange(false);
     else setProblem(result);
-    reload(done);
+    reload(result);
   }
 
   return (
-    <Dialog open={open} onOpenChange={change} labelledBy={titleId}>
+    <Dialog
+      open={open}
+      onOpenChange={change}
+      labelledBy={titleId}
+      locked={working}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle id={titleId}>{title}</DialogTitle>
@@ -84,7 +88,7 @@ export function ConfirmDialog({
         <div className="space-y-4">
           {children}
           {problem
-            ? (problemNotice ?? <ProblemNotice problem={problem} />)
+            ? (problemNotice?.(problem) ?? <ProblemNotice problem={problem} />)
             : null}
           {problem ? remedy?.[problem.code] : null}
           <div className="flex justify-end gap-2">

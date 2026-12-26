@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
   answerWith,
   cardOf as cloudflareCardOf,
@@ -6,55 +6,16 @@ import {
   failure,
   serve,
   signIn,
-  type Answer,
 } from "./cloudflare-api";
-
-// Only made-up keys. The API is a stand-in, so no key leaves the browser.
-const KEY = "e2e-made-up-provider-key-Zq4w";
-const LIST = "/v1/users/me/embedding-providers";
-const CARD = "#embedding-keys";
-
-const credential = (changes = {}) => ({
-  provider: "openai",
-  status: "active",
-  fingerprint: "3f9a1c2e",
-  last4: "Zq4w",
-  createTime: "2026-12-20T12:00:00.000Z",
-  ...changes,
-});
-const list = (...providers: object[]): Answer => ({ json: { providers } });
-
-/** serveKeys answers the three calls. Change an answer to change the next. */
-async function serveKeys(page: Page, first: Answer) {
-  const api = {
-    list: first,
-    put: { json: credential() } as Answer,
-    remove: { status: 204, json: {} } as Answer,
-    sent: [] as string[],
-    bodies: [] as unknown[],
-  };
-  await page.route(
-    (url) => url.pathname.startsWith(LIST),
-    (route) => {
-      const request = route.request();
-      const path = new URL(request.url()).pathname.replace(/\/$/, "");
-      api.sent.push(`${request.method()} ${path.slice(LIST.length)}`.trim());
-      if (request.method() === "GET") return route.fulfill(api.list);
-      if (request.method() === "DELETE") {
-        return api.remove.status === 204
-          ? route.fulfill({ status: 204 })
-          : route.fulfill(api.remove);
-      }
-      api.bodies.push(request.postDataJSON());
-      return route.fulfill(api.put);
-    },
-  );
-  return api;
-}
-
-const cardOf = (page: Page) => page.locator(CARD);
-const openai = (page: Page) =>
-  cardOf(page).getByRole("region", { name: "OpenAI", exact: true });
+import {
+  CARD,
+  cardOf,
+  credential,
+  KEY,
+  list,
+  openai,
+  serveKeys,
+} from "./embedding-keys-api";
 
 test.beforeEach(({ page }) => signIn(page));
 
@@ -118,6 +79,9 @@ test("a key can be replaced, and the new field is empty", async ({ page }) => {
     credential({ last4: "9999", rotateTime: "2026-12-24T12:00:00.000Z" }),
   );
   await field.press("Enter");
+  await expect(cardOf(page).getByRole("status")).toContainText(
+    "searches can still use the old key, so wait a minute before you revoke it",
+  );
   await expect(openai(page)).toContainText(
     "Saved on December 24, 2026. The key ends in 9999.",
   );
@@ -160,6 +124,7 @@ test("removing a key says first what stops working", async ({ page }) => {
     "You removed the key on December 26, 2026.",
   );
   await expect(openai(page).getByRole("button")).toHaveText(["Add key"]);
+  await expect(page.locator(`${CARD} [tabindex="-1"]`)).toBeFocused();
 });
 
 for (const [name, answer, text] of [
@@ -256,6 +221,10 @@ test.describe("in Spanish", () => {
     await dialog.getByRole("button", { name: "Cancelar" }).click();
     await openai(page).getByRole("button", { name: "Sustituir clave" }).click();
     await expect(page.getByLabel("Clave de OpenAI")).toBeFocused();
-    await openai(page).getByRole("button", { name: "Guardar clave" }).waitFor();
+    await page.getByLabel("Clave de OpenAI").fill(KEY);
+    await openai(page).getByRole("button", { name: "Guardar clave" }).click();
+    await expect(cardOf(page).getByRole("status")).toContainText(
+      "espera un minuto antes de revocarla en OpenAI",
+    );
   });
 });

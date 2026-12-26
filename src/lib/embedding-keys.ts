@@ -18,6 +18,12 @@ export type EmbeddingProvider = (typeof EMBEDDING_PROVIDERS)[number];
 /** INVALID_KEY is the API's code for a key of the wrong form. */
 export const INVALID_KEY = "INVALID_ARGUMENT";
 
+/** NOT_ALLOWED stands for every 403: trying again does not help. */
+export const NOT_ALLOWED = "NOT_ALLOWED";
+
+/** NO_KEY is the API's code when there never was a key. */
+const NO_KEY = "NOT_FOUND";
+
 /** The API's own rule: printable ASCII without spaces. */
 const KEY_PATTERN = /^[\x21-\x7e]{16,512}$/;
 
@@ -45,7 +51,7 @@ async function settle<T, R>(
     const body = error as { error?: { code?: string } } | undefined;
     return {
       error: errorWithStatus(error, response?.status),
-      code: body?.error?.code ?? "",
+      code: response?.status === 403 ? NOT_ALLOWED : (body?.error?.code ?? ""),
     };
   } catch {
     // The caught error is dropped, because it could quote the request.
@@ -74,14 +80,16 @@ export async function saveEmbeddingKey(
   );
 }
 
-/** removeEmbeddingKey deletes the stored key. */
-export const removeEmbeddingKey = (
+/** removeEmbeddingKey deletes the stored key. `data` is false if none was there. */
+export async function removeEmbeddingKey(
   client: Client,
   provider: EmbeddingProvider["id"],
-) =>
-  settle(
+): Promise<KeyResult<boolean>> {
+  const result = await settle(
     deleteEmbeddingProviderCredential({ client, path: { provider } }),
-    () => true as const,
+    () => true,
   );
+  return result.code === NO_KEY ? { data: false } : result;
+}
 
 export type { EmbeddingCredential };

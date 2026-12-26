@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EMBEDDING_PROVIDERS, listEmbeddingKeys } from "@/lib/embedding-keys";
 import { useApiQuery } from "@/lib/use-api-query";
+import { focusIsFree } from "./focus-is-free";
+import { KeyProblem } from "./key-problem";
 import { ProviderKey } from "./provider-key";
 
 /** EmbeddingKeysCard lets a person manage their own embedding keys. */
@@ -21,7 +23,7 @@ export function EmbeddingKeysCard() {
 
   // The button or field that had the focus is gone after a change.
   useEffect(() => {
-    if (notice) title.current?.focus();
+    if (notice && focusIsFree()) title.current?.focus();
   }, [notice]);
 
   return (
@@ -60,29 +62,31 @@ export function EmbeddingKeysCard() {
         </p>
         {failed ? (
           <>
-            <p role="alert" className="text-sm text-red-400">
-              {gt("Wazoo can't check your keys now. Try again in a minute.")}
-            </p>
+            <KeyProblem
+              code={data?.code ?? ""}
+              text={gt(
+                "Wazoo can't check your keys now. Try again in a minute.",
+              )}
+            />
             <Button variant="outline" onClick={reload}>
               {gt("Check again")}
             </Button>
           </>
-        ) : (
-          EMBEDDING_PROVIDERS.map((provider) => (
-            <ProviderKey
-              key={provider.id}
-              provider={provider}
-              credential={data?.data?.find(
-                (one) => one.provider === provider.id,
-              )}
-              checking={loading}
-              onChanged={(text) => {
-                setNotice({ text });
-                if (text) reload();
-              }}
-            />
-          ))
-        )}
+        ) : null}
+        {EMBEDDING_PROVIDERS.map((provider) => (
+          <ProviderKey
+            key={provider.id}
+            provider={provider}
+            credential={data?.data?.find((one) => one.provider === provider.id)}
+            checking={loading}
+            unknown={failed}
+            onChanged={(text) => {
+              setNotice({ text });
+              reload();
+            }}
+            onCancelled={() => setNotice({ text: null })}
+          />
+        ))}
       </CardContent>
     </Card>
   );
