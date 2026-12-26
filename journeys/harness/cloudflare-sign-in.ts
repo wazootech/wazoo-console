@@ -4,12 +4,19 @@ import type { Account } from "./cloudflare-account.ts";
 import { urls } from "./config.ts";
 import { secrets } from "./secrets.ts";
 
-/** What the person allows. Without the last one there is no search index. */
-const SCOPES = ["d1.write", "workers-scripts.admin", "vectorize.write"];
+/** The permission that Wazoo asks for, for each part of the API. */
+export const SCOPES: Record<string, string> = {
+  d1: "d1.write",
+  workers: "workers-scripts.admin",
+  vectorize: "vectorize.write",
+};
 const CALLBACK = `${urls.console}/cloudflare/callback`;
 
 /** Codes from the sign-in page. Each works once. */
-const codes = new Map<string, { account: Account; challenge: string }>();
+const codes = new Map<
+  string,
+  { account: Account; allowed: string[]; challenge: string }
+>();
 
 const random = (prefix: string) =>
   `${prefix}-${randomBytes(12).toString("hex")}`;
@@ -24,7 +31,7 @@ export function signInPage(query: URLSearchParams): string {
     redirect_uri: CALLBACK,
     response_type: "code",
     code_challenge_method: "S256",
-    scope: SCOPES.join(" "),
+    scope: Object.values(SCOPES).join(" "),
   };
   for (const [name, value] of Object.entries(asked)) {
     if (query.get(name) !== value) {
@@ -35,9 +42,14 @@ export function signInPage(query: URLSearchParams): string {
     (name) =>
       `<input type="hidden" name="${name}" value="${escape(query.get(name) ?? "")}">`,
   );
+  const permissions = Object.values(SCOPES).map(
+    (scope) =>
+      `<label><input type="checkbox" name="scope" value="${scope}" checked>${scope}</label>`,
+  );
   return `<!doctype html><title>Fake Cloudflare</title><h1>Fake Cloudflare</h1>
     <form action="${urls.control}/cloudflare-answer">${hidden.join("")}
       <label>Account <input name="account" required></label>
+      ${permissions.join("")}
       <button name="answer" value="allow">Authorize</button>
       <button name="answer" value="decline" formnovalidate>Decline</button>
     </form>`;
@@ -53,6 +65,7 @@ export function answerSignIn(
     const code = random("code");
     codes.set(code, {
       account: accountOf(query.get("account") ?? ""),
+      allowed: query.getAll("scope"),
       challenge: query.get("code_challenge") ?? "",
     });
     back.set("code", code);
@@ -90,10 +103,10 @@ export async function exchange(
     return Response.json({ error: "invalid_grant" }, { status: 400 });
   }
   const token = random("token");
-  grant.account.tokens.add(token);
+  grant.account.tokens.set(token, grant.allowed);
   return Response.json({
     access_token: token,
     token_type: "bearer",
-    scope: SCOPES.join(" "),
+    scope: grant.allowed.join(" "),
   });
 }

@@ -10,25 +10,19 @@ import {
   openCard,
   setDeleted,
 } from "./support/cloudflare";
+import {
+  ASK,
+  expectFact,
+  FACT,
+  worldInCloudflare,
+} from "./support/cloudflare-world";
 import { sql } from "./support/control";
 import { runInEditor } from "./support/editor";
 import { NOTHING, storedByWazoo, storedInCloudflare } from "./support/storage";
 import { expect, test } from "./support/test";
 import { createToken, createWorld, type OpenWorld } from "./support/worlds";
 
-const FACT = `INSERT DATA { <urn:ada> <urn:name> "Ada" }`;
-const ASK = `ASK { <urn:ada> <urn:name> "Ada" }`;
 const AGAIN = "Connect again";
-
-/** Connects Cloudflare and creates a world there, with one fact in it. */
-async function worldInCloudflare(page: Page, email: string) {
-  await connect(page, email);
-  const id = await createWorld(page, "My own storage");
-  const token = await createToken(page, id, "Console");
-  await sparql(token, id, FACT);
-  const [database] = (await inCloudflare(email)).databases;
-  return { id, token, database };
-}
 
 const ask = ({ id, token }: OpenWorld) =>
   data(token, "POST", `${id}/sparql`, { query: ASK });
@@ -45,11 +39,6 @@ async function expectRefusal(
   const { error } = answer.json<{ error: { code: string; message: string } }>();
   expect(error.code).toBe(code);
   expect(error.message).toContain(message);
-}
-
-async function expectFact(world: OpenWorld) {
-  const answer = await sparql(world.token, world.id, ASK);
-  expect(answer.json()).toMatchObject({ boolean: true });
 }
 
 /** Deletes the database in Cloudflare, and lets Wazoo find that out. */

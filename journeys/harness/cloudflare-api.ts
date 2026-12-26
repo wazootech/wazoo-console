@@ -1,5 +1,6 @@
 import { type Request, Response } from "miniflare";
 import type { Account } from "./cloudflare-account.ts";
+import { SCOPES } from "./cloudflare-sign-in.ts";
 
 const ok = (result: unknown, total_count = 0) =>
   Response.json({ success: true, result, result_info: { total_count } });
@@ -113,8 +114,8 @@ async function workers(call: Call): Answer {
   return null;
 }
 
-type Product = (call: Call) => Answer;
-const PRODUCTS: Record<string, Product> = { d1, vectorize, workers };
+const REFUSED = "Authentication error";
+const PRODUCTS: Record<string, typeof d1> = { d1, vectorize, workers };
 
 /**
  * cloudflareApi answers the calls that wazoo-api makes with a person's sign-in.
@@ -124,13 +125,15 @@ export async function cloudflareApi(
   request: Request,
   url: URL,
   account: Account | undefined,
+  allowed: string[] = [],
 ): Answer {
-  if (!account) return no(403, 10000, "Authentication error");
+  if (!account) return no(403, 10000, REFUSED);
   account.calls++;
   const [, , , accounts, id, product, ...path] = url.pathname.split("/");
   if (accounts !== "accounts") return null;
   if (!id) return ok([{ id: account.id, name: account.name }], 1);
-  if (id !== account.id) return no(403, 10000, "Authentication error");
-  const answer = PRODUCTS[product];
-  return answer ? answer({ account, request, url, path }) : null;
+  if (id !== account.id) return no(403, 10000, REFUSED);
+  if (!(product in PRODUCTS)) return null;
+  if (!allowed.includes(SCOPES[product])) return no(403, 10000, REFUSED);
+  return PRODUCTS[product]({ account, request, url, path });
 }
