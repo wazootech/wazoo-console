@@ -122,6 +122,7 @@ test("trial: an update while the old Worker still answers for 5 seconds", async 
 
 test("trial: allowing the index while the old Worker still answers for 5 seconds", async ({
   page,
+  context,
   email,
 }) => {
   await goToCloudflare(page, "Connect Cloudflare");
@@ -132,8 +133,24 @@ test("trial: allowing the index while the old Worker still answers for 5 seconds
   await slow(email);
   await connect(page, email, "Allow search by meaning");
   await page.waitForTimeout(6_000);
+  const { id, token } = await worldWithFact(page);
+  await platform(
+    await sessionToken(context),
+    "PUT",
+    "/users/me/embedding-providers/openai",
+    { apiKey: "journeys-made-up-provider-key" },
+  );
+  const model = { embeddingModel: "openai/text-embedding-3-small" };
+  const chosen = await data(token, "PATCH", id, model);
+  await importInto(token, id, "text/plain", "The physician is Quillon.");
+  const indexed = await data(token, "POST", `${id}/reindex`);
+  const found = await data(token, "POST", `${id}/search`, { query: "doctor" });
+  console.log("TRIAL SLOW", chosen.text, indexed.text, found.text);
+  expect.soft(found.json()).toMatchObject({ mode: "semantic" });
   const card = await openCard(page);
-  await expect(card.getByText("Vectorize index")).toBeVisible();
+  await expect(
+    card.getByText("Vectorize index", { exact: true }),
+  ).toBeVisible();
   await expect(
     card.getByRole("button", { name: "Allow search by meaning" }),
   ).toHaveCount(0);
