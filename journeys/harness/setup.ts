@@ -51,8 +51,21 @@ function checkout(repo: ApiRepo): string {
   if (!existsSync(join(dir, ".git"))) run(dir, "git", ["init", "--quiet"]);
   const ref = process.env[`${prefix}_REF`] ?? pinned(repo);
   const url = `https://github.com/wazootech/${repo}.git`;
-  run(dir, "git", ["fetch", "--quiet", "--depth", "1", url, ref]);
-  run(dir, "git", ["checkout", "--quiet", "--force", "FETCH_HEAD"]);
+  // TRIAL: what main will be once these pull requests are merged.
+  const open = {
+    "wazoo-api": ["e8c30e66b74a2bb31d144058de657b951676607b"],
+    "worlds-api": [
+      "bb893eddcc5fa09474f52738b00337e9c470806c",
+      "cb3ddd4bb9fcad81090d448147325ec0a450d490",
+    ],
+  }[repo];
+  run(dir, "git", ["fetch", "--quiet", url, ref, ...open]);
+  run(dir, "git", ["checkout", "--quiet", "--force", ref]);
+  const as = ["-c", "user.name=trial", "-c", "user.email=trial@localhost"];
+  for (const one of open) {
+    run(dir, "git", [...as, "merge", "--no-edit", one]);
+  }
+  run(dir, "git", ["log", "--oneline", "-8"]);
   run(dir, "pnpm", ["install", "--frozen-lockfile", "--prefer-offline"]);
   return dir;
 }

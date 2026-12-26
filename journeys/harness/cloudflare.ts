@@ -23,6 +23,7 @@ async function visit(request: Request, url: URL): Promise<Response> {
   const worker = await account?.worker(name);
   if (!worker) return new Response("There is nothing here", { status: 404 });
   const { method } = request;
+  account?.asked.push(url.pathname);
   const headers = new Map(request.headers);
   // They belong to the connection that the request came in on.
   for (const name of ["host", "connection", "content-length"]) {
@@ -82,6 +83,11 @@ export const dashboard = {
   /** Asks the only Worker in an account which version it is. */
   "POST /cloudflare-worker-version": ({ account }: { account: string }) =>
     workerVersion(accountOf(account)),
+  "POST /trial-asked": async ({ account }: { account: string }) =>
+    accountOf(account).asked,
+  "POST /trial-slow": async ({ account }: { account: string }) => {
+    accountOf(account).slowMs = 5_000;
+  },
   "POST /cloudflare-old-worker": ({ account }: { account: string }) =>
     makeWorkerOld(accountOf(account)),
   /** Deletes a database, or restores it with the same ID. */

@@ -79,14 +79,17 @@ async function upload({ account, request }: Call, name: string): Answer {
   const form = await request.formData();
   const text = (part: string) => (form.get(part) as unknown as Blob).text();
   const metadata = JSON.parse(await text("metadata"));
-  account.scripts.set(name, {
+  const script = {
     main: metadata.main_module,
     code: await text(metadata.main_module),
     compatibilityDate: metadata.compatibility_date,
     bindings: metadata.bindings,
     tags: metadata.tags,
     enabled: account.scripts.get(name)?.enabled ?? false,
-  });
+  };
+  if (account.slowMs && account.scripts.has(name)) {
+    setTimeout(() => account.scripts.set(name, script), account.slowMs);
+  } else account.scripts.set(name, script);
   return ok({ id: name });
 }
 

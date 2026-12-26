@@ -45,6 +45,10 @@ export class Account {
   readonly tokens = new Map<string, string[]>();
   /** How often Wazoo called the API for this account. */
   calls = 0;
+  /** TRIAL: the paths that Wazoo asked of the Workers. */
+  readonly asked: string[] = [];
+  /** TRIAL: how long an old Worker still answers after an upload. */
+  slowMs = 0;
   private mf?: Miniflare;
   private shape = "";
   private last: Promise<unknown> = Promise.resolve();
