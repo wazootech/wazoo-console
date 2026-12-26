@@ -46,6 +46,10 @@ export function problemText(
       return gt(
         "The Wazoo Worker in your Cloudflare account is too old. Sign in to Cloudflare again to update it.",
       );
+    case "CLOUDFLARE_WORKER_UPDATING":
+      return gt(
+        "Your worlds work, but the update isn't finished: the old Wazoo Worker in your Cloudflare account still answers. Check again in Settings in a few minutes. If this goes on, sign in to Cloudflare again to repeat the update.",
+      );
     case "CLOUDFLARE_SIGN_IN_INVALID":
       return gt("This sign-in expired or was already used. Start again.");
     case "CLOUDFLARE_SIGN_IN_FAILED":

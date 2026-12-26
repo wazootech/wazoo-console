@@ -34,6 +34,7 @@ export function OutcomeView({ outcome }: { outcome: KnownOutcome }) {
               "Your Cloudflare account is connected. Your new worlds are stored there.",
             )}
           </p>
+          {outcome.problem ? <ProblemNotice problem={outcome.problem} /> : null}
           {outcome.databaseRestored ? (
             <p className="text-sm">
               {gt(
