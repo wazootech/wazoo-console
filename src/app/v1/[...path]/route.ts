@@ -6,7 +6,7 @@ import { getTokenCookieName } from "@/lib/session-cookie";
 const routes = {
   GET: [
     /^\/health$/,
-    /^\/v1\/users\/me\/(?:plan|cloudflare)$/,
+    /^\/v1\/users\/me\/(?:plan|cloudflare|embedding-providers)$/,
     /^\/v1\/auth\/api-tokens$/,
     /^\/v1\/worlds(?:\/[^/]+(?:\/(?:usage|billing|auth\/tokens))?)?$/,
   ],
@@ -16,7 +16,9 @@ const routes = {
     /^\/v1\/auth\/api-tokens$/,
     /^\/v1\/worlds(?:\/[^/]+\/auth\/tokens)?$/,
   ],
+  PUT: [/^\/v1\/users\/me\/embedding-providers\/(?:openai|openrouter)$/],
   DELETE: [
+    /^\/v1\/users\/me\/embedding-providers\/(?:openai|openrouter)$/,
     /^\/v1\/users\/me\/cloudflare$/,
     /^\/v1\/auth\/api-tokens\/[^/]+$/,
     /^\/v1\/worlds\/[^/]+(?:\/auth\/tokens\/[^/]+)?$/,
@@ -46,7 +48,8 @@ async function forward(request: Request) {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
-    body: method === "POST" ? await request.text() : undefined,
+    body:
+      method === "POST" || method === "PUT" ? await request.text() : undefined,
     cache: "no-store",
     redirect: "manual",
   });
@@ -61,4 +64,4 @@ async function forward(request: Request) {
   });
 }
 
-export { forward as GET, forward as POST, forward as DELETE };
+export { forward as GET, forward as POST, forward as PUT, forward as DELETE };
