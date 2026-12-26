@@ -22,6 +22,7 @@ export function canRecheck(connection: CloudflareConnection): boolean {
     state === "DATABASE_CHANGED" ||
     state === "DATABASE_LOST" ||
     code === "CLOUDFLARE_WORKER_UNREACHABLE" ||
+    code === "CLOUDFLARE_WORKER_UPDATING" ||
     code === "CLOUDFLARE_DATABASE_UNREACHABLE" ||
     code === "CLOUDFLARE_DATABASE_MISMATCH" ||
     // After a limit, this finishes the setup or update without a sign-in.

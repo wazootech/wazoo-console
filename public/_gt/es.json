@@ -336,6 +336,7 @@
   "7b44ec83abf67f04": "Es probable que se haya eliminado la base de datos de Wazoo de tu cuenta de Cloudflare: el Worker de Wazoo responde, pero su base de datos no. Si nadie la ha eliminado, puede que Cloudflare tenga una interrupción. Vuelve a comprobarlo en unos minutos.",
   "634885e7ab37c47b": "El Worker de Wazoo en tu cuenta de Cloudflare no responde. Un Worker nuevo puede tardar unos minutos. Si sigue así, vuelve a iniciar sesión en Cloudflare para repararlo.",
   "590d8799a4a9892d": "El Worker de Wazoo en tu cuenta de Cloudflare rechaza la clave de Wazoo. Vuelve a iniciar sesión en Cloudflare para sustituirla.",
+  "418809363565f3b1": "Tus mundos funcionan, pero la actualización no ha terminado: el antiguo Worker de Wazoo en tu cuenta de Cloudflare todavía responde. Vuelve a comprobarlo en Configuración dentro de unos minutos. Si sigue así, inicia sesión en Cloudflare de nuevo para repetir la actualización.",
   "fbc9df2613f70cf7": "El Worker de Wazoo en tu cuenta de Cloudflare es demasiado antiguo. Vuelve a iniciar sesión en Cloudflare para actualizarlo.",
   "fa3436149c95cc79": "La base de datos en Cloudflare es una copia antigua o pertenece a otra conexión de Wazoo. Restaura su estado más reciente en Cloudflare y vuelve a comprobarlo.",
   "12b0c68e215a2b8d": "Este inicio de sesión caducó o ya se usó. Empieza de nuevo.",

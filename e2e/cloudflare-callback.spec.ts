@@ -81,6 +81,23 @@ test("the code leaves the address before anything is sent", async ({
   expect(finish.sent).toHaveLength(1);
 });
 
+test("an update that is not finished says so, and that the worlds work", async ({
+  page,
+}) => {
+  const updating = answerWith({
+    problem: problem("CLOUDFLARE_WORKER_UPDATING"),
+  });
+  await serve(page, "POST", "/finish", updating);
+  await page.goto(RETURN);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("status")).toContainText("account is connected");
+  await expect(main.getByRole("alert")).toContainText("Your worlds work");
+  await expect(
+    main.getByRole("link", { name: "Cloudflare settings" }),
+  ).toBeVisible();
+  await expectAccessible(page, "main");
+});
+
 test("a finished setup that does not work is not called connected", async ({
   page,
 }) => {

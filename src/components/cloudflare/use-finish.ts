@@ -9,13 +9,20 @@ import {
   type CloudflareProblem,
 } from "@/lib/cloudflare/connection";
 import { isUnauthorizedError } from "@/lib/quota-error";
+import { faultOf } from "./state-text";
 
 /** Outcome is how the return from Cloudflare ended, or how far it is. */
 export type Outcome =
   | { kind: "finishing" }
   /** The answer is unknown, so the connection itself has to tell. */
   | (CloudflareProblem & { kind: "check" })
-  | { kind: "connected"; accessNotice?: string; databaseRestored?: boolean }
+  | {
+      kind: "connected";
+      /** What is left to do, for example an update that isn't finished. */
+      problem?: CloudflareProblem;
+      accessNotice?: string;
+      databaseRestored?: boolean;
+    }
   /** A connection works, but maybe not because of this sign-in. */
   | { kind: "unsure"; accessNotice?: string }
   | { kind: "declined" }
@@ -43,12 +50,15 @@ function before({ state, code, error }: CallbackParams): Outcome {
 
 /** ended reads a setup that ran to its end. It can still not work. */
 function ended(
-  { state, problem }: CloudflareConnection,
+  connection: CloudflareConnection,
   accessNotice?: string,
   databaseRestored?: boolean,
 ): Outcome {
-  if (state === "CONNECTED")
-    return { kind: "connected", accessNotice, databaseRestored };
+  const { state, problem } = connection;
+  if (state === "CONNECTED") {
+    const left = faultOf(connection) ?? undefined;
+    return { kind: "connected", problem: left, accessNotice, databaseRestored };
+  }
   const code = problem?.code ?? "";
   return {
     kind: state === "SETTING_UP" ? "check" : "failed",
