@@ -247,8 +247,11 @@ test.describe("an update that is not finished", () => {
     await expectAccessible(page, CARD);
 
     const again = card.getByRole("button", { name: "Check again" });
+    const reads = check.sent.length;
     await again.click();
-    await expect.poll(() => recheck.sent).toHaveLength(1);
+    // The page reads the connection again after the check.
+    await expect.poll(() => check.sent.length).toBeGreaterThan(reads);
+    expect(recheck.sent).toHaveLength(1);
     await expect(card.getByRole("alert")).toContainText("Your worlds work");
 
     recheck.answer = answerWith();
