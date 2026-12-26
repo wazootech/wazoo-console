@@ -396,6 +396,7 @@
   "7b44ec83abf67f04": "The Wazoo database in your Cloudflare account was probably deleted: the Wazoo Worker there answers, but its database doesn't. If nobody deleted it, Cloudflare may have a disruption. Check again in a few minutes.",
   "634885e7ab37c47b": "The Wazoo Worker in your Cloudflare account doesn't answer. A new Worker can take a few minutes. If this goes on, sign in to Cloudflare again to repair it.",
   "590d8799a4a9892d": "The Wazoo Worker in your Cloudflare account refuses Wazoo's key. Sign in to Cloudflare again to replace the key.",
+  "418809363565f3b1": "Your worlds work, but the update isn't finished: the old Wazoo Worker in your Cloudflare account still answers. Check again in Settings in a few minutes. If this goes on, sign in to Cloudflare again to repeat the update.",
   "fbc9df2613f70cf7": "The Wazoo Worker in your Cloudflare account is too old. Sign in to Cloudflare again to update it.",
   "fa3436149c95cc79": "The database in Cloudflare is an old copy, or belongs to another Wazoo connection. Restore its newest state in Cloudflare, then check again.",
   "12b0c68e215a2b8d": "This sign-in expired or was already used. Start again.",
@@ -622,6 +623,5 @@
   "9a738fbd76beb1c7": "Metrics",
   "829f6428b52b5e9d": "Last 30 days (UTC). New activity can take a minute to appear.",
   "bfe5a98809053fc7": "No usage recorded in the last 30 days. Activity from before recording began isn't included.",
-  "c8fa587fc0be1938": "Limits",
-  "418809363565f3b1": "Your worlds work, but the update isn't finished: the old Wazoo Worker in your Cloudflare account still answers. Check again in Settings in a few minutes. If this goes on, sign in to Cloudflare again to repeat the update."
+  "c8fa587fc0be1938": "Limits"
 }
