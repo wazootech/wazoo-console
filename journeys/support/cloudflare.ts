@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { Database } from "../harness/cloudflare-account";
-import { call } from "./control";
+import { call, sql } from "./control";
 import { expect } from "./test";
 
 /** The Cloudflare account that a person signs in to. No other test uses it. */
@@ -25,9 +25,18 @@ export async function goToCloudflare(page: Page, button: string | RegExp) {
   ).toBeVisible();
 }
 
+/** Permission is one that Wazoo asks for, by its name at Cloudflare. */
+export type Permission =
+  "d1.write" | "workers-scripts.admin" | "vectorize.write";
+
 /** authorize signs in to Cloudflare there, and lets Wazoo in. */
-export async function authorize(page: Page, email: string) {
+export async function authorize(
+  page: Page,
+  email: string,
+  except?: Permission,
+) {
   await page.getByLabel("Account").fill(accountOf(email));
+  if (except) await page.getByLabel(except, { exact: true }).uncheck();
   await page.getByRole("button", { name: "Authorize" }).click();
   await page.waitForURL("**/cloudflare/callback/**");
 }
@@ -51,8 +60,35 @@ export const inCloudflare = (email: string) =>
     databases: Database[];
     openSignIns: number;
     workers: string[];
+    indexes: string[];
     calls: number;
   }>("POST", "/cloudflare-account", { account: accountOf(email) });
+
+/** workerVersion asks the Worker in the person's account for its version. */
+export const workerVersion = (email: string) =>
+  call<string>("POST", "/cloudflare-worker-version", {
+    account: accountOf(email),
+  });
+
+/**
+ * makeWorkerOld leaves things as if the person had connected before the version
+ * of today: an older Worker runs in their account, and worlds-api knows that.
+ */
+export async function makeWorkerOld(email: string) {
+  const account = accountOf(email);
+  const old = await call<{ accountId: string; version: string }>(
+    "POST",
+    "/cloudflare-old-worker",
+    { account },
+  );
+  await sql(
+    "worlds-api",
+    "UPDATE connections SET version = ? WHERE cloudflare_account_id = ?",
+    old.version,
+    old.accountId,
+  );
+  return old.version;
+}
 
 /** setDeleted deletes a database in Cloudflare, or restores it. */
 export const setDeleted = (email: string, uuid: string, deleted: boolean) =>
