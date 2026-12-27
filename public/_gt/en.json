@@ -41,7 +41,21 @@
   },
   "b9d5e52e60aca667": "Country (for a new account)",
   "393369681d996239": "Choose your country",
-  "a9d799eea686ed41": "Wazoo is not available in every country yet.",
+  "aa32df26be52b53f": "Not available in every country yet",
+  "8ac7f1e64c4cef3e": {
+    "t": "p",
+    "i": 1,
+    "c": [
+      "New accounts aren't open yet in the EU, Norway, Iceland and Liechtenstein, where you can still",
+      " ",
+      {
+        "t": "PolicyLink",
+        "i": 2,
+        "c": "self-host"
+      },
+      ", or in a few other countries."
+    ]
+  },
   "4026f7c2b0024061": "Create World",
   "60a584ad3d772183": "The Worlds API did not return the created world's canonical ID.",
   "f31ce60f3f118c0d": "Display name",

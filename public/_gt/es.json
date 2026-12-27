@@ -564,7 +564,21 @@
   "6211e57535524c8c": "La consola no puede conectarse con Wazoo en este momento. Tu sesión sigue iniciada.",
   "b9d5e52e60aca667": "País (para una cuenta nueva)",
   "393369681d996239": "Elige tu país",
-  "a9d799eea686ed41": "Wazoo aún no está disponible en todos los países.",
+  "aa32df26be52b53f": "No disponible en algunos países",
+  "8ac7f1e64c4cef3e": {
+    "t": "p",
+    "i": 1,
+    "c": [
+      "Todavía no se pueden abrir cuentas nuevas en la UE, Noruega, Islandia y Liechtenstein, donde sí puedes",
+      " ",
+      {
+        "t": "PolicyLink",
+        "i": 2,
+        "c": "alojar Wazoo por tu cuenta"
+      },
+      ", ni en algunos otros países."
+    ]
+  },
   "7a1d7ecec8290d9a": "Ya tengo una cuenta",
   "602f1deed3478422": [
     {
