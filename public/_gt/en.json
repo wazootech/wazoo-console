@@ -41,19 +41,19 @@
   },
   "b9d5e52e60aca667": "Country (for a new account)",
   "393369681d996239": "Choose your country",
-  "47078920c0fff831": "Unavailable in the EU/EEA and others",
-  "1a561853d9eeb6f3": {
+  "aa32df26be52b53f": "Not available in every country yet",
+  "3ef3a14651af9030": {
     "t": "p",
     "i": 1,
     "c": [
-      "You can't open an account yet from the EU, Norway, Iceland, Liechtenstein and a few other countries. If yours is not in the list, you can still",
+      "Accounts aren't open yet in the EU, Norway, Iceland and Liechtenstein, where you can still",
       " ",
       {
         "t": "PolicyLink",
         "i": 2,
         "c": "self-host"
       },
-      "."
+      ", or in a few other countries."
     ]
   },
   "4026f7c2b0024061": "Create World",

@@ -11,7 +11,7 @@ const selfHostUrl = "https://docs.wazoo.dev/contribute/self-host";
  * CountryField asks a new person for their country, with no default choice.
  * Everyone sees the note, whatever country they seem to be in. The platform
  * decides which countries are left out (`signup-countries.ts` in wazoo-api);
- * they are more than the EEA, so the note must not name only the EU.
+ * they are more than the EEA, so the note must not name only those.
  */
 export function CountryField({
   countries,
@@ -48,14 +48,14 @@ export function CountryField({
           id="country-note"
           className="cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {gt("Unavailable in the EU/EEA and others")}
+          {gt("Not available in every country yet")}
         </summary>
         <T>
           <p className="mt-1">
-            You can&apos;t open an account yet from the EU, Norway, Iceland,
-            Liechtenstein and a few other countries. If yours is not in the
-            list, you can still{" "}
-            <PolicyLink href={selfHostUrl}>self-host</PolicyLink>.
+            Accounts aren&apos;t open yet in the EU, Norway, Iceland and
+            Liechtenstein, where you can still{" "}
+            <PolicyLink href={selfHostUrl}>self-host</PolicyLink>, or in a few
+            other countries.
           </p>
         </T>
       </details>

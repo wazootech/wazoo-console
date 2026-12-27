@@ -84,14 +84,14 @@ test.describe("in Spanish", () => {
 for (const [locale, line, details, link] of [
   [
     "en",
-    "Unavailable in the EU/EEA and others",
-    "the EU, Norway, Iceland, Liechtenstein and a few other countries",
+    "Not available in every country yet",
+    "Accounts aren't open yet in the EU, Norway, Iceland and Liechtenstein, where you can still self-host, or in a few other countries.",
     "self-host",
   ],
   [
     "es",
-    "No disponible en la UE/EEE y otros",
-    "la UE, Noruega, Islandia, Liechtenstein ni desde algunos otros países",
+    "Aún no disponible en todos los países",
+    "Todavía no se pueden abrir cuentas en la UE, Noruega, Islandia y Liechtenstein, donde aún puedes alojar Wazoo por tu cuenta, ni en algunos otros países.",
     "alojar Wazoo por tu cuenta",
   ],
 ]) {
