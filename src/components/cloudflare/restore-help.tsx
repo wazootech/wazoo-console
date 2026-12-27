@@ -2,7 +2,7 @@
 
 import { useGT } from "gt-next";
 import type { CloudflareConnection } from "@/lib/cloudflare/connection";
-import { CopyButton } from "./copy-button";
+import { CopyButton } from "@/components/copy-button";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -42,7 +42,7 @@ export function RestoreHelp({
           <p>
             {gt("To restore a deleted database, run this in your terminal:")}
           </p>
-          <div className="flex items-center gap-2 rounded-md border px-3 py-2">
+          <div className="flex flex-wrap items-center gap-2 rounded-md border px-3 py-2">
             <code className="min-w-0 flex-1 break-all font-mono text-xs">
               {command}
             </code>

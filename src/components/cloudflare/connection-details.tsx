@@ -2,7 +2,7 @@
 
 import { useGT, useLocale } from "gt-next";
 import type { CloudflareConnection } from "@/lib/cloudflare/connection";
-import { CopyButton } from "./copy-button";
+import { CopyButton } from "@/components/copy-button";
 
 /** ConnectionDetails lists the account and what Wazoo created in it. */
 export function ConnectionDetails({

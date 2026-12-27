@@ -108,6 +108,7 @@ export default function TokensPage() {
           open={showCreate}
           onOpenChange={setShowCreate}
           onCreated={(uid, name, token) => {
+            setShowSecret(false); // The last one may have been revealed.
             setNewSecret({ uid, name, token });
             reload();
           }}
