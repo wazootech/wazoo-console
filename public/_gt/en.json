@@ -453,6 +453,8 @@
   "80fd00a13b6e7278": "World not found.",
   "71e9a9cbe54d6f0b": "Copy world ID {worldId}",
   "365c738dbeaa7417": "Copied to clipboard",
+  "3d7e7de362117fd4": "Could not copy",
+  "1d89989bbe0279fc": "Copy token",
   "90a7953d9b899e30": "SHACL checks",
   "a121dbf835b618fd": "Changes are saved without being checked. Turning this on doesn't check facts that are already stored.",
   "ab5964845fb991a5": "Changes that break the world's SHACL shapes are refused. A world without shapes accepts everything. The SPARQL page has a sample shape to start from.",

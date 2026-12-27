@@ -41,6 +41,7 @@ BASE_URL=http://localhost:3100 pnpm exec playwright test \
   e2e/cloudflare-storage.spec.ts \
   e2e/cloudflare-unclear.spec.ts \
   e2e/console-security.spec.ts \
+  e2e/copy-new-token.spec.ts \
   e2e/create-world.spec.ts \
   e2e/embedding-keys.spec.ts \
   e2e/embedding-keys-refused.spec.ts \
