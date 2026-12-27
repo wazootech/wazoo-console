@@ -145,6 +145,9 @@ test("provenance names the token behind each change", async ({
   page,
   world,
 }) => {
+  // Start with it off, whatever the default of new worlds is.
+  const off = await data(world.token, "PATCH", world.id, { provenance: false });
+  expect(off.status, off.text).toBe(200);
   await sparql(
     world.token,
     world.id,
