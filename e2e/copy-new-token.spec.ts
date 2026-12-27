@@ -63,18 +63,27 @@ async function mockApi(page: Page) {
   }
 }
 
-async function createPlatformToken(page: Page, t: Text) {
-  await page.goto("/tokens/");
+/** Creates a token on the page that is open. */
+async function fill(page: Page, kind: "platform" | "world", t: Text) {
+  if (kind === "world") {
+    await page.locator("#world-token-name").fill("Laptop");
+    await page.getByRole("button", { name: t.create }).click();
+    return;
+  }
   await page.getByRole("button", { name: t.create }).click();
   const dialog = page.getByRole("dialog");
   await dialog.locator("#tokenName").fill("Laptop");
   await dialog.getByRole("button", { name: t.submit, exact: true }).click();
 }
 
+async function createPlatformToken(page: Page, t: Text) {
+  await page.goto("/tokens/");
+  await fill(page, "platform", t);
+}
+
 async function createWorldToken(page: Page, t: Text) {
   await page.goto(`/worlds/${WORLD_ID}/tokens/`);
-  await page.locator("#world-token-name").fill("Laptop");
-  await page.getByRole("button", { name: t.create }).click();
+  await fill(page, "world", t);
 }
 
 const kinds = [
@@ -134,6 +143,77 @@ for (const locale of ["en", "es"] as const) {
     }
   });
 }
+
+for (const [kind, create] of kinds) {
+  for (const dismiss of [true, false]) {
+    test(`${kind}: the next token starts hidden (${dismiss ? "after" : "without"} Dismiss)`, async ({
+      page,
+    }) => {
+      await mockApi(page);
+      await create(page, text.en);
+      await page.getByRole("button", { name: "Show token" }).click();
+      await expect(page.getByText(TOKEN)).toBeVisible();
+      if (dismiss) await page.getByRole("button", { name: "Dismiss" }).click();
+
+      // Again on the same page: a new visit would start hidden anyway.
+      const answer = page.waitForResponse(
+        (r) => r.request().method() === "POST" && r.url().includes("tokens"),
+      );
+      await fill(page, kind, text.en);
+      await answer;
+      await expect(
+        page.getByRole("button", { name: "Show token" }),
+      ).toBeVisible();
+      await expect(page.getByText(TOKEN)).toHaveCount(0);
+    });
+  }
+}
+
+test("the message belongs to the last click", async ({ page }) => {
+  // Each copy waits until the test settles it, in any order.
+  await page.addInitScript(() => {
+    const copies: Array<(copied: boolean) => void> = [];
+    Object.assign(window, { copies });
+    navigator.clipboard.writeText = () =>
+      new Promise((resolve, reject) =>
+        copies.push((copied) => (copied ? resolve() : reject(new Error("no")))),
+      );
+  });
+  const settle = (index: number, copied: boolean) =>
+    page.evaluate(
+      ([i, ok]) => {
+        const { copies } = window as unknown as {
+          copies: Array<(copied: boolean) => void>;
+        };
+        copies[Number(i)](Boolean(ok));
+        // Long enough for the page to show a message.
+        return new Promise((done) => setTimeout(done, 100));
+      },
+      [index, copied],
+    );
+  await mockApi(page);
+  await createPlatformToken(page, text.en);
+  const copy = page.getByRole("button", { name: "Copy token" });
+  const copied = page.getByText("Copied to clipboard");
+  const failed = page.getByText("Could not copy");
+
+  // The older one succeeds while the newer one is pending.
+  await copy.click();
+  await copy.click();
+  await settle(0, true);
+  await expect(copied).toHaveCount(0);
+  await settle(1, false);
+  await expect(failed).toBeVisible();
+
+  // The older one fails after the newer one is done.
+  await copy.click();
+  await copy.click();
+  await settle(3, true);
+  await expect(copied).toHaveCount(1);
+  await settle(2, false);
+  await expect(copied).toHaveCount(1);
+  await expect(failed).toHaveCount(0);
+});
 
 test("a browser without a clipboard says that it could not copy", async ({
   page,

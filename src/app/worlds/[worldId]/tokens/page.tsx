@@ -71,6 +71,7 @@ export default function WorldTokensPage({
     const t = r.data?.token;
     if (t) {
       const tokenStr = (t as WorldToken & { token: string }).token ?? "";
+      setShowSecret(false); // The last one may have been revealed.
       setNewToken({
         uid: t.uid,
         name: t.name,

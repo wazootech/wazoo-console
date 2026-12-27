@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { useGT } from "gt-next";
 import { Button } from "@/components/ui/button";
@@ -24,15 +24,18 @@ export function CopyButton({
   const [last, setLast] = useState<{ text: string; done: boolean } | null>(
     null,
   );
+  const clicks = useRef(0);
   const result = last?.text === text ? last : null;
 
   async function copy() {
+    const click = ++clicks.current;
     let done = true;
     try {
       await navigator.clipboard.writeText(text);
     } catch {
       done = false; // No permission, or no clipboard on this page.
     }
+    if (click !== clicks.current) return; // A newer click has the message.
     const next = { text, done };
     setLast(next);
     if (done) {
