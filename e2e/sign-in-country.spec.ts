@@ -85,13 +85,13 @@ for (const [locale, line, details, link] of [
   [
     "en",
     "Not available in every country yet",
-    "Accounts aren't open yet in the EU, Norway, Iceland and Liechtenstein, where you can still self-host, or in a few other countries.",
+    "New accounts aren't open yet in the EU, Norway, Iceland and Liechtenstein, where you can still self-host, or in a few other countries.",
     "self-host",
   ],
   [
     "es",
-    "Aún no disponible en todos los países",
-    "Todavía no se pueden abrir cuentas en la UE, Noruega, Islandia y Liechtenstein, donde aún puedes alojar Wazoo por tu cuenta, ni en algunos otros países.",
+    "No disponible en algunos países",
+    "Todavía no se pueden abrir cuentas nuevas en la UE, Noruega, Islandia y Liechtenstein, donde sí puedes alojar Wazoo por tu cuenta, ni en algunos otros países.",
     "alojar Wazoo por tu cuenta",
   ],
 ]) {

@@ -52,7 +52,7 @@ export function CountryField({
         </summary>
         <T>
           <p className="mt-1">
-            Accounts aren&apos;t open yet in the EU, Norway, Iceland and
+            New accounts aren&apos;t open yet in the EU, Norway, Iceland and
             Liechtenstein, where you can still{" "}
             <PolicyLink href={selfHostUrl}>self-host</PolicyLink>, or in a few
             other countries.

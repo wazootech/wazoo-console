@@ -42,11 +42,11 @@
   "b9d5e52e60aca667": "Country (for a new account)",
   "393369681d996239": "Choose your country",
   "aa32df26be52b53f": "Not available in every country yet",
-  "3ef3a14651af9030": {
+  "8ac7f1e64c4cef3e": {
     "t": "p",
     "i": 1,
     "c": [
-      "Accounts aren't open yet in the EU, Norway, Iceland and Liechtenstein, where you can still",
+      "New accounts aren't open yet in the EU, Norway, Iceland and Liechtenstein, where you can still",
       " ",
       {
         "t": "PolicyLink",
