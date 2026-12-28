@@ -96,6 +96,10 @@ export async function DELETE(request: Request) {
   if (response.ok) {
     const cookieStore = await cookies();
     clearTokenCookies(cookieStore);
+    // The WorkOS user is gone too. Without this cookie, /sign-out goes straight
+    // to our sign-in page. With it, it would send the person to WorkOS to end a
+    // session of a deleted user, and WorkOS does not document what happens then.
+    cookieStore.delete(process.env.WORKOS_COOKIE_NAME ?? "wos-session");
     return new Response(null, { status: 204 });
   }
 

@@ -8,7 +8,7 @@ import {
   sparql,
 } from "./support/api";
 import { newEmail, sql } from "./support/control";
-import { createWorkosUser, expect, signIn } from "./support/test";
+import { createWorkosUser, expect, signIn, workosUsers } from "./support/test";
 import { createWorld, test } from "./support/worlds";
 
 const FACT = `INSERT DATA { <urn:ada> <urn:name> "Ada" }`;
@@ -157,6 +157,10 @@ test("a person can export their data, then delete the account for good", async (
     .getByRole("button", { name: "Permanently delete account" })
     .click();
   await page.waitForURL(/\/sign-in\/$/);
+  expect(
+    (await context.cookies()).filter((cookie) => cookie.name === "wos-session"),
+  ).toEqual([]);
+  expect(await workosUsers(email)).toEqual([]);
 
   expect((await platform(session, "GET", "/users/me")).status).toBe(401);
   const refused = await data(world.token, "POST", `${world.id}/sparql`, {
@@ -169,6 +173,11 @@ test("a person can export their data, then delete the account for good", async (
     email,
   );
   expect(left).toEqual([]);
+
+  // The same address can sign up again, and starts with nothing.
+  await createWorkosUser(email);
+  await signIn(page, email);
+  await expect(page.getByText("No Worlds yet.")).toBeVisible();
 });
 
 test("the console works in Spanish and remembers it", async ({
