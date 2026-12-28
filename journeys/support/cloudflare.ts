@@ -90,6 +90,13 @@ export async function makeWorkerOld(email: string) {
   return old.version;
 }
 
+/** slowDownUpdates lets the old Worker answer for 2 seconds after an update. */
+export const slowDownUpdates = (email: string) =>
+  call("POST", "/cloudflare-slow-update", {
+    account: accountOf(email),
+    ms: 2_000,
+  });
+
 /** setDeleted deletes a database in Cloudflare, or restores it. */
 export const setDeleted = (email: string, uuid: string, deleted: boolean) =>
   call("POST", "/cloudflare-delete", {

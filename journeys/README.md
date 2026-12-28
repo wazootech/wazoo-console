@@ -50,7 +50,7 @@ These can only be shown on a real Cloudflare account:
 
 - **Restoring a deleted database keeps its ID.** The stand-in keeps it. If
   Cloudflare didn't, Wazoo would not find the database again.
-- What a Worker answers after its database was deleted, and how long a new
+- What a Worker answers after its database was deleted, and how long a new or updated
   Worker takes to answer.
 - What Cloudflare's own page shows, which permissions it lets a person leave out,
   and the limits of its plans.
