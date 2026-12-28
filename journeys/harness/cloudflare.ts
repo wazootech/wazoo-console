@@ -82,6 +82,12 @@ export const dashboard = {
   /** Asks the only Worker in an account which version it is. */
   "POST /cloudflare-worker-version": ({ account }: { account: string }) =>
     workerVersion(accountOf(account)),
+  "POST /cloudflare-slow-update": async (body: {
+    account: string;
+    ms: number;
+  }) => {
+    accountOf(body.account).slowUpdateMs = body.ms;
+  },
   "POST /cloudflare-old-worker": ({ account }: { account: string }) =>
     makeWorkerOld(accountOf(account)),
   /** Deletes a database, or restores it with the same ID. */

@@ -39,11 +39,7 @@ export default function WorldBillingPage({
           <QuotaErrorBanner
             message={error}
             usagePercent={errorQuota?.usagePercent}
-            hint={
-              errorQuota
-                ? gt("Upgrade your plan or free up capacity to continue.")
-                : undefined
-            }
+            hint={errorQuota ? gt("Free up capacity to continue.") : undefined}
           />
         )}
         {!error && quotaSummary && quotaSummary.state !== "OK" && (
@@ -54,7 +50,7 @@ export default function WorldBillingPage({
                 : gt("This world is approaching its plan limits.")
             }
             usagePercent={quotaSummary.usagePercent}
-            hint={gt("Upgrade your plan or free up capacity to continue.")}
+            hint={gt("Free up capacity to continue.")}
           />
         )}
         {loading && (

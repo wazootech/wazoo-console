@@ -96,6 +96,7 @@ export async function serveWazooApi(): Promise<Miniflare> {
       STRIPE_SECRET_KEY: secrets.stripeSecretKey,
       STRIPE_WEBHOOK_SECRET: secrets.stripeWebhookSecret,
       STRIPE_PRICE_ID: "price_journeys",
+      PRO_CHECKOUT_ENABLED: "true",
       CLOUDFLARE_CONNECT_ENABLED: "true",
       CLOUDFLARE_OAUTH_CLIENT_ID: secrets.cloudflareClientId,
       CLOUDFLARE_OAUTH_CLIENT_SECRET: secrets.cloudflareClientSecret,

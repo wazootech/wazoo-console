@@ -93,9 +93,7 @@ test.describe("quota banner on usage and billing surfaces", () => {
       "This world has exceeded one or more usage limits.",
     );
     await expect(banner).toContainText("Usage is at 120%.");
-    await expect(banner).toContainText(
-      "Reduce usage or raise the plan limit to continue.",
-    );
+    await expect(banner).toContainText("Reduce usage to continue.");
 
     // The Limits card shows quantity / limit / percent.
     const limitsCard = page.getByText("Limits", { exact: true });
@@ -121,13 +119,36 @@ test.describe("quota banner on usage and billing surfaces", () => {
       "This world is approaching its plan limits.",
     );
     await expect(banner).toContainText("Database capacity is at 92%.");
-    await expect(banner).toContainText(
-      "Upgrade your plan or free up capacity to continue.",
-    );
+    await expect(banner).toContainText("Free up capacity to continue.");
 
     await expect(page.getByText("Payment required")).toBeVisible();
     await expect(page.getByText("Plan limits", { exact: true })).toBeVisible();
     await expect(page.getByText("9 / 10 (90%)")).toBeVisible();
     await expect(page.getByText("9,200 / 10,000 (92%)")).toBeVisible();
+  });
+
+  test.describe("in Spanish", () => {
+    test.use({ locale: "es" });
+
+    test("the hints only ask to use less, as paid plans are not available", async ({
+      page,
+    }) => {
+      await signInAndMockSession(page);
+      await page.route("**/v1/worlds/*/usage*", (route) =>
+        route.fulfill({ status: 200, json: USAGE_200_BODY }),
+      );
+      await page.route("**/v1/worlds/*/billing", (route) =>
+        route.fulfill({ status: 200, json: BILLING_200_BODY }),
+      );
+
+      await page.goto("/worlds/quota-world/usage");
+      await expect(
+        page.getByText("Reduce el uso para continuar."),
+      ).toBeVisible();
+      await page.goto("/worlds/quota-world/billing");
+      await expect(
+        page.getByText("Libera capacidad para continuar."),
+      ).toBeVisible();
+    });
   });
 });

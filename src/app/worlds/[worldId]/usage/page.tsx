@@ -71,11 +71,7 @@ export default function WorldUsagePage({
             message={error}
             usagePercent={errorQuota?.usagePercent}
             usageLabel={gt("Usage")}
-            hint={
-              errorQuota
-                ? gt("Reduce usage or raise the plan limit to continue.")
-                : undefined
-            }
+            hint={errorQuota ? gt("Reduce usage to continue.") : undefined}
           />
         )}
         {!error && quotaSummary && quotaSummary.state !== "OK" && (
@@ -87,7 +83,7 @@ export default function WorldUsagePage({
             }
             usagePercent={quotaSummary.usagePercent}
             usageLabel="Usage"
-            hint={gt("Reduce usage or raise the plan limit to continue.")}
+            hint={gt("Reduce usage to continue.")}
           />
         )}
         {loading && (

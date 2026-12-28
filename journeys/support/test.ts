@@ -18,6 +18,17 @@ export async function createWorkosUser(email: string, emailVerified = true) {
   expect(response.status).toBe(201);
 }
 
+/** workosUsers lists the WorkOS logins with this address. */
+export async function workosUsers(email: string): Promise<unknown[]> {
+  const query = new URLSearchParams({ email });
+  const response = await fetch(
+    `${urls.workos}/user_management/users?${query}`,
+    { headers: { Authorization: "Bearer sk_test_default" } },
+  );
+  expect(response.status).toBe(200);
+  return ((await response.json()) as { data: unknown[] }).data;
+}
+
 /** submitWorkosLogin fills in the WorkOS emulator's hosted sign-in page. */
 export async function submitWorkosLogin(page: Page, email: string) {
   await page.waitForURL(`${urls.workos}/**`);

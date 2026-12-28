@@ -45,6 +45,8 @@ export class Account {
   readonly tokens = new Map<string, string[]>();
   /** How often Wazoo called the API for this account. */
   calls = 0;
+  /** How long the old code still answers after an update of a Worker. */
+  slowUpdateMs = 0;
   private mf?: Miniflare;
   private shape = "";
   private last: Promise<unknown> = Promise.resolve();
@@ -52,6 +54,14 @@ export class Account {
   constructor(readonly name: string) {
     this.id = createHash("md5").update(name).digest("hex");
     this.subdomain = `journeys-${this.id.slice(0, 12)}`;
+  }
+
+  /** upload puts a Worker in the account, or replaces it. */
+  upload(name: string, script: Script): void {
+    const replace = () => void this.scripts.set(name, script);
+    if (this.slowUpdateMs && this.scripts.has(name)) {
+      setTimeout(replace, this.slowUpdateMs);
+    } else replace();
   }
 
   create(name: string): Database {
