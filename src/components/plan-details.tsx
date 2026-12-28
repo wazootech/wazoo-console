@@ -4,10 +4,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useGT } from "gt-next";
 
-/** A stored triple costs about 13 database rows (the table plus its 12 indexes). */
-const ROWS_PER_TRIPLE = 13;
+/**
+ * A stored triple costs about 15 database rows: 13 for the table and its 12
+ * indexes, and 2 for its provenance, which new worlds record.
+ */
+const ROWS_PER_TRIPLE = 15;
 /** With a text value it costs about 5 more, for search. Long text costs more. */
-const ROWS_PER_TEXT_TRIPLE = 18;
+const ROWS_PER_TEXT_TRIPLE = 20;
 
 interface PlanDetailsProps {
   plan: UserPlan;
