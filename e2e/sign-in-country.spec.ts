@@ -26,9 +26,6 @@ test.describe("country for a new account", () => {
       "United Kingdom",
       "United States",
     ]);
-    await expect(
-      page.getByText("Wazoo is not available in every country yet."),
-    ).toBeVisible();
 
     const next = page.getByRole("button", { name: "Continue to sign in" });
     await page.getByRole("checkbox").first().check();
@@ -77,15 +74,50 @@ test.describe("in Spanish", () => {
       "Reino Unido",
       "Sudáfrica",
     ]);
-    await expect(
-      page.getByText("Wazoo aún no está disponible en todos los países."),
-    ).toBeVisible();
     await expect(page.getByText(/^Falta un paso:/)).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Usar otra cuenta" }),
     ).toBeVisible();
   });
 });
+
+for (const [locale, line, details, link] of [
+  [
+    "en",
+    "Not available in every country yet",
+    "New accounts aren't open yet in the EU, Norway, Iceland and Liechtenstein, where you can still self-host, or in a few other countries.",
+    "self-host",
+  ],
+  [
+    "es",
+    "No disponible en algunos países",
+    "Todavía no se pueden abrir cuentas nuevas en la UE, Noruega, Islandia y Liechtenstein, donde sí puedes alojar Wazoo por tu cuenta, ni en algunos otros países.",
+    "alojar Wazoo por tu cuenta",
+  ],
+]) {
+  test.describe(`where Wazoo is not available (${locale})`, () => {
+    // 360 px is a common narrow phone.
+    test.use({ locale, viewport: { width: 360, height: 800 } });
+    test("is one line that opens with the keyboard", async ({ page }) => {
+      await page.goto("/sign-in/");
+      const note = page.locator("#country-note");
+      await expect(note).toHaveText(line);
+      expect((await note.boundingBox())?.height).toBeLessThan(20);
+      await expect(page.locator("#country")).toHaveAccessibleDescription(line);
+      const selfHost = page.getByRole("link", { name: link });
+      await expect(selfHost).toBeHidden();
+
+      await note.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByText(details)).toBeVisible();
+      await expect(selfHost).toBeVisible();
+      await expect(selfHost).toHaveAttribute(
+        "href",
+        "https://docs.wazoo.dev/contribute/self-host",
+      );
+    });
+  });
+}
 
 test("a visitor without a session starts at our sign-in page", async ({
   page,

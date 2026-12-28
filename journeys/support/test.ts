@@ -30,12 +30,18 @@ export async function submitWorkosLogin(page: Page, email: string) {
  * page, with the request the sign-in page makes. That page has its own journeys.
  */
 export async function openWorkosLogin(page: Page, country = "US") {
-  const response = await page.request.post("/api/auth/sign-in/", {
-    // A kept connection can close just when the next test sends on it.
-    headers: { Origin: urls.console, Connection: "close" },
-    data: { ageConfirmed: true, country },
-  });
-  const { url } = (await response.json()) as { url: string };
+  // The browser sends it, on a connection of this test. page.request reuses the
+  // previous test's connection, which the console closes after 5 idle seconds.
+  await page.goto("/favicon.svg"); // The smallest page of the console.
+  const url = await page.evaluate(async (country) => {
+    const response = await fetch("/api/auth/sign-in/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ageConfirmed: true, country }),
+    });
+    if (!response.ok) throw new Error(`Sign-in answered ${response.status}`);
+    return ((await response.json()) as { url: string }).url;
+  }, country);
   await page.goto(url);
 }
 

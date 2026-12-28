@@ -1,10 +1,18 @@
 "use client";
 
-import { useGT } from "gt-next";
+import { T, useGT } from "gt-next";
+import { PolicyLink } from "@/components/policy-link";
 import { Label } from "@/components/ui/label";
 import type { SignupCountry } from "@/lib/signup-countries";
 
-/** CountryField asks a new person for their country, with no default choice. */
+const selfHostUrl = "https://docs.wazoo.dev/contribute/self-host";
+
+/**
+ * CountryField asks a new person for their country, with no default choice.
+ * Everyone sees the note, whatever country they seem to be in. The platform
+ * decides which countries are left out (`signup-countries.ts` in wazoo-api);
+ * they are more than the EEA, so the note must not name only those.
+ */
 export function CountryField({
   countries,
   value,
@@ -35,9 +43,22 @@ export function CountryField({
           </option>
         ))}
       </select>
-      <p id="country-note" className="text-xs text-muted-foreground">
-        {gt("Wazoo is not available in every country yet.")}
-      </p>
+      <details className="text-xs text-muted-foreground">
+        <summary
+          id="country-note"
+          className="cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {gt("Not available in every country yet")}
+        </summary>
+        <T>
+          <p className="mt-1">
+            New accounts aren&apos;t open yet in the EU, Norway, Iceland and
+            Liechtenstein, where you can still{" "}
+            <PolicyLink href={selfHostUrl}>self-host</PolicyLink>, or in a few
+            other countries.
+          </p>
+        </T>
+      </details>
     </div>
   );
 }

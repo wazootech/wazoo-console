@@ -46,12 +46,10 @@ export function ConnectionActions({
         <p className="text-sm text-muted-foreground">
           {gt("Search by meaning also needs your own embedding key.")}{" "}
           <a
-            href="https://docs.wazoo.dev/guides/byok-embeddings"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#embedding-keys"
             className="text-foreground underline underline-offset-4"
           >
-            {gt("How to add an embedding key (new tab)")}
+            {gt("Go to your embedding keys")}
           </a>
         </p>
       ) : null}

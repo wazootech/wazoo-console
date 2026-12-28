@@ -20,7 +20,7 @@ import { isUnauthorizedError } from "@/lib/quota-error";
 import { ProblemNotice } from "./problem-notice";
 
 /** ConfirmDialog asks before a step that can't be undone by a click. */
-export function ConfirmDialog({
+export function ConfirmDialog<T>({
   open,
   onOpenChange,
   title,
@@ -28,17 +28,23 @@ export function ConfirmDialog({
   action,
   reload,
   remedy,
+  problemNotice,
   children,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   confirmLabel: string;
-  action: (client: Client) => Promise<CloudflareResult<unknown>>;
-  /** reload runs after every answer: a refusal means that something changed. */
-  reload: () => void;
+  action: (client: Client) => Promise<CloudflareResult<T>>;
+  /**
+   * reload runs after every answer: a refusal means that something changed.
+   * It gets the answer.
+   */
+  reload: (result: CloudflareResult<T>) => void;
   /** remedy is a way out of a refusal, by its code. */
   remedy?: Record<string, ReactNode>;
+  /** problemNotice replaces the notice about a problem with Cloudflare. */
+  problemNotice?: (problem: CloudflareProblem) => ReactNode;
   children: ReactNode;
 }) {
   const gt = useGT();
@@ -65,18 +71,25 @@ export function ConfirmDialog({
     }
     if (result.code === undefined) onOpenChange(false);
     else setProblem(result);
-    reload();
+    reload(result);
   }
 
   return (
-    <Dialog open={open} onOpenChange={change} labelledBy={titleId}>
+    <Dialog
+      open={open}
+      onOpenChange={change}
+      labelledBy={titleId}
+      locked={working}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle id={titleId}>{title}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           {children}
-          {problem ? <ProblemNotice problem={problem} /> : null}
+          {problem
+            ? (problemNotice?.(problem) ?? <ProblemNotice problem={problem} />)
+            : null}
           {problem ? remedy?.[problem.code] : null}
           <div className="flex justify-end gap-2">
             <Button

@@ -10,6 +10,8 @@ interface DialogProps {
   children: ReactNode;
   /** labelledBy is the id of the title, which screen readers say on opening. */
   labelledBy?: string;
+  /** locked keeps the dialog open, for as long as an answer is on its way. */
+  locked?: boolean;
 }
 
 export function Dialog({
@@ -17,6 +19,7 @@ export function Dialog({
   onOpenChange,
   children,
   labelledBy,
+  locked = false,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -34,7 +37,14 @@ export function Dialog({
     <dialog
       ref={ref}
       aria-labelledby={labelledBy}
-      onClose={() => onOpenChange(false)}
+      onCancel={(e) => {
+        if (locked) e.preventDefault();
+      }}
+      onClose={() => {
+        // Browsers close on a second Escape without asking onCancel again.
+        if (locked) ref.current?.showModal();
+        else onOpenChange(false);
+      }}
       onClick={(e) => {
         if (e.target === ref.current) onOpenChange(false);
       }}

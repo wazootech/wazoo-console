@@ -1,4 +1,5 @@
 import { Eye, EyeOff } from "lucide-react";
+import { CopyButton } from "@/components/copy-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useGT } from "gt-next";
@@ -34,10 +35,15 @@ export function TokenSecretCard({
           {gt("Copy this token now.")}{" "}
           <strong>{gt("It will not be shown again.")}</strong>
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <code className="flex-1 rounded-md bg-secondary px-3 py-2 text-sm font-mono break-all">
             {showSecret ? token : "•".repeat(maskedLength)}
           </code>
+          <CopyButton
+            text={token}
+            label={gt("Copy token")}
+            className="size-9"
+          />
           <Button
             variant="ghost"
             size="icon"

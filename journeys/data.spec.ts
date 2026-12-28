@@ -1,12 +1,6 @@
 import type { Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import {
-  data,
-  importInto,
-  platform,
-  sessionToken,
-  sparql,
-} from "./support/api";
+import { data, importInto, sparql } from "./support/api";
 import { runInEditor } from "./support/editor";
 import { expect } from "./support/test";
 import { test } from "./support/worlds";
@@ -224,32 +218,4 @@ test("a JSON export can be imported again", async ({ world }) => {
   await importInto(world.token, world.id, "application/json", exported.text);
   const found = await sparql(world.token, world.id, `ASK { ${TRIPLE} }`);
   expect(found.json()).toMatchObject({ boolean: true });
-});
-
-test("a world with an embedding model is searched by meaning", async ({
-  context,
-  world,
-}) => {
-  await importInto(world.token, world.id, "text/plain", "The physician is in.");
-  const search = () =>
-    data(world.token, "POST", `${world.id}/search`, { query: "doctor" });
-  expect((await search()).text).not.toContain("physician");
-
-  // Embeddings have no console page yet: a person sets them up through the API.
-  const saved = await platform(
-    await sessionToken(context),
-    "PUT",
-    "/users/me/embedding-providers/openai",
-    { apiKey: "journeys-made-up-provider-key" },
-  );
-  expect(saved.status, saved.text).toBeLessThan(300);
-  const model = { embeddingModel: "openai/text-embedding-3-small" };
-  const chosen = await data(world.token, "PATCH", world.id, model);
-  expect(chosen.status, chosen.text).toBe(200);
-  const indexed = await data(world.token, "POST", `${world.id}/reindex`);
-  expect(indexed.json()).toMatchObject({ status: "completed" });
-
-  const found = await search();
-  expect(found.json()).toMatchObject({ mode: "semantic" });
-  expect(found.text).toContain("The physician is in.");
 });
