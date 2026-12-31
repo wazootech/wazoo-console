@@ -77,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await fetch("/api/auth/logout/", { method: "POST" });
     } finally {
       logoutChannel.current?.postMessage("logout");
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- /sign-out/ is a route handler, and a full page load drops the session from memory
       window.location.assign("/sign-out/");
     }
   }, []);
