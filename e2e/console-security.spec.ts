@@ -125,6 +125,7 @@ test("legacy logout requires the same origin and works after expiry", async ({
   await context.addCookies([...sessionCookies(baseURL!, "invalid")]);
   await Promise.all([
     page.waitForResponse((r) => r.url().endsWith("/sign-out/")),
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- runs in the browser page, outside React
     page.evaluate(() => window.location.assign("/sign-out")),
   ]);
   await page.waitForURL(/\/sign-in\/?$/);
