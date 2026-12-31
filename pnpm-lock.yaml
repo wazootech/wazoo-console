@@ -271,8 +271,8 @@ importers:
         specifier: ^19.2.3
         version: 19.3.0(@types/react@19.3.4)
       '@wazootech/cli':
-        specifier: 0.1.1
-        version: 0.1.1
+        specifier: 0.1.2
+        version: 0.1.2
       '@wazootech/worlds-client':
         specifier: 0.9.0
         version: 0.9.0
@@ -2728,8 +2728,8 @@ packages:
   '@vue/shared@3.5.45':
     resolution: {integrity: sha512-ue9fgHmVNPlP7iW3+cxoBX/Cnlw53dHlVSw0JKGY6z1lObg8pHoj928M2nzG4/yVsMZ3NaRZ2s2z61uC16NDwQ==}
 
-  '@wazootech/cli@0.1.1':
-    resolution: {integrity: sha512-imtIUa3mnDxQss7MdeSj5Xjrp2MOcA5MjUMmshQ8mEsSDEBDVtjC8No4CgKh25sys6jNLuI8LNdB2/CBLpwaXg==}
+  '@wazootech/cli@0.1.2':
+    resolution: {integrity: sha512-kbb38U1/w/A8HI9E28I8tYsIPkjPGYw+0QuXOzvp3elBQrCjbMd/107f8fUF34q/ZgLWx2hdUvR5xeL3T2iGTA==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -3021,9 +3021,9 @@ packages:
     resolution: {integrity: sha512-Vw8qHK3bZM9y/P10u3Vib8o/DdkvA2OtPtZvD871QKjy74Wj1WSKFILMPRPSdUSx5RFK1arlJzEtA4PkFgnbuA==}
     engines: {node: '>=18'}
 
-  commander@14.0.3:
-    resolution: {integrity: sha512-H+y0Jo/T1RZ9qPP4Eh1pkcQcLRglraJaSLoyOtHxu6AapkjWVCy2Sit1QQ4x3Dng8qDlSsZEet7g5Pq06MvTgw==}
-    engines: {node: '>=20'}
+  commander@15.1.0:
+    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
+    engines: {node: '>=22.12.0'}
 
   commander@2.20.3:
     resolution: {integrity: sha512-GpVkmM8vF2vQUkj2LvZmD35JxeJOLCwJ9cUkugyk2nuhbv3+mJvpLYYt+0+USMxE+oj+ey/lJEnhZw75x/OMcQ==}
@@ -7847,11 +7847,11 @@ snapshots:
 
   '@vue/shared@3.5.45': {}
 
-  '@wazootech/cli@0.1.1':
+  '@wazootech/cli@0.1.2':
     dependencies:
       '@wazootech/client': 0.7.4
       cfonts: 3.3.1
-      commander: 14.0.3
+      commander: 15.1.0
 
   '@wazootech/client@0.7.4': {}
 
@@ -8145,7 +8145,7 @@ snapshots:
 
   commander@12.1.0: {}
 
-  commander@14.0.3: {}
+  commander@15.1.0: {}
 
   commander@2.20.3: {}
 
