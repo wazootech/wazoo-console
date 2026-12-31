@@ -260,4 +260,4 @@ security rules.
 - [WorkOS Emulate](https://github.com/workos/emulate)
 - [WorkOS AuthKit docs](https://workos.com/docs/authkit)
 - [Cloudflare Workers docs](https://developers.cloudflare.com/workers/)
-- [memory](https://github.com/wazootech/memory)
+- [brain.wazoo.dev](https://github.com/wazootech/brain.wazoo.dev) (private)
