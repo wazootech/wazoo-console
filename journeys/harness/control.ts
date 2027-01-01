@@ -1,6 +1,5 @@
 import { createServer, type IncomingMessage } from "node:http";
 import type { Miniflare } from "miniflare";
-import { dashboard } from "./cloudflare.ts";
 import { people, portOf, urls, type ApiRepo } from "./config.ts";
 import { mocked } from "./outbound.ts";
 import { refused } from "./refused.ts";
@@ -22,7 +21,6 @@ type Workers = Record<ApiRepo, Miniflare>;
 export function serveControl(workers: Workers) {
   let nextPerson = 0;
   const actions: Record<string, (body: never) => Promise<unknown>> = {
-    ...dashboard,
     "GET /secrets": async () => secrets,
     "POST /person": async () => people[nextPerson++],
     "GET /outbound": async () => ({ mocked, refused }),

@@ -12,12 +12,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useAuth } from "@/lib/auth";
-import type {
-  CloudflareProblem,
-  CloudflareResult,
-} from "@/lib/cloudflare/connection";
+import type { KeyResult } from "@/lib/embedding-keys";
 import { isUnauthorizedError } from "@/lib/quota-error";
-import { ProblemNotice } from "./problem-notice";
 
 /** ConfirmDialog asks before a step that can't be undone by a click. */
 export function ConfirmDialog<T>({
@@ -27,7 +23,6 @@ export function ConfirmDialog<T>({
   confirmLabel,
   action,
   reload,
-  remedy,
   problemNotice,
   children,
 }: {
@@ -35,23 +30,21 @@ export function ConfirmDialog<T>({
   onOpenChange: (open: boolean) => void;
   title: string;
   confirmLabel: string;
-  action: (client: Client) => Promise<CloudflareResult<T>>;
+  action: (client: Client) => Promise<KeyResult<T>>;
   /**
    * reload runs after every answer: a refusal means that something changed.
    * It gets the answer.
    */
-  reload: (result: CloudflareResult<T>) => void;
-  /** remedy is a way out of a refusal, by its code. */
-  remedy?: Record<string, ReactNode>;
-  /** problemNotice replaces the notice about a problem with Cloudflare. */
-  problemNotice?: (problem: CloudflareProblem) => ReactNode;
+  reload: (result: KeyResult<T>) => void;
+  /** problemNotice says why it failed, by the API's error code. */
+  problemNotice: (code: string) => ReactNode;
   children: ReactNode;
 }) {
   const gt = useGT();
   const titleId = useId();
   const { client, logout } = useAuth();
   const [working, setWorking] = useState(false);
-  const [problem, setProblem] = useState<CloudflareProblem | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
 
   function change(next: boolean) {
     if (working) return;
@@ -70,7 +63,7 @@ export function ConfirmDialog<T>({
       return;
     }
     if (result.code === undefined) onOpenChange(false);
-    else setProblem(result);
+    else setProblem(result.code);
     reload(result);
   }
 
@@ -87,10 +80,7 @@ export function ConfirmDialog<T>({
         </DialogHeader>
         <div className="space-y-4">
           {children}
-          {problem
-            ? (problemNotice?.(problem) ?? <ProblemNotice problem={problem} />)
-            : null}
-          {problem ? remedy?.[problem.code] : null}
+          {problem === null ? null : problemNotice(problem)}
           <div className="flex justify-end gap-2">
             <Button
               variant="outline"

@@ -66,8 +66,6 @@ export async function signIn(page: Page, email: string) {
 
 /** The SPARQL editor's CDN copy, answered from node_modules. */
 const MONACO = /^https:\/\/cdn\.jsdelivr\.net\/npm\/monaco-editor@[^/]+\//;
-/** Cloudflare's page, answered by the stand-in. */
-const CLOUDFLARE_SIGN_IN = "https://dash.cloudflare.com/oauth2/auth?";
 const LOCAL = new Set(["localhost", "127.0.0.1"]);
 
 interface Fixtures {
@@ -85,10 +83,6 @@ export const test = base.extend<Fixtures>({
       (url) => !LOCAL.has(url.hostname),
       async (route) => {
         const url = route.request().url();
-        if (url.startsWith(CLOUDFLARE_SIGN_IN)) {
-          const page = `${urls.cloudflare}/oauth2/auth${new URL(url).search}`;
-          return route.fulfill({ response: await route.fetch({ url: page }) });
-        }
         return MONACO.test(url)
           ? route.fulfill({
               path: join(

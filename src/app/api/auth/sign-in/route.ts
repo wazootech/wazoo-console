@@ -8,7 +8,6 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as {
     ageConfirmed?: unknown;
     country?: unknown;
-    after?: unknown;
   };
 
   if (body.ageConfirmed !== true) {
@@ -41,9 +40,6 @@ export async function POST(request: Request) {
   }
 
   const redirectUri = originRedirectUri(request.url);
-  const url = await getSignInUrl({
-    ...(redirectUri && { redirectUri }),
-    ...(body.after === "cloudflare" && { returnTo: "/settings/" }),
-  });
+  const url = await getSignInUrl({ ...(redirectUri && { redirectUri }) });
   return NextResponse.json({ url });
 }

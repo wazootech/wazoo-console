@@ -6,7 +6,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { NewWorldStorage } from "./cloudflare/new-world-storage";
 import { CreateWorldForm } from "./create-world-form";
 import { useGT } from "gt-next";
 
@@ -28,12 +27,7 @@ export function CreateWorldDialog({
           <DialogTitle>{gt("Create World")}</DialogTitle>
         </DialogHeader>
         {open && (
-          <NewWorldStorage>
-            <CreateWorldForm
-              onOpenChange={onOpenChange}
-              onCreated={onCreated}
-            />
-          </NewWorldStorage>
+          <CreateWorldForm onOpenChange={onOpenChange} onCreated={onCreated} />
         )}
       </DialogContent>
     </Dialog>

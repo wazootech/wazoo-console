@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import type { Answer } from "./cloudflare-api";
+import type { Answer } from "./stubbed-session";
 
 // Only made-up keys. The API is a stand-in, so no key leaves the browser.
 export const KEY = "e2e-made-up-provider-key-Zq4w";
