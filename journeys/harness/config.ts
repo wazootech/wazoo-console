@@ -17,6 +17,7 @@ export const urls = {
   workos: "http://localhost:4100",
   control: "http://localhost:4199",
   stripe: "http://localhost:4200",
+  openai: "http://localhost:4201",
 } as const;
 
 export const portOf = (url: string) => Number(new URL(url).port);
