@@ -1,4 +1,3 @@
-import { type Request, Response } from "miniflare";
 import type { Account } from "./cloudflare-account.ts";
 import { SCOPES } from "./cloudflare-sign-in.ts";
 

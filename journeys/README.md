@@ -31,14 +31,14 @@ editing it, set these for `journeys:setup`:
 
 ## What is not real
 
-| Service             | Stand-in                                                           |
-| ------------------- | ------------------------------------------------------------------ |
-| WorkOS              | `@workos/emulate`                                                  |
-| Stripe              | `harness/stripe.ts`, on `emulate`: API, two pages, signed webhooks |
-| OpenAI embeddings   | `harness/embeddings.ts`, on `emulate`: words that share a meaning  |
-| Vectorize           | `harness/vectorize.ts`: vectors in memory, visible at once         |
-| Cloudflare accounts | `harness/cloudflare.ts`: sign-in, API, and Workers that really run |
-| Monaco's CDN        | The same files from `node_modules`                                 |
+| Service             | Stand-in                                                            |
+| ------------------- | ------------------------------------------------------------------- |
+| WorkOS              | `@workos/emulate`                                                   |
+| Stripe              | `harness/stripe.ts`, on `emulate`: API, two pages, signed webhooks  |
+| OpenAI embeddings   | `harness/embeddings.ts`, on `emulate`: words that share a meaning   |
+| Vectorize           | `harness/vectorize.ts`: a binding, with vectors in memory           |
+| Cloudflare accounts | `cloudflare-emulator.ts`, on `emulate`, and Workers that really run |
+| Monaco's CDN        | The same files from `node_modules`                                  |
 
 Connecting a Cloudflare account uses a stand-in too: `harness/cloudflare*.ts`
 has the sign-in page, the API and each person's account. The Worker that Wazoo

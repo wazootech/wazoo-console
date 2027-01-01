@@ -1,5 +1,4 @@
 import { createHash, randomBytes } from "node:crypto";
-import { type Request, Response } from "miniflare";
 import type { Account } from "./cloudflare-account.ts";
 import { urls } from "./config.ts";
 import { secrets } from "./secrets.ts";
@@ -47,7 +46,7 @@ export function signInPage(query: URLSearchParams): string {
       `<label><input type="checkbox" name="scope" value="${scope}" checked>${scope}</label>`,
   );
   return `<!doctype html><title>Fake Cloudflare</title><h1>Fake Cloudflare</h1>
-    <form action="${urls.control}/cloudflare-answer">${hidden.join("")}
+    <form action="${urls.cloudflare}/answer">${hidden.join("")}
       <label>Account <input name="account" required></label>
       ${permissions.join("")}
       <button name="answer" value="allow">Authorize</button>

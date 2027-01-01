@@ -86,7 +86,7 @@ export const test = base.extend<Fixtures>({
       async (route) => {
         const url = route.request().url();
         if (url.startsWith(CLOUDFLARE_SIGN_IN)) {
-          const page = `${urls.control}/cloudflare-sign-in${new URL(url).search}`;
+          const page = `${urls.cloudflare}/oauth2/auth${new URL(url).search}`;
           return route.fulfill({ response: await route.fetch({ url: page }) });
         }
         return MONACO.test(url)
