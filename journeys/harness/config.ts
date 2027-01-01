@@ -16,6 +16,7 @@ export const urls = {
   data: "http://localhost:8787",
   workos: "http://localhost:4100",
   control: "http://localhost:4199",
+  stripe: "http://localhost:4200",
 } as const;
 
 export const portOf = (url: string) => Number(new URL(url).port);
