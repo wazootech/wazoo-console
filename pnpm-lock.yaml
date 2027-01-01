@@ -198,8 +198,8 @@ importers:
         specifier: ^4.3.3
         version: 4.3.5
       '@wazootech/client':
-        specifier: ^0.7.4
-        version: 0.7.4
+        specifier: 0.7.5
+        version: 0.7.5
       '@workos-inc/authkit-nextjs':
         specifier: ^4.3.0
         version: 4.7.0(@workos-inc/node@10.14.0)(next@16.5.3(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
@@ -274,8 +274,8 @@ importers:
         specifier: 0.1.2
         version: 0.1.2
       '@wazootech/worlds-client':
-        specifier: 0.9.0
-        version: 0.9.0
+        specifier: 0.9.1
+        version: 0.9.1
       '@workos/emulate':
         specifier: ^0.25.0
         version: 0.25.0
@@ -2736,12 +2736,12 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@wazootech/client@0.7.4':
-    resolution: {integrity: sha512-4cy3NP8rcv2Wsx9bDiU54riJ2W3ryxNeXt30mPc4lDqY7JIkuPS76a5Fy8qqwhA/el/VCcJ0C0ryk4ttv08cTw==}
+  '@wazootech/client@0.7.5':
+    resolution: {integrity: sha512-f4RhEx6c1OBL12oHe1LZXs0eebRv3Yw0MFbzQQmM4N3tEZKdYXsSxRHmR5x+U1b3sZKQSxR+8QiS/GiGVTNKJA==}
     engines: {node: '>=22'}
 
-  '@wazootech/worlds-client@0.9.0':
-    resolution: {integrity: sha512-MEXWeB0+/+v4qlaZas/dfKlIkw/Udo1qvG89QhhycPQ/vaz8tsASf7TnqfBQT5TjRElzT6ECZYtZq3AIQJPFDw==}
+  '@wazootech/worlds-client@0.9.1':
+    resolution: {integrity: sha512-+Tgr7GD3GwRC6epcAZbPm0Uc5ZnsVhKqTToYEfQCW9XcCuT/NBsJhva7ftasfdWJGrmpN3gbqpKszfR9vtlDCQ==}
     engines: {node: '>=22'}
 
   '@workos-inc/authkit-nextjs@4.7.0':
@@ -7860,13 +7860,13 @@ snapshots:
 
   '@wazootech/cli@0.1.2':
     dependencies:
-      '@wazootech/client': 0.7.4
+      '@wazootech/client': 0.7.5
       cfonts: 3.3.1
       commander: 15.1.0
 
-  '@wazootech/client@0.7.4': {}
+  '@wazootech/client@0.7.5': {}
 
-  '@wazootech/worlds-client@0.9.0': {}
+  '@wazootech/worlds-client@0.9.1': {}
 
   '@workos-inc/authkit-nextjs@4.7.0(@workos-inc/node@10.14.0)(next@16.5.3(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)':
     dependencies:
