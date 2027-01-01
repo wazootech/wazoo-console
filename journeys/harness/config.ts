@@ -18,6 +18,7 @@ export const urls = {
   control: "http://localhost:4199",
   stripe: "http://localhost:4200",
   openai: "http://localhost:4201",
+  cloudflare: "http://localhost:4202",
 } as const;
 
 export const portOf = (url: string) => Number(new URL(url).port);

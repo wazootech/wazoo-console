@@ -1,21 +1,19 @@
 import { type Request, Response } from "miniflare";
 import { Account } from "./cloudflare-account.ts";
-import { cloudflareApi } from "./cloudflare-api.ts";
 import { ourVectors } from "./vectorize.ts";
-import { answerSignIn, exchange } from "./cloudflare-sign-in.ts";
 import { makeWorkerOld, workerVersion } from "./cloudflare-worker.ts";
 
-const accounts = new Map<string, Account>();
+export const accounts = new Map<string, Account>();
 
 /** accountOf returns the account with this name, and opens it the first time. */
-function accountOf(name: string): Account {
+export function accountOf(name: string): Account {
   const account = accounts.get(name) ?? new Account(name);
   accounts.set(name, account);
   return account;
 }
 
 /** Passes a request on to a person's own Worker, as workers.dev does. */
-async function visit(request: Request, url: URL): Promise<Response> {
+export async function visit(request: Request, url: URL): Promise<Response> {
   const [name, subdomain] = url.hostname.split(".");
   const account = [...accounts.values()].find(
     (one) => one.subdomain === subdomain,
@@ -41,30 +39,6 @@ async function visit(request: Request, url: URL): Promise<Response> {
   const { status } = answer;
   return new Response(await answer.arrayBuffer(), { status, headers: kept });
 }
-
-/**
- * cloudflare stands in for Cloudflare: its sign-in, its API and the Workers in
- * people's accounts. It returns null for anything that it doesn't know.
- */
-export async function cloudflare(
-  request: Request,
-  url: URL,
-): Promise<Response | null> {
-  if (url.hostname === "dash.cloudflare.com") {
-    return exchange(request, url, accounts.values());
-  }
-  if (url.hostname === "api.cloudflare.com") {
-    const sent = request.headers.get("authorization") ?? "";
-    const token = sent.slice("Bearer ".length);
-    const account = [...accounts.values()].find((one) => one.tokens.has(token));
-    return cloudflareApi(request, url, account, account?.tokens.get(token));
-  }
-  return url.hostname.endsWith(".workers.dev") ? visit(request, url) : null;
-}
-
-/** leaveCloudflare returns where the sign-in page sends the person. */
-export const leaveCloudflare = (query: URLSearchParams) =>
-  answerSignIn(query, accountOf);
 
 /** What a person can see or do in Cloudflare's dashboard. */
 export const dashboard = {

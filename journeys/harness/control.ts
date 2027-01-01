@@ -1,7 +1,6 @@
 import { createServer, type IncomingMessage } from "node:http";
 import type { Miniflare } from "miniflare";
-import { dashboard, leaveCloudflare } from "./cloudflare.ts";
-import { signInPage } from "./cloudflare-sign-in.ts";
+import { dashboard } from "./cloudflare.ts";
 import { people, portOf, urls, type ApiRepo } from "./config.ts";
 import { mocked } from "./outbound.ts";
 import { refused } from "./refused.ts";
@@ -54,19 +53,12 @@ export function serveControl(workers: Workers) {
 
   const server = createServer(async (request, response) => {
     const url = new URL(request.url ?? "/", urls.control);
-    const [, kind] = url.pathname.split("/");
     try {
       const action = actions[`${request.method} ${url.pathname}`];
       if (action) {
         const result = await action((await readJson(request)) as never);
         response.setHeader("content-type", "application/json");
         response.end(JSON.stringify(result ?? null));
-      } else if (kind === "cloudflare-sign-in") {
-        response.setHeader("content-type", "text/html");
-        response.end(signInPage(url.searchParams));
-      } else if (kind === "cloudflare-answer") {
-        const location = leaveCloudflare(url.searchParams);
-        response.writeHead(303, { location }).end();
       } else {
         response.writeHead(404).end();
       }
