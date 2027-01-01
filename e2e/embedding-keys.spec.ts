@@ -1,12 +1,5 @@
 import { expect, test } from "@playwright/test";
-import {
-  answerWith,
-  cardOf as cloudflareCardOf,
-  expectAccessible,
-  failure,
-  serve,
-  signIn,
-} from "./cloudflare-api";
+import { expectAccessible, failure, signIn } from "./stubbed-session";
 import {
   CARD,
   cardOf,
@@ -193,17 +186,6 @@ test("a failed check does not look like a missing key", async ({ page }) => {
   api.list = list(credential());
   await cardOf(page).getByRole("button", { name: "Check again" }).click();
   await expect(openai(page)).toContainText("Key saved");
-});
-
-test("the Cloudflare card leads to the keys", async ({ page }) => {
-  await serveKeys(page, list());
-  await serve(page, "GET", "", answerWith());
-  await page.goto("/settings");
-  await cloudflareCardOf(page)
-    .getByRole("link", { name: "Go to your embedding keys" })
-    .click();
-  await expect(page).toHaveURL(/\/settings\/#embedding-keys$/);
-  await expect(cardOf(page)).toBeInViewport();
 });
 
 test.describe("in Spanish", () => {

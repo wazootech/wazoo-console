@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { answerWith, cardOf, failure, serve, signIn } from "./cloudflare-api";
 import {
   cardOf as keysOf,
   credential,
@@ -10,6 +9,7 @@ import {
   serveKeys,
 } from "./embedding-keys-api";
 import { sessionCookies } from "./session-cookies";
+import { failure, signIn } from "./stubbed-session";
 
 test("a change needs our own origin and a session", async ({
   context,
@@ -94,28 +94,5 @@ test.describe("signed in", () => {
     await remove.click();
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("alert")).toHaveCount(0);
-  });
-
-  test("Escape does not hide a Cloudflare step that then fails", async ({
-    page,
-  }) => {
-    await serve(page, "GET", "", answerWith());
-    let answer = () => {};
-    const ready = new Promise<void>((resolve) => (answer = resolve));
-    await page.route("**/v1/users/me/cloudflare**", async (route) => {
-      if (route.request().method() !== "DELETE") return route.fallback();
-      await ready;
-      return route.fulfill(failure(502, "WORLDS_UNAVAILABLE"));
-    });
-    await page.goto("/settings");
-    await cardOf(page).getByRole("button", { name: "Disconnect" }).click();
-    const dialog = page.getByRole("dialog");
-    const sent = page.waitForRequest((one) => one.method() === "DELETE");
-    await dialog.getByRole("button", { name: "Disconnect" }).click();
-    await sent;
-    for (let n = 0; n < 3; n++) await page.keyboard.press("Escape");
-    await expect(dialog).toBeVisible();
-    answer();
-    await expect(dialog.getByRole("alert")).toBeVisible();
   });
 });

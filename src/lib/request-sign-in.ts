@@ -1,5 +1,3 @@
-import { takeAfterSignIn } from "./after-sign-in";
-
 /**
  * Starts sign-in, with the country for a new account or none for an existing
  * one; resolves to where to send the browser, or an error. `error` is null when
@@ -15,11 +13,7 @@ export async function requestSignIn(
         "Content-Type": "application/json",
         Accept: "application/json",
       },
-      body: JSON.stringify({
-        ageConfirmed: true,
-        country,
-        after: takeAfterSignIn(),
-      }),
+      body: JSON.stringify({ ageConfirmed: true, country }),
     });
     const body = (await res.json().catch(() => {
       throw new Error("Could not read the sign-in response as JSON");

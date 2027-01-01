@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { failure, signIn } from "./cloudflare-api";
+import { failure, signIn } from "./stubbed-session";
 import {
   cardOf,
   credential,

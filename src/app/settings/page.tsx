@@ -1,7 +1,6 @@
 "use client";
 
 import { AppShell } from "@/components/app-shell";
-import { CloudflareCard } from "@/components/cloudflare/cloudflare-card";
 import { EmbeddingKeysCard } from "@/components/embedding-keys/embedding-keys-card";
 import { PlanCard } from "@/components/plan-card";
 import { PageHeader } from "@/components/page-header";
@@ -54,7 +53,6 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
         <PlanCard />
-        <CloudflareCard />
         <EmbeddingKeysCard />
         <Card>
           <CardHeader>
