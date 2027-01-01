@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useGT } from "gt-next";
-import { ConfirmDialog } from "@/components/cloudflare/confirm-dialog";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import {
   removeEmbeddingKey,
@@ -36,7 +36,7 @@ export function RemoveKeyButton({
         reload={({ data }) => {
           if (data !== undefined) onRemoved(data);
         }}
-        problemNotice={({ code }) => (
+        problemNotice={(code) => (
           <KeyProblem
             code={code}
             text={gt(
