@@ -35,7 +35,7 @@ editing it, set these for `journeys:setup`:
 | ------------------- | ------------------------------------------------------------------ |
 | WorkOS              | `@workos/emulate`                                                  |
 | Stripe              | `harness/stripe.ts`, on `emulate`: API, two pages, signed webhooks |
-| OpenAI embeddings   | `harness/embeddings.ts`: a few words that share a meaning          |
+| OpenAI embeddings   | `harness/embeddings.ts`, on `emulate`: words that share a meaning  |
 | Vectorize           | `harness/vectorize.ts`: vectors in memory, visible at once         |
 | Cloudflare accounts | `harness/cloudflare.ts`: sign-in, API, and Workers that really run |
 | Monaco's CDN        | The same files from `node_modules`                                 |

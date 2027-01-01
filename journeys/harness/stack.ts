@@ -5,6 +5,7 @@ import { createEmulator } from "@workos/emulate";
 import { closeCloudflare } from "./cloudflare.ts";
 import { portOf, urls } from "./config.ts";
 import { serveControl } from "./control.ts";
+import { serveOpenai } from "./embeddings.ts";
 import { serveStripe } from "./stripe.ts";
 import { serveConsole, serveWazooApi, serveWorldsApi } from "./workers.ts";
 
@@ -13,6 +14,7 @@ const workos = await createEmulator({
   interactiveAuth: true,
 });
 const stripe = await serveStripe();
+const openai = await serveOpenai();
 const [worlds, wazoo, webConsole] = await Promise.all([
   serveWorldsApi(),
   serveWazooApi(),
@@ -25,7 +27,12 @@ console.log(`Journeys stack ready at ${urls.console}`);
 async function stop() {
   control.close();
   await Promise.all([worlds.dispose(), wazoo.dispose(), webConsole.dispose()]);
-  await Promise.all([closeCloudflare(), workos.close(), stripe.close()]);
+  await Promise.all([
+    closeCloudflare(),
+    workos.close(),
+    stripe.close(),
+    openai.close(),
+  ]);
   process.exit(0);
 }
 process.on("SIGINT", stop);
