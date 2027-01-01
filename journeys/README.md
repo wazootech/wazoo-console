@@ -31,41 +31,22 @@ editing it, set these for `journeys:setup`:
 
 ## What is not real
 
-| Service             | Stand-in                                                            |
-| ------------------- | ------------------------------------------------------------------- |
-| WorkOS              | `@workos/emulate`                                                   |
-| Stripe              | `harness/stripe.ts`, on `emulate`: API, two pages, signed webhooks  |
-| OpenAI embeddings   | `harness/embeddings.ts`, on `emulate`: words that share a meaning   |
-| Vectorize           | `harness/vectorize.ts`: a binding, with vectors in memory           |
-| Cloudflare accounts | `cloudflare-emulator.ts`, on `emulate`, and Workers that really run |
-| Monaco's CDN        | The same files from `node_modules`                                  |
-
-Connecting a Cloudflare account uses a stand-in too: `harness/cloudflare*.ts`
-has the sign-in page, the API and each person's account. The Worker that Wazoo
-uploads there really runs, on a local D1 database of its own. Its sign-in page
-only opens in tests. If you click around yourself, don't continue to Cloudflare:
-your browser opens the real page, which refuses this stack's made-up client.
-
-These can only be shown on a real Cloudflare account:
-
-- **Restoring a deleted database keeps its ID.** The stand-in keeps it. If
-  Cloudflare didn't, Wazoo would not find the database again.
-- What a Worker answers after its database was deleted, and how long a new or updated
-  Worker takes to answer.
-- What Cloudflare's own page shows, which permissions it lets a person leave out,
-  and the limits of its plans.
-- An update from a Worker that was really built earlier. There is only one version
-  so far, so the journey gives its own code an older version number.
+| Service           | Stand-in                                                           |
+| ----------------- | ------------------------------------------------------------------ |
+| WorkOS            | `@workos/emulate`                                                  |
+| Stripe            | `harness/stripe.ts`, on `emulate`: API, two pages, signed webhooks |
+| OpenAI embeddings | `harness/embeddings.ts`, on `emulate`: words that share a meaning  |
+| Vectorize         | `harness/vectorize.ts`: a binding, with vectors in memory          |
+| Monaco's CDN      | The same files from `node_modules`                                 |
 
 Databases are local D1, empty at each start. All credentials are made up at
 startup. A Worker that calls any other host is refused, and the test fails, so
 nothing here can reach production.
 
-Five settings differ from production:
+Four settings differ from production:
 
 - worlds-api's per-client rate limit is off, because all tests share one address.
 - The free plan's daily budget is 2,000 rows, so that a test can use it up.
-- Anyone can connect a Cloudflare account.
 - People on the Free plan can start a Pro checkout.
 - Accounts can have 10 worlds, unless a test moves the account's start past
   `WORLD_LIMIT_SINCE`.

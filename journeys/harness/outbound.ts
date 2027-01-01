@@ -1,5 +1,4 @@
 import { type Request, type Response, fetch } from "miniflare";
-import { visit } from "./cloudflare.ts";
 import { urls } from "./config.ts";
 import { type OutboundCall, refuse } from "./refused.ts";
 
@@ -12,14 +11,12 @@ const EMULATORS: Record<string, string> = {
   "api.workos.com": urls.workos,
   "api.stripe.com": urls.stripe,
   "api.openai.com": urls.openai,
-  "api.cloudflare.com": urls.cloudflare,
-  "dash.cloudflare.com": urls.cloudflare,
 };
 
 /**
- * outbound handles every request the three Workers make. Loopback passes, a
- * host with an emulator goes to it, and a person's own Worker really runs.
- * Anything else is refused and recorded, so no test can reach a real service.
+ * outbound handles every request the three Workers make. Loopback passes, and a
+ * host with an emulator goes to it. Anything else is refused and recorded, so no
+ * test can reach a real service.
  */
 export async function outbound(request: Request): Promise<Response> {
   const url = new URL(request.url);
@@ -39,6 +36,5 @@ export async function outbound(request: Request): Promise<Response> {
       body,
     });
   }
-  const own = url.hostname.endsWith(".workers.dev");
-  return own ? visit(request, url) : refuse(request);
+  return refuse(request);
 }
