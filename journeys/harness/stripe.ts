@@ -1,35 +1,68 @@
 import { createHmac, randomUUID } from "node:crypto";
-import { Response } from "miniflare";
-import { urls } from "./config.ts";
+import { createEmulator, defineEmulator } from "emulate";
+import { portOf, urls } from "./config.ts";
 import { secrets } from "./secrets.ts";
 
 /** A subscription with this ID can't be cancelled, as when Stripe is down. */
 export const STUCK_SUBSCRIPTION = "sub_stuck";
 
-const checkouts = new Map<string, URLSearchParams>();
+type Checkout = Record<string, string>;
 
-/** fakeStripe answers the three Stripe calls that wazoo-api makes. */
-export function fakeStripe(url: URL, method: string, body: string): Response {
-  const form = new URLSearchParams(body);
-  if (method === "POST" && url.pathname === "/v1/checkout/sessions") {
-    const id = `cs_${randomUUID()}`;
-    checkouts.set(id, form);
-    return Response.json({ id, url: `${urls.control}/checkout/${id}` });
-  }
-  if (method === "POST" && url.pathname === "/v1/billing_portal/sessions") {
-    const query = new URLSearchParams({
-      customer: form.get("customer") ?? "",
-      return_url: form.get("return_url") ?? "",
+const page = (body: string) =>
+  `<!doctype html><title>Fake Stripe</title><h1>Fake Stripe</h1>${body}`;
+
+/** stripe answers wazoo-api's three calls and serves Stripe's two pages. */
+const stripe = defineEmulator({
+  name: "stripe",
+  state: () => ({ checkouts: {} as Record<string, Checkout> }),
+  setup({ app, state }) {
+    app.post("/v1/checkout/sessions", async (c) => {
+      const id = `cs_${randomUUID()}`;
+      const form = new URLSearchParams(await c.req.text());
+      state.checkouts[id] = Object.fromEntries(form);
+      return c.json({ id, url: `${urls.stripe}/checkout/${id}` });
     });
-    return Response.json({ url: `${urls.control}/portal?${query}` });
-  }
-  if (method === "DELETE" && url.pathname.startsWith("/v1/subscriptions/")) {
-    return url.pathname.endsWith(STUCK_SUBSCRIPTION)
-      ? Response.json({ error: { message: "Try later." } }, { status: 500 })
-      : Response.json({ status: "canceled" });
-  }
-  return Response.json({ error: { message: "Not faked" } }, { status: 404 });
-}
+    app.post("/v1/billing_portal/sessions", async (c) => {
+      const form = new URLSearchParams(await c.req.text());
+      const query = new URLSearchParams({
+        customer: form.get("customer") ?? "",
+        return_url: form.get("return_url") ?? "",
+      });
+      return c.json({ url: `${urls.stripe}/portal?${query}` });
+    });
+    app.delete("/v1/subscriptions/:id", (c) =>
+      c.req.param("id") === STUCK_SUBSCRIPTION
+        ? c.json({ error: { message: "Try later." } }, 500)
+        : c.json({ status: "canceled" }),
+    );
+    app.get("/checkout/:id", async (c) => {
+      const form = state.checkouts[c.req.param("id")];
+      if (!form) return c.text("Unknown checkout", 404);
+      if (c.req.query("pay") === undefined) {
+        const back = form.cancel_url;
+        return c.html(
+          page(`<a href="?pay">Pay</a> <a href="${back}">Back</a>`),
+        );
+      }
+      await sendStripeEvent("checkout.session.completed", {
+        mode: form.mode,
+        payment_status: "paid",
+        client_reference_id: form.client_reference_id,
+        customer: `cus_${randomUUID()}`,
+        subscription: `sub_${randomUUID()}`,
+      });
+      return c.redirect(form.success_url, 303);
+    });
+    app.get("/portal", (c) => {
+      const back = c.req.query("return_url");
+      const customer = c.req.query("customer");
+      return c.html(page(`<p>${customer}</p><a href="${back}">Return</a>`));
+    });
+  },
+});
+
+export const serveStripe = () =>
+  createEmulator({ service: stripe, port: portOf(urls.stripe) });
 
 /** sendStripeEvent delivers a signed webhook to wazoo-api, as Stripe would. */
 export async function sendStripeEvent(type: string, object: object) {
@@ -49,22 +82,3 @@ export async function sendStripeEvent(type: string, object: object) {
   });
   if (!response.ok) throw new Error(`Webhook ${type}: ${response.status}`);
 }
-
-/** payCheckout completes a checkout and returns where Stripe sends the user. */
-export async function payCheckout(id: string): Promise<string> {
-  const form = checkouts.get(id);
-  if (!form) throw new Error(`Unknown checkout ${id}`);
-  const customer = `cus_${randomUUID()}`;
-  const subscription = `sub_${randomUUID()}`;
-  await sendStripeEvent("checkout.session.completed", {
-    mode: form.get("mode"),
-    payment_status: "paid",
-    client_reference_id: form.get("client_reference_id"),
-    customer,
-    subscription,
-  });
-  return form.get("success_url") ?? "";
-}
-
-export const cancelUrl = (id: string) =>
-  checkouts.get(id)?.get("cancel_url") ?? "";

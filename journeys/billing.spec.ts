@@ -1,5 +1,5 @@
-// Stripe is faked at its HTTP boundary: harness/stripe.ts answers wazoo-api's
-// calls, hosts the two pages, and sends signed webhooks.
+// Stripe is faked at its HTTP boundary: the emulator in harness/stripe.ts
+// answers wazoo-api's calls, hosts the two pages, and sends signed webhooks.
 import { urls } from "./harness/config";
 import { platform, sessionToken } from "./support/api";
 import { getOutbound, sql, stripeEvent } from "./support/control";
@@ -21,12 +21,12 @@ test("a person upgrades to Pro, manages billing, and returns to Free", async ({
 }) => {
   await page.goto("/settings/");
   await page.getByRole("button", { name: "Upgrade to Pro" }).click();
-  await page.waitForURL(`${urls.control}/checkout/**`);
+  await page.waitForURL(`${urls.stripe}/checkout/**`);
   await page.getByRole("link", { name: "Pay" }).click();
   await expect(page.getByText("You're on Pro. Thank you!")).toBeVisible();
 
   await page.getByRole("button", { name: "Manage billing" }).click();
-  await page.waitForURL(`${urls.control}/portal**`);
+  await page.waitForURL(`${urls.stripe}/portal**`);
   const { stripe_customer_id: customer, stripe_subscription_id: id } =
     await billingOf(email);
   await expect(page.getByText(customer ?? "none")).toBeVisible();
